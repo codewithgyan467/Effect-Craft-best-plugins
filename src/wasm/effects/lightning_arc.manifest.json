@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "id": "ecfx.lightning-arc",
+  "name": "Branching Electric Lightning Bolts",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Animated fractal midpoint-displacement lightning arcs & electric aura tracing high-contrast layer edges.",
+  "params": [
+    {"id": "arc_mode", "name": "Arc Mode", "type": "popup", "options": ["Point-to-Point", "Edge Aura"], "default": 0},
+    {"id": "start_x", "name": "Start X %", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "start_y", "name": "Start Y %", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "end_x", "name": "End X %", "type": "slider", "default": 82, "min": 0, "max": 100, "decimals": 1},
+    {"id": "end_y", "name": "End Y %", "type": "slider", "default": 76, "min": 0, "max": 100, "decimals": 1},
+    {"id": "jitter", "name": "Bolt Jitter", "type": "slider", "default": 55, "min": 0, "max": 100, "decimals": 1},
+    {"id": "branches", "name": "Branch Count", "type": "slider", "default": 3, "min": 0, "max": 6, "decimals": 0},
+    {"id": "core_width", "name": "Core Width px", "type": "slider", "default": 4, "min": 1, "max": 16, "decimals": 1},
+    {"id": "glow_color", "name": "Glow Color", "type": "color", "default": [0.28, 0.72, 1.0, 1.0]},
+    {"id": "flicker_speed", "name": "Flicker Speed", "type": "slider", "default": 18, "min": 0, "max": 60, "decimals": 1}
+  ]
+}

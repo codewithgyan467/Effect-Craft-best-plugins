@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.particles-pro",
+  "name": "Rain, Sparks, Embers, Snow & Dust Motes",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Multi-depth parallax procedural particle field supporting rain streaks, embers, snow, & bokeh dust motes.",
+  "params": [
+    {"id": "preset", "name": "Particle Preset", "type": "popup", "options": ["Rain", "Fire Sparks", "Snow", "Dust Motes"], "default": 0},
+    {"id": "density", "name": "Density %", "type": "slider", "default": 68, "min": 0, "max": 100, "decimals": 1},
+    {"id": "wind_angle", "name": "Wind Angle", "type": "angle", "default": 12},
+    {"id": "speed", "name": "Speed", "type": "slider", "default": 75, "min": 0, "max": 200, "decimals": 1},
+    {"id": "streak_length", "name": "Streak Length", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "depth_bokeh", "name": "Depth Bokeh %", "type": "slider", "default": 35, "min": 0, "max": 100, "decimals": 1},
+    {"id": "tint_color", "name": "Tint Color", "type": "color", "default": [0.85, 0.92, 1.0, 1.0]},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

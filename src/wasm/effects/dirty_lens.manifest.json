@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.dirty-lens",
+  "name": "Anamorphic Lens Dust, Drops & Scratches",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Highlight-reactive optical lens dust, rain droplets, & vintage hairline scratches flaring under bright lights.",
+  "params": [
+    {"id": "dirt_preset", "name": "Dirt Preset", "type": "popup", "options": ["Dust", "Rain Drops", "Vintage Scratches"], "default": 0},
+    {"id": "threshold", "name": "Highlight Threshold %", "type": "slider", "default": 56, "min": 0, "max": 100, "decimals": 1},
+    {"id": "sensitivity", "name": "Flare Sensitivity %", "type": "slider", "default": 110, "min": 0, "max": 200, "decimals": 1},
+    {"id": "pattern_scale", "name": "Pattern Scale", "type": "slider", "default": 100, "min": 20, "max": 200, "decimals": 1},
+    {"id": "warmth", "name": "Warmth Tint", "type": "slider", "default": 52, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

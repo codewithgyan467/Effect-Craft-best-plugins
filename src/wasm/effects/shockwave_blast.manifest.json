@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.shockwave-blast",
+  "name": "Physical Shockwave Distortion Ring",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Expanding pressure shockwave lens distortion ring with RGB chromatic aberration split & edge sheen.",
+  "params": [
+    {"id": "progress", "name": "Wave Progress %", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1},
+    {"id": "origin_x", "name": "Origin X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "origin_y", "name": "Origin Y %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "ring_width", "name": "Ring Width %", "type": "slider", "default": 16, "min": 2, "max": 50, "decimals": 1},
+    {"id": "refraction", "name": "Refraction Strength", "type": "slider", "default": 72, "min": 0, "max": 150, "decimals": 1},
+    {"id": "chroma_split", "name": "Chroma Split %", "type": "slider", "default": 42, "min": 0, "max": 100, "decimals": 1},
+    {"id": "edge_glow", "name": "Edge Glow %", "type": "slider", "default": 45, "min": 0, "max": 150, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

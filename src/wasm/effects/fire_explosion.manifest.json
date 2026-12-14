@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.fire-explosion",
+  "name": "Volumetric Fireball & Blast Wave",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Procedural turbulent fireball blast with white-hot core, rolling smoke fringe, sparks & blast flash.",
+  "params": [
+    {"id": "progress", "name": "Blast Progress %", "type": "slider", "default": 42, "min": 0, "max": 100, "decimals": 1},
+    {"id": "origin_x", "name": "Origin X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "origin_y", "name": "Origin Y %", "type": "slider", "default": 56, "min": 0, "max": 100, "decimals": 1},
+    {"id": "blast_scale", "name": "Blast Scale %", "type": "slider", "default": 95, "min": 10, "max": 200, "decimals": 1},
+    {"id": "turbulence", "name": "Fire Turbulence", "type": "slider", "default": 90, "min": 10, "max": 200, "decimals": 1},
+    {"id": "sparks", "name": "Spark Density", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "flash", "name": "Flash Boost %", "type": "slider", "default": 75, "min": 0, "max": 200, "decimals": 1},
+    {"id": "composite", "name": "Composite Mode", "type": "popup", "options": ["Screen Over Footage", "Fireball Only (Alpha)"], "default": 0}
+  ]
+}

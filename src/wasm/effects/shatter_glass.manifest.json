@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.shatter-glass",
+  "name": "Voronoi Shatter & Flying Shards",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Voronoi glass fracture shards blasting outward with gravity, rotational tilt & specular glass rim glints.",
+  "params": [
+    {"id": "progress", "name": "Shatter Progress %", "type": "slider", "default": 34, "min": 0, "max": 100, "decimals": 1},
+    {"id": "impact_x", "name": "Impact X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "impact_y", "name": "Impact Y %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "shard_count", "name": "Shard Count", "type": "slider", "default": 14, "min": 4, "max": 32, "decimals": 0},
+    {"id": "force", "name": "Explosion Force", "type": "slider", "default": 110, "min": 0, "max": 250, "decimals": 1},
+    {"id": "gravity", "name": "Gravity", "type": "slider", "default": 65, "min": 0, "max": 200, "decimals": 1},
+    {"id": "glint", "name": "Edge Glint %", "type": "slider", "default": 85, "min": 0, "max": 150, "decimals": 1},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 77, "min": 1, "max": 999, "decimals": 0}
+  ]
+}

@@ -713,5 +713,71 @@
     "desc": "Warm analog record drop thump + cozy crackle atmosphere — Matches: Spotify Card, Podcast Split, Wong Kar-Wai.",
     "localPath": "E:/after effects plugins/assets/sfx/sfx_creator_vinyl_warp.wav",
     "audioUrl": "/api/sfx/file?name=sfx_creator_vinyl_warp.wav"
+  },
+  {
+    "id": "sfx_vfx_burning_paper",
+    "file": "sfx_vfx_burning_paper.wav",
+    "name": "Crackling Paper Fire Burn",
+    "category": "VFX & Glow",
+    "durationSec": 1.25,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Warm low flame roar layered with crisp paper-ember crackle pops — Matches: Burning Paper Transition & Edge Burn.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_burning_paper.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_burning_paper.wav"
+  },
+  {
+    "id": "sfx_vfx_fire_explosion",
+    "file": "sfx_vfx_fire_explosion.wav",
+    "name": "Cinematic Fireball Blast",
+    "category": "Whoosh & Impact",
+    "durationSec": 1.45,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Massive low-end blast shock with roaring fireball tail & scattering debris — Matches: Fireball Explosion Cut & Overlay.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_fire_explosion.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_fire_explosion.wav"
+  },
+  {
+    "id": "sfx_vfx_lightning_crack",
+    "file": "sfx_vfx_lightning_crack.wav",
+    "name": "Electric Lightning Snap & Thunder",
+    "category": "VFX & Glow",
+    "durationSec": 0.85,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Razor-sharp electrical arc snap into rolling thunder tail — Matches: Lightning Bolt Strike & Edge Aura.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_lightning_crack.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_lightning_crack.wav"
+  },
+  {
+    "id": "sfx_vfx_glass_shatter",
+    "file": "sfx_vfx_glass_shatter.wav",
+    "name": "Crystal Glass Shatter & Shards",
+    "category": "VFX & Glow",
+    "durationSec": 0.95,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Bright multi-modal metallic/glass fracture transient with cascading falling shard tinkles — Matches: Voronoi Shatter Cut.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_glass_shatter.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_glass_shatter.wav"
+  },
+  {
+    "id": "sfx_vfx_shockwave_boom",
+    "file": "sfx_vfx_shockwave_boom.wav",
+    "name": "Pressurized Shockwave Bass Ring",
+    "category": "Whoosh & Impact",
+    "durationSec": 1.05,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Sub-bass pressure wave drop with tight stereo sweep tail — Matches: Shockwave Distortion Ring & Beat Drops.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_shockwave_boom.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_shockwave_boom.wav"
+  },
+  {
+    "id": "sfx_vfx_rain_ambience",
+    "file": "sfx_vfx_rain_ambience.wav",
+    "name": "Atmospheric Rain & Wind Bed",
+    "category": "VFX & Glow",
+    "durationSec": 1.8,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Gentle steady rain patter and misty wind bed for Rain, Snow, & Atmospheric Mist layers.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_rain_ambience.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_rain_ambience.wav"
   }
 ]

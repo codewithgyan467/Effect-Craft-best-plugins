@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.burning-paper",
+  "name": "Burning Paper Transition & Edge Burn",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Multi-octave fBm paper burn reveal/transition with glowing orange ember front, charred ash rim & heat shimmer.",
+  "params": [
+    {"id": "progress", "name": "Burn Progress %", "type": "slider", "default": 38, "min": 0, "max": 100, "decimals": 1},
+    {"id": "direction", "name": "Burn Direction", "type": "popup", "options": ["Left -> Right", "Center Out", "Bottom -> Top", "Edge Inward"], "default": 0},
+    {"id": "noise_scale", "name": "Noise Scale", "type": "slider", "default": 9, "min": 1, "max": 40, "decimals": 1},
+    {"id": "ember_width", "name": "Ember Width px", "type": "slider", "default": 14, "min": 2, "max": 60, "decimals": 1},
+    {"id": "ember_glow", "name": "Ember Glow %", "type": "slider", "default": 160, "min": 0, "max": 300, "decimals": 1},
+    {"id": "char_width", "name": "Char Rim Width", "type": "slider", "default": 18, "min": 0, "max": 60, "decimals": 1},
+    {"id": "heat_shimmer", "name": "Heat Shimmer", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 42, "min": 1, "max": 999, "decimals": 0}
+  ]
+}

@@ -1112,6 +1112,111 @@ const PACKS = [
       const fade = Math.min(1, t / 0.04) * (1 - Math.pow(p, 5));
       return { s: (needle + crackle + nlp) * fade * 0.88, lp: nlp };
     })
+  },
+  {
+    id: "sfx_vfx_burning_paper",
+    file: "sfx_vfx_burning_paper.wav",
+    name: "Crackling Paper Fire Burn",
+    cat: "VFX & Glow",
+    dur: 1.25,
+    desc: "Warm low flame roar layered with crisp paper-ember crackle pops — Matches: Burning Paper Transition & Edge Burn.",
+    synth: () => synthBuffer(1.25, ({ t, p, noise, lp }) => {
+      const nlp = lp + 0.06 * (noise - lp);
+      const crackle = Math.abs(noise) > 0.94 ? noise * (0.75 + 0.25 * Math.sin(t * 280)) : 0;
+      const flame = nlp * (1.2 + 0.45 * Math.sin(2 * Math.PI * 3.5 * t));
+      const env = Math.sin(Math.PI * Math.pow(p, 0.72)) * (1 - Math.pow(p, 6));
+      return { s: (flame * 0.65 + crackle * 0.65) * env * 0.92, lp: nlp };
+    })
+  },
+  {
+    id: "sfx_vfx_fire_explosion",
+    file: "sfx_vfx_fire_explosion.wav",
+    name: "Cinematic Fireball Blast",
+    cat: "Whoosh & Impact",
+    dur: 1.45,
+    desc: "Massive low-end blast shock with roaring fireball tail & scattering debris — Matches: Fireball Explosion Cut & Overlay.",
+    synth: () => {
+      let ph = 0;
+      return synthBuffer(1.45, ({ t, p, noise, lp }) => {
+        const freq = 34 + 210 * Math.exp(-t * 16);
+        ph += (2 * Math.PI * freq) / SR;
+        const sub = Math.sin(ph) * Math.exp(-t * 2.4);
+        const nlp = lp + (0.04 + 0.22 * Math.exp(-t * 6)) * (noise - lp);
+        const snap = noise * Math.exp(-t * 42) * 0.8;
+        const fadeOut = p > 0.80 ? (1 - (p - 0.80) / 0.20) : 1;
+        return { s: (sub * 0.85 + nlp * Math.exp(-t * 1.5) * 0.95 + snap * 0.5) * fadeOut * 0.95, lp: nlp };
+      });
+    }
+  },
+  {
+    id: "sfx_vfx_lightning_crack",
+    file: "sfx_vfx_lightning_crack.wav",
+    name: "Electric Lightning Snap & Thunder",
+    cat: "VFX & Glow",
+    dur: 0.85,
+    desc: "Razor-sharp electrical arc snap into rolling thunder tail — Matches: Lightning Bolt Strike & Edge Aura.",
+    synth: () => synthBuffer(0.85, ({ t, p, noise, lp }) => {
+      const nlp = lp + 0.09 * (noise - lp);
+      const snap = (Math.sin(2 * Math.PI * 1950 * t) * 0.45 + noise) * Math.exp(-t * 26);
+      const buzz = Math.sin(2 * Math.PI * 120 * t) * Math.exp(-t * 12) * 0.4;
+      const rumble = nlp * Math.exp(-t * 2.8) * 1.15;
+      const fadeOut = p > 0.85 ? (1 - (p - 0.85) / 0.15) : 1;
+      return { s: (snap + buzz + rumble) * fadeOut * 0.9, lp: nlp };
+    })
+  },
+  {
+    id: "sfx_vfx_glass_shatter",
+    file: "sfx_vfx_glass_shatter.wav",
+    name: "Crystal Glass Shatter & Shards",
+    cat: "VFX & Glow",
+    dur: 0.95,
+    desc: "Bright multi-modal metallic/glass fracture transient with cascading falling shard tinkles — Matches: Voronoi Shatter Cut.",
+    synth: () => synthBuffer(0.95, ({ t, p, noise, prev }) => {
+      const hp = noise - prev * 0.9;
+      const crack = (hp * 0.75 + Math.sin(2 * Math.PI * 4120 * t) * 0.35 + Math.sin(2 * Math.PI * 6840 * t) * 0.25) * Math.exp(-t * 18);
+      let shards = 0;
+      for (let k = 0; k < 6; k++) {
+        const dt = t - (0.09 + k * 0.11);
+        if (dt > 0) shards += Math.sin(2 * Math.PI * (2600 + k * 530) * dt) * Math.exp(-dt * 16) * 0.18;
+      }
+      return (crack + shards) * (1 - Math.pow(p, 6)) * 0.88;
+    })
+  },
+  {
+    id: "sfx_vfx_shockwave_boom",
+    file: "sfx_vfx_shockwave_boom.wav",
+    name: "Pressurized Shockwave Bass Ring",
+    cat: "Whoosh & Impact",
+    dur: 1.05,
+    desc: "Sub-bass pressure wave drop with tight stereo sweep tail — Matches: Shockwave Distortion Ring & Beat Drops.",
+    synth: () => {
+      let ph = 0;
+      return synthBuffer(1.05, ({ t, p, noise, lp }) => {
+        const f = 40 + 160 * Math.exp(-t * 22);
+        ph += (2 * Math.PI * f) / SR;
+        const nlp = lp + 0.05 * (noise - lp);
+        const body = Math.sin(ph) * Math.exp(-t * 3.1);
+        const ring = Math.sin(2 * Math.PI * (90 + p * 320) * t) * Math.exp(-t * 4.5) * 0.22;
+        const fade = p > 0.84 ? (1 - (p - 0.84) / 0.16) : 1;
+        return { s: (body * 0.88 + ring + nlp * Math.exp(-t * 4.0) * 0.4) * fade * 0.94, lp: nlp };
+      });
+    }
+  },
+  {
+    id: "sfx_vfx_rain_ambience",
+    file: "sfx_vfx_rain_ambience.wav",
+    name: "Atmospheric Rain & Wind Bed",
+    cat: "VFX & Glow",
+    dur: 1.80,
+    desc: "Gentle steady rain patter and misty wind bed for Rain, Snow, & Atmospheric Mist layers.",
+    synth: () => synthBuffer(1.80, ({ t, p, noise, lp, prev }) => {
+      const hp = noise - prev * 0.55;
+      const nlp = lp + 0.09 * (noise - lp);
+      const drop = Math.abs(noise) > 0.975 ? hp * 0.65 : 0;
+      const windSwell = 0.65 + 0.35 * Math.sin(2 * Math.PI * 0.45 * t);
+      const env = Math.min(1, p / 0.08) * Math.min(1, (1 - p) / 0.12);
+      return { s: (nlp * 0.52 * windSwell + hp * 0.16 + drop) * env * 0.82, lp: nlp };
+    })
   }
 ];
 

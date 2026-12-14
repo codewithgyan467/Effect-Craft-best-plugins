@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.smoke-mist",
+  "name": "Volumetric Smoke Plumes & Ground Fog",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Animated curl-noise drifting smoke plumes, low ground fog & atmospheric mist with scene light-wrap tinting.",
+  "params": [
+    {"id": "smoke_mode", "name": "Smoke Mode", "type": "popup", "options": ["Plume", "Ground Fog", "Ambient Haze"], "default": 0},
+    {"id": "density", "name": "Density %", "type": "slider", "default": 72, "min": 0, "max": 150, "decimals": 1},
+    {"id": "smoke_scale", "name": "Scale", "type": "slider", "default": 70, "min": 10, "max": 200, "decimals": 1},
+    {"id": "drift_speed", "name": "Drift Speed", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "wind_angle", "name": "Wind Angle", "type": "angle", "default": 15},
+    {"id": "smoke_tint", "name": "Smoke Tint", "type": "color", "default": [0.82, 0.87, 0.94, 1.0]},
+    {"id": "highlight_wrap", "name": "Highlight Wrap %", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

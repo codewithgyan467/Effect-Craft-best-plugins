@@ -17752,6 +17752,8 @@
         "ecfx.deep-glow": 1, "ecfx.lens-bokeh": 1, "ecfx.film-halation": 1,
         "ecfx.oil-impasto": 1, "ecfx.sunburst-rays": 1, "ecfx.sapphire-glint": 1,
         "ecfx.glass-refraction": 1, "ecfx.radial-blur": 1, "ecfx.pro-morph-blur": 1,
+        "ecfx.fire-explosion": 1, "ecfx.shatter-glass": 1, "ecfx.smoke-mist": 1,
+        "ecfx.particles-pro": 1, "ecfx.lut-3d-pro": 1,
         "ec.blur.gaussian": 1, "ec.blur.cameralens": 1, "ADBE Gaussian Blur 2": 1
       };
 

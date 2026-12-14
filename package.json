@@ -1,7 +1,7 @@
 {
   "name": "effectcraft-studio-suite",
   "version": "1.0.0",
-  "description": "Free open-source EffectCraft plugin suite: 49 native zero-import WASM shaders, 271 motion-graphics presets & 91 1-click templates, CapCut-style visual preview browser, 65 CC0 SFX, Beat-Sync, Brand Kit & local AI/3D Pro Studios.",
+  "description": "Free open-source EffectCraft plugin suite: 61 native zero-import WASM shaders (57 ABI-1 + 4 ABI-2), 283 Core / 287 Canary presets & 91 1-click templates, CapCut-style visual preview browser, 71 CC0 SFX, 8 Rec.709 LUTs & 8 tactile textures, Beat-Sync, Brand Kit, Live Video Scopes & 6 opt-in Pro/AI Studios.",
   "main": "launch-studio.mjs",
   "homepage": "https://github.com/codewithgyan467/Effect-Craft-best-plugins#readme",
   "repository": {

@@ -25,13 +25,14 @@ function collectFiles(dir, extFilter) {
 }
 
 async function testWasmModules() {
-  const abi1Files = collectFiles(path.join(ROOT, "dist", "Plug-ins"), ".wasm");
+  const allAbi1Files = collectFiles(path.join(ROOT, "dist", "Plug-ins"), ".wasm");
+  const coreAbi1Files = allAbi1Files.filter((f) => !path.basename(f).startsWith("ecfx.ai-"));
   const abi2Files = collectFiles(path.join(ROOT, "dist", "Plug-ins-ABI2"), ".wasm");
-  if (abi1Files.length < 45) throw new Error(`Expected >=45 ABI-1 .wasm, got ${abi1Files.length}`);
+  if (coreAbi1Files.length !== 57) throw new Error(`Expected 57 core ABI-1 .wasm, got ${coreAbi1Files.length}`);
   if (abi2Files.length !== 4) throw new Error(`Expected 4 ABI-2 .wasm, got ${abi2Files.length}`);
 
   const checkAll = [
-    ...abi1Files.map((f) => ({ f, expectedApi: 1, req: ["memory", "ec_api_version", "ec_manifest_ptr", "ec_manifest_len", "ec_alloc", "ec_render"] })),
+    ...allAbi1Files.map((f) => ({ f, expectedApi: 1, req: ["memory", "ec_api_version", "ec_manifest_ptr", "ec_manifest_len", "ec_alloc", "ec_render"] })),
     ...abi2Files.map((f) => ({ f, expectedApi: 2, req: ["memory", "ec_api_version", "ec_manifest_ptr", "ec_manifest_len", "ec_alloc", "ec_render", "ec_render_temporal", "ec_set_temporal_frames"] }))
   ];
 
@@ -57,7 +58,7 @@ async function testWasmModules() {
       throw new Error(`${path.basename(item.f)} invalid embedded manifest JSON`);
     }
   }
-  return `${abi1Files.length} ABI-1 + ${abi2Files.length} ABI-2 = ${checkAll.length} WASM modules verified (0 imports, valid manifests)`;
+  return `${coreAbi1Files.length} ABI-1 + ${abi2Files.length} ABI-2 = ${coreAbi1Files.length + abi2Files.length} core WASM modules verified (0 imports, valid manifests)`;
 }
 
 function testEs3Files() {
@@ -89,6 +90,7 @@ function testEs3Files() {
     path.join(ROOT, "modules", "studio-3d-physics", "router.mjs"),
     path.join(ROOT, "modules", "node-graph", "router.mjs"),
     path.join(ROOT, "modules", "ai-sidecar", "worker-manager.mjs"),
+    path.join(ROOT, "modules", "ai-generator", "worker-manager.mjs"),
     path.join(ROOT, "modules", "mcp-director", "tools.mjs")
   ]) {
     const src = fs.readFileSync(modRouter, "utf8");
@@ -107,7 +109,7 @@ function testEs3Files() {
 function testCatalogAndAssets() {
   const coreCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "catalog.json"), "utf8"));
   const abi2Catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "modules", "wasm-abi2", "catalog.module.json"), "utf8"));
-  if (coreCatalog.length < 267) throw new Error(`Expected >=267 core presets, got ${coreCatalog.length}`);
+  if (coreCatalog.length !== 283) throw new Error(`Expected 283 core presets, got ${coreCatalog.length}`);
   if (abi2Catalog.length !== 4) throw new Error(`Expected 4 ABI-2 presets, got ${abi2Catalog.length}`);
 
   const tplCount = coreCatalog.filter((x) => x.category === "Templates").length;
@@ -120,34 +122,65 @@ function testCatalogAndAssets() {
     if (!Array.isArray(item.schema)) throw new Error(`Missing schema array for ${item.id}`);
   }
 
-  const flagship16 = [
+  const flagshipNewPresets = [
     "tpl_wiki_callout", "tpl_redacted_doc", "tpl_case_file_folder", "tpl_revenue_odometer",
     "tpl_reddit_story_card", "tpl_tier_list_board", "tpl_creator_lanyard_id", "tpl_launch_countdown",
     "tpl_apple_bento_grid", "tpl_us_vs_them_card", "tpl_review_stars_card", "tpl_price_slash_promo",
-    "tpl_depth_photo_pop", "tpl_physics_word_drop", "tpl_3d_device_hero", "tpl_avatar_commentary"
+    "tpl_depth_photo_pop", "tpl_physics_word_drop", "tpl_3d_device_hero", "tpl_avatar_commentary",
+    "cine_lut_3d_film_print", "cine_color_wheels_master", "cine_filmic_agx_density",
+    "cine_hsl_6vector_grade", "cine_dirty_lens_optical", "cine_cinestill_800t_night",
+    "cine_portra_400_editorial", "vfx_burning_paper_edge", "vfx_fire_explosion_blast",
+    "vfx_lightning_arc_strike", "vfx_smoke_mist_atmosphere", "vfx_particles_weather_pro",
+    "vfx_shockwave_beat_drop", "trn_burning_paper_cut", "trn_shatter_glass_cut",
+    "trn_explosion_shockwave_cut"
   ];
   const byId = new Map(coreCatalog.map((x) => [x.id, x]));
-  for (const fid of flagship16) {
+  for (const fid of flagshipNewPresets) {
     const it = byId.get(fid);
-    if (!it) throw new Error(`Missing flagship template: ${fid}`);
+    if (!it) throw new Error(`Missing flagship preset: ${fid}`);
     const simpleCnt = it.schema.filter((f) => f.simple).length;
-    if (simpleCnt > 5) throw new Error(`Template ${fid} exceeds 5 Mode: Simple controls (${simpleCnt})`);
+    if (simpleCnt > 5) throw new Error(`Preset ${fid} exceeds 5 Mode: Simple controls (${simpleCnt})`);
     if (!it.schema.every((f) => typeof f.hint === "string" && f.hint.length > 0)) {
-      throw new Error(`Template ${fid} has control missing plain-English hint`);
+      throw new Error(`Preset ${fid} has control missing plain-English hint`);
     }
   }
 
   const sfxDir = path.join(ROOT, "assets", "sfx");
   const sfxManifest = JSON.parse(fs.readFileSync(path.join(sfxDir, "manifest.json"), "utf8"));
+  if (sfxManifest.length !== 71) throw new Error(`Expected 71 SFX assets, got ${sfxManifest.length}`);
   for (const s of sfxManifest) {
     if (!fs.existsSync(path.join(sfxDir, s.file))) throw new Error(`Missing SFX asset: ${s.file}`);
   }
   const sfxMap = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "sfx-map.json"), "utf8"));
-  for (const fid of flagship16) {
+  for (const fid of [
+    "tpl_wiki_callout", "tpl_redacted_doc", "tpl_case_file_folder", "tpl_revenue_odometer",
+    "tpl_reddit_story_card", "tpl_tier_list_board", "tpl_creator_lanyard_id", "tpl_launch_countdown",
+    "tpl_apple_bento_grid", "tpl_us_vs_them_card", "tpl_review_stars_card", "tpl_price_slash_promo",
+    "tpl_depth_photo_pop", "tpl_physics_word_drop", "tpl_3d_device_hero", "tpl_avatar_commentary",
+    "vfx_burning_paper_edge", "vfx_fire_explosion_blast", "vfx_lightning_arc_strike",
+    "vfx_particles_weather_pro", "vfx_shockwave_beat_drop", "trn_burning_paper_cut",
+    "trn_shatter_glass_cut", "trn_explosion_shockwave_cut"
+  ]) {
     if (!sfxMap.exact?.[fid]) throw new Error(`Missing sfx-map entry for ${fid}`);
   }
   for (const fn of [...Object.values(sfxMap.exact || {}), ...Object.values(sfxMap.categories || {})]) {
     if (!fs.existsSync(path.join(sfxDir, fn))) throw new Error(`Missing mapped SFX asset: ${fn}`);
+  }
+
+  const lutsDir = path.join(ROOT, "assets", "luts");
+  const lutsManifest = JSON.parse(fs.readFileSync(path.join(lutsDir, "manifest.json"), "utf8"));
+  if (lutsManifest.length !== 8) throw new Error(`Expected 8 .cube LUTs, got ${lutsManifest.length}`);
+  for (const l of lutsManifest) {
+    const lf = path.join(lutsDir, l.file);
+    if (!fs.existsSync(lf) || fs.statSync(lf).size < 1000) throw new Error(`Missing/empty LUT: ${l.file}`);
+  }
+
+  const texDir = path.join(ROOT, "assets", "textures", "editorial");
+  const texManifest = JSON.parse(fs.readFileSync(path.join(texDir, "manifest.json"), "utf8"));
+  if (texManifest.length !== 8) throw new Error(`Expected 8 editorial textures, got ${texManifest.length}`);
+  for (const tx of texManifest) {
+    const tf = path.join(texDir, tx.file);
+    if (!fs.existsSync(tf) || fs.statSync(tf).size < 500) throw new Error(`Missing/empty texture: ${tx.file}`);
   }
 
   const recipes = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "recipes.json"), "utf8"));
@@ -171,7 +204,7 @@ function testCatalogAndAssets() {
     }
   }
 
-  return `${coreCatalog.length} core + ${abi2Catalog.length} ABI-2 presets (0 dup IDs), ${sfxManifest.length} SFX, ${(recipes.recipes || []).length} recipes, ${starterManifest.length} starter assets verified`;
+  return `${coreCatalog.length} core + ${abi2Catalog.length} ABI-2 presets (0 dup IDs), ${sfxManifest.length} SFX, ${lutsManifest.length} LUTs, ${texManifest.length} textures, ${(recipes.recipes || []).length} recipes verified`;
 }
 
 function testSingleQueueMonopoly() {
@@ -210,12 +243,12 @@ async function testGatewayProfiles() {
   fs.writeFileSync(tmpOff, JSON.stringify({
     controlPort: 9877,
     canaryPort: 9878,
-    modules: { "wasm-abi2": { enabled: false }, "ai-sidecar": { enabled: false }, "studio-3d-physics": { enabled: false }, "node-graph": { enabled: false }, "mcp-director": { enabled: false } }
+    modules: { "wasm-abi2": { enabled: false }, "ai-sidecar": { enabled: false }, "studio-3d-physics": { enabled: false }, "node-graph": { enabled: false }, "mcp-director": { enabled: false }, "ai-generator": { enabled: false } }
   }));
   fs.writeFileSync(tmpOn, JSON.stringify({
     controlPort: 9878,
     canaryPort: 9878,
-    modules: { "wasm-abi2": { enabled: true }, "ai-sidecar": { enabled: true }, "studio-3d-physics": { enabled: true }, "node-graph": { enabled: true }, "mcp-director": { enabled: true } }
+    modules: { "wasm-abi2": { enabled: true }, "ai-sidecar": { enabled: true }, "studio-3d-physics": { enabled: true }, "node-graph": { enabled: true }, "mcp-director": { enabled: true }, "ai-generator": { enabled: true } }
   }));
 
   let srvA = null;
@@ -226,20 +259,24 @@ async function testGatewayProfiles() {
     invalidateHostCapabilities();
     srvA = await startServer({ port: 47341 });
     const baseA = "http://127.0.0.1:47341";
-    for (const p of ["/", "/catalog.json", "/api/host/capabilities", "/api/modules"]) {
+    for (const p of ["/", "/catalog.json", "/api/host/capabilities", "/api/modules", "/api/luts/list"]) {
       const r = await fetch(baseA + p);
       if (r.status !== 200) throw new Error(`v0.10.0 route ${p} returned ${r.status}`);
     }
     const catA = await fetch(baseA + "/catalog.json").then((r) => r.json());
     const capsA = await fetch(baseA + "/api/host/capabilities").then((r) => r.json());
     const modsA = await fetch(baseA + "/api/modules").then((r) => r.json());
+    const lutsA = await fetch(baseA + "/api/luts/list").then((r) => r.json());
     const htmlA = await fetch(baseA + "/").then((r) => r.text());
     const appJsA = await fetch(baseA + "/app.js").then((r) => r.text());
-    if (catA.length !== 267 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
+    if (catA.length !== 283 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
       throw new Error(`v0.10.0 baseline mismatch: cat=${catA.length}`);
     }
-    if (!htmlA.includes('id="recentStrip"') || !appJsA.includes("ec_studio_favorites_v1") || !appJsA.includes("ec_studio_recent_v1") || !appJsA.includes("favFilterChip")) {
-      throw new Error("Favorites / Recently Used UI wiring missing in Visual Browser");
+    if (!lutsA.ok || (lutsA.items || []).length !== 8) {
+      throw new Error("Expected 8 .cube LUTs from /api/luts/list");
+    }
+    if (!htmlA.includes('id="recentStrip"') || !htmlA.includes('id="scopesBox"') || !appJsA.includes("ec_studio_favorites_v1") || !appJsA.includes("ec_studio_recent_v1") || !appJsA.includes("favFilterChip")) {
+      throw new Error("Favorites / Recently Used / Live Video Scopes UI wiring missing in Visual Browser");
     }
     const jsxHub = fs.readFileSync(path.join(ROOT, "dist", "Scripts", "ScriptUI Panels", "EffectCraft Studio Hub.jsx"), "utf8");
     if (!jsxHub.includes("loadPanelFavorites") || !jsxHub.includes('"Favorites"')) {
@@ -248,7 +285,7 @@ async function testGatewayProfiles() {
     srvA.close();
     srvA = null;
 
-    // Profile B: v0.26.0 Canary (all 5 modules enabled) + full subsystem tests
+    // Profile B: v0.26.0 Canary (all 6 modules enabled) + full subsystem tests
     process.env.EC_SIMULATE_HOST_VERSION = "0.26.0";
     process.env.EC_MODULES_CONFIG = tmpOn;
     invalidateHostCapabilities();
@@ -258,8 +295,10 @@ async function testGatewayProfiles() {
       "/", "/catalog.json", "/api/host/capabilities", "/api/modules",
       "/api/modules/wasm-abi2/manifest", "/api/modules/ai-sidecar/models",
       "/api/modules/node-graph/shaders", "/api/modules/mcp-director/tools",
+      "/api/modules/ai-generator/status",
       "/modules/ai-sidecar/ui.js", "/modules/studio-3d-physics/ui.js",
       "/modules/node-graph/ui.js", "/modules/mcp-director/ui.js",
+      "/modules/ai-generator/ui.js",
       "/api/modules/studio-3d-physics/vendor/matter.min.js"
     ]) {
       const r = await fetch(baseB + p);
@@ -267,8 +306,39 @@ async function testGatewayProfiles() {
     }
     const catB = await fetch(baseB + "/catalog.json").then((r) => r.json());
     const modsB = await fetch(baseB + "/api/modules").then((r) => r.json());
-    if (catB.length !== 271 || modsB.modules.filter((m) => m.active).length !== 5) {
+    if (catB.length !== 287 || modsB.modules.filter((m) => m.active).length !== 6) {
       throw new Error(`v0.26.0 profile mismatch: cat=${catB.length}, active=${modsB.modules.filter((m) => m.active).length}`);
+    }
+
+    // AI Generator Mode A (Compile + Verify) + Mode B/C Dry-Run Worker tests
+    const genA = await fetch(baseB + "/api/modules/ai-generator/shader/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Anamorphic neon chroma glow", category: "Stylize" })
+    }).then((r) => r.json());
+    if (!genA.ok || genA.importsCount !== 0 || genA.renderCheck?.returnCode !== 0 || !genA.renderCheck?.finitePixels) {
+      throw new Error("AI Generator Mode A verification failed");
+    }
+    for (const modeSpec of [
+      { mode: "video_vfx", modelId: "wan22_ti2v_5b", params: { prompt: "Gold shockwave ring" } },
+      { mode: "image_cutout", modelId: "flux2_klein_4b", params: { prompt: "Trophy sticker", cutoutStyle: "sticker" } }
+    ]) {
+      const gStart = await fetch(baseB + "/api/modules/ai-generator/jobs/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...modeSpec, dryRun: true })
+      }).then((r) => r.json());
+      let gDone = gStart.job;
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        gDone = (await fetch(`${baseB}/api/modules/ai-generator/jobs?id=${encodeURIComponent(gDone.id)}`).then((r) => r.json())).job;
+        if (gDone.status === "completed" || gDone.status === "failed") break;
+      }
+      if (gDone.status !== "completed" || !gDone.vramReleased || gDone.exitCode !== 0) {
+        throw new Error(`AI Generator ${modeSpec.mode} dry-run failed`);
+      }
+      const prevRes = await fetch(`${baseB}/api/modules/ai-generator/jobs/preview?id=${encodeURIComponent(gDone.id)}`);
+      if (prevRes.status !== 200) throw new Error(`AI Generator ${modeSpec.mode} preview failed`);
     }
 
     // AI Worker dry-run test
@@ -340,7 +410,7 @@ async function testGatewayProfiles() {
     }).then((r) => r.json());
     if (!dirPlan.ok || dirPlan.steps.length < 3) throw new Error("Director dry-run planner failed");
 
-    return `v0.10.0 (267 presets / 91 Templates, 0 active) & v0.26.0 (271 presets, 5 active), AI dry-run pid=${aiDone.pid}, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
+    return `v0.10.0 (283 presets / 91 Templates, 0 active) & v0.26.0 (287 presets, 6 active), AI Sidecar + AI Generator Mode A/B/C verified, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
   } finally {
     if (srvA) srvA.close();
     if (srvB) srvB.close();

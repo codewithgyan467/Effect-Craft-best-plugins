@@ -17,29 +17,29 @@
     </div>
 
     <div class="view-switch">
-      <button id="viewPresetsBtn" class="switch-btn active">Looks &amp; Templates</button>
-      <button id="viewRecipesBtn" class="switch-btn">Edit Recipes</button>
-      <button id="viewRhythmBtn" class="switch-btn">Timing &amp; Rhythm</button>
-      <button id="viewCamRotoBtn" class="switch-btn">Camera &amp; Cutout</button>
-      <button id="viewSfxBtn" class="switch-btn">Audio &amp; SFX</button>
-      <button id="viewCapsBtn" class="switch-btn">Auto Captions</button>
-      <button id="viewExportBtn" class="switch-btn">Export</button>
-      <button id="viewMogrtBtn" class="switch-btn">Saved Packs</button>
-      <button id="viewMediaBtn" class="switch-btn">Media Board</button>
+      <button id="viewPresetsBtn" class="switch-btn active" type="button">Looks &amp; Templates</button>
+      <button id="viewRecipesBtn" class="switch-btn" type="button">Edit Recipes</button>
+      <button id="viewRhythmBtn" class="switch-btn" type="button">Timing &amp; Rhythm</button>
+      <button id="viewCamRotoBtn" class="switch-btn" type="button">Camera &amp; Cutout</button>
+      <button id="viewSfxBtn" class="switch-btn" type="button">Audio &amp; SFX</button>
+      <button id="viewCapsBtn" class="switch-btn" type="button">Auto Captions</button>
+      <button id="viewExportBtn" class="switch-btn" type="button">Export</button>
+      <button id="viewMogrtBtn" class="switch-btn" type="button">Saved Packs</button>
+      <button id="viewMediaBtn" class="switch-btn" type="button">Media Board</button>
       <span id="moduleNavHost" class="module-nav-host hidden"></span>
     </div>
 
     <div class="toolbar">
       <div id="connBadge" class="badge disconnected">Checking EffectCraft...</div>
-      <button id="modulesBtn" class="btn secondary" title="Configure opt-in Pro modules, host version compatibility, and control port (9877/9878)">Modules (0)</button>
-      <button id="brandKitToggleBtn" class="btn secondary" title="Show/hide Project Brand Kit (font, primary &amp; accent colors)">Brand Kit</button>
-      <button id="autoSfxBtn" class="btn secondary" title="Automatically drop matched CC0 SFX whenever you apply a template, transition, or title">Auto-SFX: ON</button>
-      <button id="toolsToggleBtn" class="btn secondary" title="Open Draft Mode, Tidy Timeline, Safe Zones, Aspect Converter &amp; Health Check">Studio Tools</button>
-      <button id="easyModeBtn" class="btn secondary" title="Switch between Simple beginner controls and full Pro sliders">Mode: Simple</button>
-      <button id="orbitBtn" class="btn secondary" title="Open quick-launch wheel (Hotkey: O)">Quick Ring (O)</button>
-      <button id="dropSampleBtn" class="btn secondary" title="Drop a bundled CC0 photo/video into your active EffectCraft comp">Drop Sample Clip</button>
-      <button id="loadPluginsBtn" class="btn secondary" title="Load all 45 compiled .wasm plug-ins into EffectCraft">Load .wasm (45)</button>
-      <button id="undoBtn" class="btn secondary" title="Undo last applied template/effect in EffectCraft">Undo</button>
+      <button id="modulesBtn" class="btn secondary" type="button" title="Configure opt-in Pro modules, host version compatibility, and control port (9877/9878)">Modules (0)</button>
+      <button id="brandKitToggleBtn" class="btn secondary" type="button" title="Show/hide Project Brand Kit (font, primary &amp; accent colors)">Brand Kit</button>
+      <button id="autoSfxBtn" class="btn secondary" type="button" title="Automatically drop matched CC0 SFX whenever you apply a template, transition, or title">Auto-SFX: ON</button>
+      <button id="toolsToggleBtn" class="btn secondary" type="button" title="Open Draft Mode, Tidy Timeline, Safe Zones, Aspect Converter &amp; Health Check">Studio Tools</button>
+      <button id="easyModeBtn" class="btn secondary" type="button" title="Switch between Simple beginner controls and full Pro sliders">Mode: Simple</button>
+      <button id="orbitBtn" class="btn secondary" type="button" title="Open quick-launch wheel (Hotkey: O)">Quick Ring (O)</button>
+      <button id="dropSampleBtn" class="btn secondary" type="button" title="Drop a bundled CC0 photo/video into your active EffectCraft comp">Drop Sample Clip</button>
+      <button id="loadPluginsBtn" class="btn secondary" type="button" title="Load all 45 compiled .wasm plug-ins into EffectCraft">Load .wasm (45)</button>
+      <button id="undoBtn" class="btn secondary" type="button" title="Undo last applied template/effect in EffectCraft">Undo</button>
     </div>
   </header>
 
@@ -53,7 +53,7 @@
     </div>
     <div id="pinnedMediaPill" class="pinned-pill hidden">
       <span>Pinned Media: <strong id="pinnedMediaName">None</strong></span>
-      <button id="clearPinnedBtn" class="mini-clear" title="Revert to default starter media">x</button>
+      <button id="clearPinnedBtn" class="mini-clear" type="button" title="Revert to default starter media">x</button>
     </div>
   </div>
 
@@ -75,11 +75,11 @@
           <option value="__custom__">Custom Font...</option>
         </select>
       </label>
-      <input id="brandFontCustom" class="subbar-input hidden" type="text" placeholder="Type font family..." />
+      <input id="brandFontCustom" class="subbar-input hidden" type="text" placeholder="Type font family..." aria-label="Custom font family" />
       <label class="subbar-fld">Primary <input id="brandPrimaryCol" type="color" value="#F8FAFC" /><span id="brandPrimaryHex" class="hex-tag">#F8FAFC</span></label>
       <label class="subbar-fld">Accent <input id="brandAccentCol" type="color" value="#38BDF8" /><span id="brandAccentHex" class="hex-tag">#38BDF8</span></label>
       <label class="subbar-fld">Auto-SFX Vol <strong id="autoSfxGainLbl">-6 dB</strong><input id="autoSfxGainRange" type="range" min="-24" max="3" step="1" value="-6" /></label>
-      <label class="s-toggle-row" style="gap:6px;"><input id="brandApplyChk" type="checkbox" /><span>Apply Brand Kit to Presets</span></label>
+      <label class="s-toggle-row gap-6"><input id="brandApplyChk" type="checkbox" /><span>Apply Brand Kit to Presets</span></label>
       <button id="brandResetBtn" class="mini-reset" type="button">Reset</button>
     </div>
   </div>
@@ -90,7 +90,7 @@
       <strong class="subbar-title">Studio Tools &amp; Guardrails</strong>
       <button id="toolDraftBtn" class="btn secondary" type="button">Draft Mode: OFF</button>
       <button id="toolTidyBtn" class="btn secondary" type="button">Tidy Timeline</button>
-      <label class="s-toggle-row" style="gap:5px;"><input id="toolTidyTrimChk" type="checkbox" checked /><span>Trim Dead Tails</span></label>
+      <label class="s-toggle-row gap-5"><input id="toolTidyTrimChk" type="checkbox" checked /><span>Trim Dead Tails</span></label>
       <span class="guide-sep">|</span>
       <label class="subbar-fld">Safe Zone
         <select id="toolSafeZoneSel">
@@ -125,7 +125,7 @@
   <section id="presetsView" class="view-pane">
     <section class="controls">
       <div id="catTabs" class="tabs"></div>
-      <input id="searchInput" class="search" type="search" placeholder="Search polaroid, receipt, podcast, x post, fisheye, thermal, wong kar wai, vox, xp..." />
+      <input id="searchInput" class="search" type="search" placeholder="Search polaroid, receipt, podcast, x post, fisheye, thermal, wong kar wai, vox, xp..." aria-label="Search templates and effects" />
     </section>
 
     <main class="workspace">
@@ -174,7 +174,7 @@
         <div id="customBox" class="custom-box">
           <div class="custom-head">
             <span class="custom-title">Customize (<span id="customCount">0</span> controls)</span>
-            <div style="display:flex;gap:5px;">
+            <div class="flex-row-5">
               <button id="saveMogrtBtn" class="mini-reset" type="button" title="Save these custom settings as a reusable 1-click preset">Save Pack</button>
               <button id="resetCustomBtn" class="mini-reset" type="button">Reset</button>
             </div>
@@ -183,8 +183,8 @@
         </div>
 
         <div class="insp-actions">
-          <button id="livePreviewBtn" class="btn primary-outline">Preview on Clip</button>
-          <button id="applyBtn" class="btn primary">Apply to Comp</button>
+          <button id="livePreviewBtn" class="btn primary-outline" type="button">Preview on Clip</button>
+          <button id="applyBtn" class="btn primary" type="button">Apply to Comp</button>
         </div>
         <div id="statusBar" class="status-bar">Ready.</div>
       </aside>
@@ -195,21 +195,21 @@
   <section id="mediaView" class="view-pane hidden">
     <section class="controls media-controls">
       <div class="tabs">
-        <button class="tab media-tab active" data-source="starter">Starter CC0 Pack (Offline)</button>
-        <button class="tab media-tab" data-source="images">Search Openverse CC0 Photos</button>
-        <button class="tab media-tab" data-source="videos">Search Public Domain Videos</button>
-        <button class="tab media-tab" data-source="folder">My Local / Pinterest Folder</button>
+        <button class="tab media-tab active" data-source="starter" type="button">Starter CC0 Pack (Offline)</button>
+        <button class="tab media-tab" data-source="images" type="button">Search Openverse CC0 Photos</button>
+        <button class="tab media-tab" data-source="videos" type="button">Search Public Domain Videos</button>
+        <button class="tab media-tab" data-source="folder" type="button">My Local / Pinterest Folder</button>
       </div>
       <div class="media-search-wrap">
-        <input id="mediaSearchInput" class="search" type="search" placeholder="Search vibe: neon tokyo, vintage camera, dark academia, sunset..." value="neon tokyo" />
-        <button id="mediaSearchBtn" class="btn primary">Search CC0</button>
+        <input id="mediaSearchInput" class="search" type="search" placeholder="Search vibe: neon tokyo, vintage camera, dark academia, sunset..." value="neon tokyo" aria-label="Search CC0 media" />
+        <button id="mediaSearchBtn" class="btn primary" type="button">Search CC0</button>
       </div>
     </section>
 
     <div id="folderBar" class="folder-bar hidden">
       <span>Add any local folder (e.g., downloaded Pinterest board images &amp; MP4 clips):</span>
-      <input id="folderPathInput" type="text" placeholder="Paste full folder path, e.g. C:\Users\You\Pictures\Aesthetic" />
-      <button id="addFolderBtn" class="btn primary">Load Folder</button>
+      <input id="folderPathInput" type="text" placeholder="Paste full folder path, e.g. C:\Users\You\Pictures\Aesthetic" aria-label="Local media folder path" />
+      <button id="addFolderBtn" class="btn primary" type="button">Load Folder</button>
     </div>
 
     <div class="media-license-note">
@@ -225,20 +225,20 @@
   <section id="sfxView" class="view-pane hidden">
     <section class="controls">
       <div id="sfxCatTabs" class="tabs">
-        <button class="tab sfx-tab active" data-cat="All">All SFX</button>
-        <button class="tab sfx-tab" data-cat="Camera &amp; Tech">Camera &amp; Tech</button>
-        <button class="tab sfx-tab" data-cat="Doc &amp; Paper">Doc &amp; Paper</button>
-        <button class="tab sfx-tab" data-cat="VFX &amp; Glow">VFX &amp; Glow</button>
-        <button class="tab sfx-tab" data-cat="Meme &amp; Comedy">Meme &amp; Comedy</button>
-        <button class="tab sfx-tab" data-cat="Hindi / Desi Vibes">Hindi / Desi Vibes</button>
-        <button class="tab sfx-tab" data-cat="Whoosh &amp; Impact">Whoosh &amp; Impact</button>
-        <button class="tab sfx-tab" data-cat="Online CC0">Free Online CC0</button>
-        <button class="tab sfx-tab" data-cat="My SFX Folder">My SFX Folder</button>
+        <button class="tab sfx-tab active" data-cat="All" type="button">All SFX</button>
+        <button class="tab sfx-tab" data-cat="Camera &amp; Tech" type="button">Camera &amp; Tech</button>
+        <button class="tab sfx-tab" data-cat="Doc &amp; Paper" type="button">Doc &amp; Paper</button>
+        <button class="tab sfx-tab" data-cat="VFX &amp; Glow" type="button">VFX &amp; Glow</button>
+        <button class="tab sfx-tab" data-cat="Meme &amp; Comedy" type="button">Meme &amp; Comedy</button>
+        <button class="tab sfx-tab" data-cat="Hindi / Desi Vibes" type="button">Hindi / Desi Vibes</button>
+        <button class="tab sfx-tab" data-cat="Whoosh &amp; Impact" type="button">Whoosh &amp; Impact</button>
+        <button class="tab sfx-tab" data-cat="Online CC0" type="button">Free Online CC0</button>
+        <button class="tab sfx-tab" data-cat="My SFX Folder" type="button">My SFX Folder</button>
       </div>
       <div class="sfx-top-controls">
         <label>Volume: <strong id="sfxGainLbl">-3 dB</strong><input id="sfxGainRange" type="range" min="-24" max="6" step="1" value="-3" /></label>
         <label>Start Shift: <strong id="sfxOffsetLbl">0.00s</strong><input id="sfxOffsetRange" type="range" min="-0.5" max="0.5" step="0.02" value="0" /></label>
-        <input id="sfxSearchInput" class="search" type="search" placeholder="Search shutter, vox, saber, polaroid, receipt, tabla, win xp..." />
+        <input id="sfxSearchInput" class="search" type="search" placeholder="Search shutter, vox, saber, polaroid, receipt, tabla, win xp..." aria-label="Search SFX library" />
         <button id="sfxOnlineSearchBtn" class="btn primary" type="button">Search Online CC0</button>
       </div>
     </section>
@@ -247,8 +247,8 @@
     </div>
     <div class="folder-bar">
       <span>Add custom local meme / SFX folder (WAV / MP3 / AAC / M4A / OGG):</span>
-      <input id="sfxFolderInput" type="text" placeholder="Paste folder path, e.g. C:\Users\You\Audio\MemeSFX" />
-      <button id="addSfxFolderBtn" class="btn primary">Load Audio Folder</button>
+      <input id="sfxFolderInput" type="text" placeholder="Paste folder path, e.g. C:\Users\You\Audio\MemeSFX" aria-label="Custom SFX folder path" />
+      <button id="addSfxFolderBtn" class="btn primary" type="button">Load Audio Folder</button>
     </div>
     <section class="media-scroll">
       <div id="sfxGrid" class="sfx-grid"></div>
@@ -265,12 +265,12 @@
             <p class="insp-desc">Paste voiceover copy or upload an <code>.srt</code> file to spawn timed caption layers at your playhead.</p>
           </div>
           <div class="caps-sample-btns">
-            <button id="capLoadSampleBtn" class="btn secondary">Sample Script</button>
-            <button id="capLoadSrtSampleBtn" class="btn secondary">Sample .SRT</button>
-            <label class="btn secondary" style="cursor:pointer;">Load .SRT File<input id="capSrtFile" type="file" accept=".srt,.txt" class="hidden" /></label>
+            <button id="capLoadSampleBtn" class="btn secondary" type="button">Sample Script</button>
+            <button id="capLoadSrtSampleBtn" class="btn secondary" type="button">Sample .SRT</button>
+            <label class="btn secondary cursor-pointer">Load .SRT File<input id="capSrtFile" type="file" accept=".srt,.txt" class="hidden" /></label>
           </div>
         </div>
-        <textarea id="capScriptInput" class="caps-textarea" placeholder="Paste voiceover transcript or .srt blocks here..."></textarea>
+        <textarea id="capScriptInput" class="caps-textarea" placeholder="Paste voiceover transcript or .srt blocks here..." aria-label="Voiceover transcript or SRT text"></textarea>
         <div class="caps-settings-grid">
           <label>Caption Style
             <select id="capStyleSel">
@@ -286,10 +286,10 @@
           <label>Vertical Y % <input id="capPosYNum" type="number" min="12" max="90" value="56" /></label>
           <label>Text Color <input id="capTextCol" type="color" value="#FFFFFF" /></label>
           <label>Accent Color <input id="capAccCol" type="color" value="#FACC15" /></label>
-          <label class="s-toggle-row" style="padding-top:16px;"><span>UPPERCASE</span><input id="capUpperChk" type="checkbox" checked /></label>
+          <label class="s-toggle-row pt-16"><span>UPPERCASE</span><input id="capUpperChk" type="checkbox" checked /></label>
         </div>
         <div class="caps-actions">
-          <button id="buildCaptionsBtn" class="btn primary">Build Timed Captions at Playhead</button>
+          <button id="buildCaptionsBtn" class="btn primary" type="button">Build Timed Captions at Playhead</button>
           <span id="capsStatusLbl" class="insp-desc"></span>
         </div>
       </section>
@@ -302,11 +302,11 @@
 
   <!-- MOGRTKIT SAVED TEMPLATE PACKS VIEW -->
   <section id="mogrtView" class="view-pane hidden">
-    <div class="media-license-note" id="mogrtEcpackDropZone" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <div class="media-license-note mogrt-dropzone" id="mogrtEcpackDropZone">
       <div>
         <strong>Saved Template &amp; <code>.ecpack</code> Bundles:</strong> Save customized presets here or drag-and-drop any <code>.ecpack</code> community bundle file.
       </div>
-      <label class="btn secondary" style="cursor:pointer;">Import .ecpack Bundle<input id="mogrtEcpackFile" type="file" accept=".ecpack" class="hidden" /></label>
+      <label class="btn secondary cursor-pointer">Import .ecpack Bundle<input id="mogrtEcpackFile" type="file" accept=".ecpack" class="hidden" /></label>
     </div>
     <section class="media-scroll">
       <div id="mogrtGrid" class="sfx-grid"></div>
@@ -321,12 +321,12 @@
           <h2>Step 1 — Screen Views (Inspect 3D Depth)</h2>
           <p class="insp-desc">Use <strong>2 Screens</strong> to watch camera movement from above alongside your main camera frame.</p>
           <div class="assist-btn-row">
-            <button id="mv1Btn" class="btn secondary">1 Screen (Main Cam)</button>
-            <button id="mv2Btn" class="btn primary-outline">2 Screens (Cam + Top)</button>
-            <button id="mv4Btn" class="btn primary">4 Screens (Quad)</button>
-            <button id="mvLookSelBtn" class="btn secondary">Focus Selected</button>
-            <button id="mvAlphaBtn" class="btn secondary">Show Alpha Matte</button>
-            <button id="mvRgbBtn" class="btn secondary">Normal RGB</button>
+            <button id="mv1Btn" class="btn secondary" type="button">1 Screen (Main Cam)</button>
+            <button id="mv2Btn" class="btn primary-outline" type="button">2 Screens (Cam + Top)</button>
+            <button id="mv4Btn" class="btn primary" type="button">4 Screens (Quad)</button>
+            <button id="mvLookSelBtn" class="btn secondary" type="button">Focus Selected</button>
+            <button id="mvAlphaBtn" class="btn secondary" type="button">Show Alpha Matte</button>
+            <button id="mvRgbBtn" class="btn secondary" type="button">Normal RGB</button>
           </div>
         </div>
 
@@ -355,16 +355,16 @@
             <label>Zoom Closer/Back <input id="crDollyNum" type="number" value="220" min="-400" max="600" step="20" /></label>
             <label>Duration (sec) <input id="crDurNum" type="number" value="1.8" min="0.4" max="6.0" step="0.2" /></label>
             <label>Bg Blur (0 = Fast) <input id="crApNum" type="number" value="0" min="0" max="120" step="4" /></label>
-            <label class="s-toggle-row" style="padding-top:16px;"><span>Auto Make 3D</span><input id="crAuto3DChk" type="checkbox" checked /></label>
+            <label class="s-toggle-row pt-16"><span>Auto Make 3D</span><input id="crAuto3DChk" type="checkbox" checked /></label>
           </div>
-          <div class="assist-btn-row" style="margin-top:8px;">
-            <button id="buildCamRigBtn" class="btn primary">Create Smooth Camera</button>
-            <button id="camYawLeftBtn" class="btn secondary">Turn Left</button>
-            <button id="camYawRightBtn" class="btn secondary">Turn Right</button>
-            <button id="camTiltUpBtn" class="btn secondary">Look Up</button>
-            <button id="camTiltDownBtn" class="btn secondary">Look Down</button>
-            <button id="camDollyInBtn" class="btn secondary">Move Closer</button>
-            <button id="camDollyOutBtn" class="btn secondary">Move Back</button>
+          <div class="assist-btn-row mt-8">
+            <button id="buildCamRigBtn" class="btn primary" type="button">Create Smooth Camera</button>
+            <button id="camYawLeftBtn" class="btn secondary" type="button">Turn Left</button>
+            <button id="camYawRightBtn" class="btn secondary" type="button">Turn Right</button>
+            <button id="camTiltUpBtn" class="btn secondary" type="button">Look Up</button>
+            <button id="camTiltDownBtn" class="btn secondary" type="button">Look Down</button>
+            <button id="camDollyInBtn" class="btn secondary" type="button">Move Closer</button>
+            <button id="camDollyOutBtn" class="btn secondary" type="button">Move Back</button>
           </div>
         </div>
 
@@ -372,43 +372,43 @@
           <h2>Step 3 — 3D Motion Tracking &amp; Stabilize</h2>
           <p class="insp-desc">Attach 3D text or points to real camera footage: click <strong>1. Scan Video</strong>, wait for solve, then drop a <strong>3D Text</strong> or <strong>Point</strong>.</p>
           <div class="assist-btn-row">
-            <select id="trSolveSel" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12px;">
+            <select id="trSolveSel" class="tr-solve-sel" aria-label="Camera tracking solve mode">
               <option value="auto">Mode: Auto</option>
               <option value="typical">Mode: Handheld</option>
               <option value="flat">Mode: Flat Surface</option>
               <option value="tripod">Mode: Tripod Pan</option>
             </select>
-            <button id="trCamRunBtn" class="btn primary">1. Scan Video Motion</button>
-            <button id="trCamNullBtn" class="btn secondary">2a. Drop Track Point</button>
-            <button id="trCamTextBtn" class="btn secondary">2b. Stick 3D Text</button>
-            <button id="trStabBtn" class="btn secondary">Stabilize Shaky Clip</button>
+            <button id="trCamRunBtn" class="btn primary" type="button">1. Scan Video Motion</button>
+            <button id="trCamNullBtn" class="btn secondary" type="button">2a. Drop Track Point</button>
+            <button id="trCamTextBtn" class="btn secondary" type="button">2b. Stick 3D Text</button>
+            <button id="trStabBtn" class="btn secondary" type="button">Stabilize Shaky Clip</button>
           </div>
         </div>
         <div id="camRotoStatus" class="status-bar">Ready. Start EffectCraft via launch-visual-browser.bat for live camera &amp; cutout tools.</div>
       </section>
 
       <section class="camroto-col">
-        <div class="assist-card" style="flex:1;display:flex;flex-direction:column;">
+        <div class="assist-card flex-col-1">
           <div class="roto-top-bar">
             <div>
               <h2>Subject Cutout &amp; Mask Assistant</h2>
               <p class="insp-desc"><strong>1.</strong> Grab frame. <strong>2.</strong> Click on your subject below. <strong>3.</strong> Click <strong>Cut Out Subject</strong>.</p>
             </div>
-            <button id="rotoGrabBtn" class="btn primary-outline">1. Grab Frame</button>
+            <button id="rotoGrabBtn" class="btn primary-outline" type="button">1. Grab Frame</button>
           </div>
 
           <div class="roto-model-bar">
             <span id="rotoModelLbl" class="role-pill">Cutout Engine: Checking...</span>
-            <button id="rotoInstallSamBtn" class="btn secondary" title="Downloads built-in open-source Apache-2.0 MobileSAM (~41 MB) via EffectCraft">Download AI Cutout Model (One-Time)</button>
+            <button id="rotoInstallSamBtn" class="btn secondary" type="button" title="Downloads built-in open-source Apache-2.0 MobileSAM (~41 MB) via EffectCraft">Download AI Cutout Model (One-Time)</button>
           </div>
 
           <div id="rotoCanvasWrap" class="roto-canvas-wrap" title="Click anywhere on the subject you want to cut out">
             <img id="rotoFrameImg" alt="Click Grab Frame while EffectCraft is open" />
-            <div id="rotoReticle" class="roto-reticle" style="left:50%;top:50%;"></div>
+            <div id="rotoReticle" class="roto-reticle"></div>
             <span id="rotoCoordBadge" class="roto-coord-badge">Target: X 50% · Y 50%</span>
           </div>
 
-          <div class="caps-settings-grid" style="margin-top:8px;">
+          <div class="caps-settings-grid mt-8">
             <label>Mask Shape
               <select id="rmShapeSel">
                 <option value="Soft Oval Portrait">Soft Oval Portrait</option>
@@ -421,17 +421,17 @@
             <label>Up-Down Size % <input id="rmHeightNum" type="number" value="64" min="15" max="100" /></label>
             <label>Soft Edge Blur px <input id="rmFeatherNum" type="number" value="28" min="0" max="160" /></label>
             <label>Grow/Shrink Edge px <input id="rmExpandNum" type="number" value="0" min="-60" max="60" /></label>
-            <label class="s-toggle-row" style="padding-top:16px;"><span>Invert Mask</span><input id="rmInvertChk" type="checkbox" /></label>
+            <label class="s-toggle-row pt-16"><span>Invert Mask</span><input id="rmInvertChk" type="checkbox" /></label>
           </div>
 
-          <div class="assist-btn-row" style="margin-top:8px;">
-            <button id="rotoAiBtn" class="btn primary">3. Cut Out Subject</button>
-            <button id="rotoPropBtn" class="btn secondary">4. Track Across Frames</button>
-            <button id="rotoFreezeBtn" class="btn secondary">5. Freeze Cutout</button>
-            <button id="rmAddBtn" class="btn primary-outline">Add Shape Mask</button>
-            <button id="rmTrackBtn" class="btn secondary">Track Shape</button>
-            <button id="rmInvertBtn" class="btn secondary">Flip Mask</button>
-            <button id="rmClearBtn" class="btn secondary">Clear Masks</button>
+          <div class="assist-btn-row mt-8">
+            <button id="rotoAiBtn" class="btn primary" type="button">3. Cut Out Subject</button>
+            <button id="rotoPropBtn" class="btn secondary" type="button">4. Track Across Frames</button>
+            <button id="rotoFreezeBtn" class="btn secondary" type="button">5. Freeze Cutout</button>
+            <button id="rmAddBtn" class="btn primary-outline" type="button">Add Shape Mask</button>
+            <button id="rmTrackBtn" class="btn secondary" type="button">Track Shape</button>
+            <button id="rmInvertBtn" class="btn secondary" type="button">Flip Mask</button>
+            <button id="rmClearBtn" class="btn secondary" type="button">Clear Masks</button>
           </div>
         </div>
       </section>
@@ -446,7 +446,7 @@
     <div class="workflow-scroll">
       <h2 class="section-heading">Starter Sandboxes (Learn by Editing)</h2>
       <div id="sandboxGrid" class="sandbox-grid"></div>
-      <h2 class="section-heading" style="margin-top:18px;">8 Curated Edit Recipes (4-Step Creator Kits)</h2>
+      <h2 class="section-heading mt-18">8 Curated Edit Recipes (4-Step Creator Kits)</h2>
       <div id="recipesGrid" class="recipes-grid"></div>
     </div>
   </section>
@@ -459,10 +459,10 @@
           <h2>1. Audio Beat Detector -&gt; Comp Markers</h2>
           <p class="insp-desc">Drop any MP3/WAV/M4A/OGG music track to detect kick &amp; onset beats offline using Web Audio API, preview on the waveform, and push beat markers directly into EffectCraft.</p>
           <div class="rhythm-row">
-            <label class="btn secondary" style="cursor:pointer;">Pick Music Track (MP3/WAV)<input id="beatAudioFile" type="file" accept="audio/*" class="hidden" /></label>
+            <label class="btn secondary cursor-pointer">Pick Music Track (MP3/WAV)<input id="beatAudioFile" type="file" accept="audio/*" class="hidden" /></label>
             <span id="beatFileLbl" class="insp-desc">No audio loaded yet</span>
           </div>
-          <div class="caps-settings-grid" style="margin-top:8px;">
+          <div class="caps-settings-grid mt-8">
             <label>Sensitivity
               <select id="beatSensSel">
                 <option value="low">Low (Fewer Peaks)</option>
@@ -470,8 +470,8 @@
                 <option value="high">High (Fast Cuts)</option>
               </select>
             </label>
-            <label class="s-toggle-row" style="padding-top:16px;"><span>Drop Only (Strong)</span><input id="beatDropChk" type="checkbox" /></label>
-            <label class="s-toggle-row" style="padding-top:16px;"><span>Import Track at 0s</span><input id="beatImportChk" type="checkbox" checked /></label>
+            <label class="s-toggle-row pt-16"><span>Drop Only (Strong)</span><input id="beatDropChk" type="checkbox" /></label>
+            <label class="s-toggle-row pt-16"><span>Import Track at 0s</span><input id="beatImportChk" type="checkbox" checked /></label>
           </div>
           <div class="beat-stats-row">
             <span id="beatBpmBadge" class="pill">BPM: —</span>
@@ -482,7 +482,7 @@
           <div class="waveform-wrap">
             <canvas id="beatWaveCanvas" width="700" height="145"></canvas>
           </div>
-          <div class="assist-btn-row" style="margin-top:9px;">
+          <div class="assist-btn-row mt-9">
             <button id="snapAlignBtn" class="btn primary-outline" type="button">Snap Cuts Sequentially to Beats</button>
             <button id="snapPulseBtn" class="btn secondary" type="button">Add Scale Pulse Hit at Beats</button>
           </div>
@@ -500,11 +500,11 @@
         <div class="assist-card">
           <h2>3. Non-Destructive Retime Selected Template</h2>
           <p class="insp-desc">Adjusts layer out-points and smoothly shifts outro keyframes near layer endings while preserving intro timing cleanly.</p>
-          <div class="assist-btn-row" style="margin-top:8px;">
+          <div class="assist-btn-row mt-8">
             <button class="btn secondary retime-quick" data-dur="1.5" type="button">Fast (1.5s)</button>
             <button class="btn secondary retime-quick" data-dur="3.0" type="button">Normal (3.0s)</button>
             <button class="btn secondary retime-quick" data-dur="5.0" type="button">Slow (5.0s)</button>
-            <label class="subbar-fld">Custom sec <input id="retimeCustomNum" type="number" min="0.5" max="60" step="0.5" value="3.0" style="width:64px;" /></label>
+            <label class="subbar-fld">Custom sec <input id="retimeCustomNum" class="w-64" type="number" min="0.5" max="60" step="0.5" value="3.0" /></label>
             <button id="retimeApplyBtn" class="btn primary" type="button">Apply Retime</button>
           </div>
         </div>
@@ -582,7 +582,7 @@
     </div>
   </section>
 
-  <div id="moduleViewsHost" style="display:contents;"></div>
+  <div id="moduleViewsHost" class="contents-wrap"></div>
 
   <!-- MODULES & HOST CAPABILITIES MODAL -->
   <div id="modulesModal" class="studio-modal-overlay hidden">

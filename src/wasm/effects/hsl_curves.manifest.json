@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.hsl-curves",
+  "name": "6-Vector Cinema HSL Qualifier",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Independent 6-vector Hue, Saturation & Luminance color sculpting with smooth cosine falloff & skin protection.",
+  "params": [
+    {"id": "vector", "name": "Target Vector", "type": "popup", "options": ["Red / Skin (12 deg)", "Yellow / Gold (52 deg)", "Green / Foliage (125 deg)", "Cyan / Teal (185 deg)", "Blue / Sky (228 deg)", "Magenta (305 deg)"], "default": 3},
+    {"id": "hue_shift", "name": "Hue Shift", "type": "slider", "default": 0, "min": -90, "max": 90, "decimals": 1},
+    {"id": "sat_adjust", "name": "Sat Adjust %", "type": "slider", "default": 22, "min": -100, "max": 100, "decimals": 1},
+    {"id": "luma_adjust", "name": "Luma Adjust %", "type": "slider", "default": -6, "min": -50, "max": 50, "decimals": 1},
+    {"id": "falloff", "name": "Falloff Softness", "type": "slider", "default": 52, "min": 10, "max": 100, "decimals": 1},
+    {"id": "skin_lock", "name": "Skin Lock Toggle", "type": "popup", "options": ["Protect Skin Hues", "Affect All Hues"], "default": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

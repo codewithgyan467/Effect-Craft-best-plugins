@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.filmic-density",
+  "name": "AgX Filmic Roll-Off & Color Density",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Smooth AgX highlight roll-off compression combined with photochemical subtractive color density & skin lock.",
+  "params": [
+    {"id": "rolloff", "name": "Filmic Roll-Off %", "type": "slider", "default": 68, "min": 0, "max": 100, "decimals": 1},
+    {"id": "density", "name": "Subtractive Density %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "black_point", "name": "Black Point", "type": "slider", "default": 2, "min": -20, "max": 25, "decimals": 1},
+    {"id": "white_shoulder", "name": "White Shoulder", "type": "slider", "default": 98, "min": 60, "max": 115, "decimals": 1},
+    {"id": "midtone_pop", "name": "Midtone Pop", "type": "slider", "default": 18, "min": -50, "max": 100, "decimals": 1},
+    {"id": "skin_lock", "name": "Skin Tone Lock %", "type": "slider", "default": 60, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

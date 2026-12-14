@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.lut-3d-pro",
+  "name": "Tetrahedral 3D Film LUT Engine",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "True 17x17x17 tetrahedral 3D LUT film emulation engine with shadow density, highlight softness & skin hue protection.",
+  "params": [
+    {"id": "stock", "name": "Film Stock LUT", "type": "popup", "options": ["Kodak 2383 Rec709", "CineStill 800T Night", "Portra 400 Natural", "Kodachrome 64 Vintage", "Fuji Eterna 250D", "35mm Matte Fade", "Noir Silver Print"], "default": 0},
+    {"id": "intensity", "name": "Intensity %", "type": "slider", "default": 100, "min": 0, "max": 150, "decimals": 1},
+    {"id": "pivot", "name": "Contrast Pivot", "type": "slider", "default": 45, "min": 20, "max": 80, "decimals": 1},
+    {"id": "shadow_density", "name": "Shadow Density", "type": "slider", "default": 35, "min": 0, "max": 100, "decimals": 1},
+    {"id": "hl_softness", "name": "Highlight Softness", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1},
+    {"id": "skin_protect", "name": "Skin Protect %", "type": "slider", "default": 55, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -655,6 +655,12 @@ export function createServer() {
         return sendJson(res, 200, getMergedCatalog(caps));
       }
 
+      if (req.method === "GET" && urlPath === "/api/luts/list") {
+        const mp = path.join(ROOT, "assets", "luts", "manifest.json");
+        const items = fs.existsSync(mp) ? JSON.parse(fs.readFileSync(mp, "utf8")) : [];
+        return sendJson(res, 200, { ok: true, lutsDir: path.join(ROOT, "assets", "luts").replace(/\\/g, "/"), items });
+      }
+
       if (req.method === "GET" && urlPath === "/api/catalog") {
         const caps = getCachedCapabilities();
         return sendJson(res, 200, { items: getMergedCatalog(caps) });

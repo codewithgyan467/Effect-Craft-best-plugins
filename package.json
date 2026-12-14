@@ -19,6 +19,7 @@
     "build:scriptui": "node scripts/sync-scriptui.mjs",
     "build:previews": "node scripts/generate-previews.mjs",
     "build:textures": "node scripts/generate-textures.mjs",
+    "build:luts": "node scripts/generate-luts.mjs",
     "build:sfx": "node scripts/generate-sfx.mjs",
     "build": "npm run build:wasm && npm run build:sfx && npm run build:scriptui && npm run build:previews",
     "browser": "node preview-browser/server.mjs"

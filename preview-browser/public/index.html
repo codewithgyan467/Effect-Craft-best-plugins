@@ -162,6 +162,31 @@
           </div>
         </div>
 
+        <details id="scopesBox" class="guide-box scopes-box">
+          <summary class="guide-summary">Live Video Scopes (Waveform · RGB Parade · Vectorscope)</summary>
+          <div class="scopes-toolbar">
+            <div class="scopes-src-tabs">
+              <button id="scopeSrcAfterBtn" class="tab active" type="button">After</button>
+              <button id="scopeSrcBeforeBtn" class="tab" type="button">Before</button>
+            </div>
+            <span id="scopeClippingBadge" class="scope-clip-badge">IRE: 0–100%</span>
+          </div>
+          <div class="scopes-grid">
+            <div class="scope-card">
+              <div class="scope-label">Luma Waveform (IRE)</div>
+              <canvas id="scopeWaveformCanvas" class="scope-canvas" width="220" height="110"></canvas>
+            </div>
+            <div class="scope-card">
+              <div class="scope-label">RGB Parade</div>
+              <canvas id="scopeParadeCanvas" class="scope-canvas" width="220" height="110"></canvas>
+            </div>
+            <div class="scope-card scope-card-wide">
+              <div class="scope-label">Vectorscope (Skin-Tone I-Line)</div>
+              <canvas id="scopeVectorCanvas" class="scope-canvas" width="240" height="136"></canvas>
+            </div>
+          </div>
+        </details>
+
         <details id="guideBox" class="guide-box" open>
           <summary class="guide-summary">Detailed Breakdown &amp; Creator Guide</summary>
           <div class="guide-body">

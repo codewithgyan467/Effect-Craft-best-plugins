@@ -1,0 +1,66 @@
+[
+  {
+    "id": "kodak_2383_rec709",
+    "file": "kodak_2383_rec709.cube",
+    "title": "Kodak 2383 Print Rec709",
+    "size": 33,
+    "desc": "Classic 2383 cinema print contrast with deep teal shadows, rich reds, & creamy highlights.",
+    "license": "CC0"
+  },
+  {
+    "id": "cinestill_800t_rec709",
+    "file": "cinestill_800t_rec709.cube",
+    "title": "CineStill 800T Night Tungsten",
+    "size": 33,
+    "desc": "Cool cyan night shadows balanced with warm amber sodium street highlights.",
+    "license": "CC0"
+  },
+  {
+    "id": "portra_400_rec709",
+    "file": "portra_400_rec709.cube",
+    "title": "Kodak Portra 400 Natural",
+    "size": 33,
+    "desc": "Luminous natural skin tones, soft highlight shoulder, & delicate pastel editorial warmth.",
+    "license": "CC0"
+  },
+  {
+    "id": "kodachrome_64_rec709",
+    "file": "kodachrome_64_rec709.cube",
+    "title": "Kodachrome 64 Archival Slide",
+    "size": 33,
+    "desc": "Punchy mid-century archival contrast with deep iron blacks and dense nostalgic warmth.",
+    "license": "CC0"
+  },
+  {
+    "id": "fuji_eterna_250d",
+    "file": "fuji_eterna_250d.cube",
+    "title": "Fuji Eterna 250D Soft Print",
+    "size": 33,
+    "desc": "Low-contrast documentary film latitude with crisp emerald greens & silky roll-off.",
+    "license": "CC0"
+  },
+  {
+    "id": "35mm_matte_fade",
+    "file": "35mm_matte_fade.cube",
+    "title": "35mm Editorial Matte Fade",
+    "size": 33,
+    "desc": "Lifted matte charcoal blacks, gentle highlight compression & muted warm cream highlights.",
+    "license": "CC0"
+  },
+  {
+    "id": "teal_amber_cinema",
+    "file": "teal_amber_cinema.cube",
+    "title": "Teal & Amber Blockbuster Rec709",
+    "size": 33,
+    "desc": "Modern anamorphic cinema separation pushing shadows teal-slate while holding amber skin highlights.",
+    "license": "CC0"
+  },
+  {
+    "id": "noir_silver_print",
+    "file": "noir_silver_print.cube",
+    "title": "Noir Silver Gelatin Print",
+    "size": 33,
+    "desc": "Rich selenium-toned monochrome silver gelatin contrast curve for archival photography.",
+    "license": "CC0"
+  }
+]

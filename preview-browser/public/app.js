@@ -18,6 +18,7 @@ const state = {
   favorites: [],
   recentIds: [],
   recentCollapsed: false,
+  scopeSource: "after",
   query: "",
   selected: null,
   connected: false,
@@ -534,6 +535,7 @@ function selectItem(item, livePng = null) {
     el.previewBefore.src = item.beforeFrame || "/previews/_baseline.png";
     el.previewAfter.src = item.frames[2] || item.frames[0];
   }
+  scheduleRenderScopes();
 
   renderCustomForm(item);
 
@@ -2990,6 +2992,192 @@ function wireExportTab() {
   }
 }
 
+function wireVideoScopes() {
+  const box = document.getElementById("scopesBox");
+  const afterBtn = document.getElementById("scopeSrcAfterBtn");
+  const beforeBtn = document.getElementById("scopeSrcBeforeBtn");
+  if (!box) return;
+  box.addEventListener("toggle", () => {
+    if (box.open) scheduleRenderScopes();
+  });
+  if (afterBtn) {
+    afterBtn.onclick = () => {
+      state.scopeSource = "after";
+      afterBtn.classList.add("active");
+      if (beforeBtn) beforeBtn.classList.remove("active");
+      scheduleRenderScopes();
+    };
+  }
+  if (beforeBtn) {
+    beforeBtn.onclick = () => {
+      state.scopeSource = "before";
+      beforeBtn.classList.add("active");
+      if (afterBtn) afterBtn.classList.remove("active");
+      scheduleRenderScopes();
+    };
+  }
+  if (el.previewAfter) el.previewAfter.addEventListener("load", scheduleRenderScopes);
+  if (el.previewBefore) el.previewBefore.addEventListener("load", scheduleRenderScopes);
+}
+
+let _scopeOffscreen = null;
+function scheduleRenderScopes() {
+  const box = document.getElementById("scopesBox");
+  if (!box || !box.open) return;
+  requestAnimationFrame(renderLiveVideoScopes);
+}
+
+function renderLiveVideoScopes() {
+  const img = state.scopeSource === "before" ? el.previewBefore : el.previewAfter;
+  const waveCv = document.getElementById("scopeWaveformCanvas");
+  const parCv = document.getElementById("scopeParadeCanvas");
+  const vecCv = document.getElementById("scopeVectorCanvas");
+  const clipBadge = document.getElementById("scopeClippingBadge");
+  if (!img || !waveCv || !parCv || !vecCv || !img.complete || img.naturalWidth === 0) return;
+
+  const sw = 160;
+  const sh = 120;
+  if (!_scopeOffscreen) {
+    _scopeOffscreen = document.createElement("canvas");
+    _scopeOffscreen.width = sw;
+    _scopeOffscreen.height = sh;
+  }
+  const sctx = _scopeOffscreen.getContext("2d", { willReadFrequently: true });
+  let px;
+  try {
+    sctx.drawImage(img, 0, 0, sw, sh);
+    px = sctx.getImageData(0, 0, sw, sh).data;
+  } catch {
+    return;
+  }
+
+  let minY = 255;
+  let maxY = 0;
+  let clippedHi = 0;
+  let clippedLo = 0;
+  const totalPx = sw * sh;
+
+  // 1. Luma Waveform (0-100 IRE)
+  const wCtx = waveCv.getContext("2d");
+  const wW = waveCv.width;
+  const wH = waveCv.height;
+  wCtx.fillStyle = "#05070b";
+  wCtx.fillRect(0, 0, wW, wH);
+  wCtx.strokeStyle = "rgba(148,163,184,0.18)";
+  wCtx.lineWidth = 1;
+  for (const pct of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+    const gy = Math.round(pct * wH) + 0.5;
+    wCtx.beginPath();
+    wCtx.moveTo(0, gy);
+    wCtx.lineTo(wW, gy);
+    wCtx.stroke();
+  }
+  const wImg = wCtx.getImageData(0, 0, wW, wH);
+  const wBuf = wImg.data;
+
+  // 2. RGB Parade
+  const pCtx = parCv.getContext("2d");
+  const pW = parCv.width;
+  const pH = parCv.height;
+  pCtx.fillStyle = "#05070b";
+  pCtx.fillRect(0, 0, pW, pH);
+  pCtx.strokeStyle = "rgba(148,163,184,0.18)";
+  for (const frac of [0.333, 0.666]) {
+    const gx = Math.round(frac * pW) + 0.5;
+    pCtx.beginPath();
+    pCtx.moveTo(gx, 0);
+    pCtx.lineTo(gx, pH);
+    pCtx.stroke();
+  }
+  const pImg = pCtx.getImageData(0, 0, pW, pH);
+  const pBuf = pImg.data;
+  const colW = Math.floor(pW / 3);
+
+  // 3. Vectorscope
+  const vCtx = vecCv.getContext("2d");
+  const vW = vecCv.width;
+  const vH = vecCv.height;
+  const vCx = vW * 0.5;
+  const vCy = vH * 0.5;
+  const vRad = Math.min(vCx, vCy) - 8;
+  vCtx.fillStyle = "#05070b";
+  vCtx.fillRect(0, 0, vW, vH);
+  vCtx.strokeStyle = "rgba(148,163,184,0.20)";
+  vCtx.beginPath();
+  vCtx.arc(vCx, vCy, vRad, 0, Math.PI * 2);
+  vCtx.stroke();
+  vCtx.beginPath();
+  vCtx.arc(vCx, vCy, vRad * 0.5, 0, Math.PI * 2);
+  vCtx.stroke();
+  // Classic Rec.709 skin-tone I-line indicator (~123 deg in Cb/Cr space)
+  vCtx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+  vCtx.beginPath();
+  vCtx.moveTo(vCx, vCy);
+  vCtx.lineTo(vCx + Math.cos(-1.01) * vRad, vCy + Math.sin(-1.01) * vRad);
+  vCtx.stroke();
+  const vImg = vCtx.getImageData(0, 0, vW, vH);
+  const vBuf = vImg.data;
+
+  for (let y = 0; y < sh; y += 2) {
+    for (let x = 0; x < sw; x++) {
+      const i = (y * sw + x) * 4;
+      const r = px[i];
+      const g = px[i + 1];
+      const b = px[i + 2];
+      const lum = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+      if (lum < minY) minY = lum;
+      if (lum > maxY) maxY = lum;
+      if (r >= 252 || g >= 252 || b >= 252) clippedHi++;
+      if (r <= 3 && g <= 3 && b <= 3) clippedLo++;
+
+      const wx = Math.min(wW - 1, Math.floor((x / sw) * wW));
+      const wy = Math.min(wH - 1, Math.max(0, wH - 1 - Math.floor((lum / 255) * (wH - 1))));
+      const wi = (wy * wW + wx) * 4;
+      wBuf[wi] = Math.min(255, wBuf[wi] + 28);
+      wBuf[wi + 1] = Math.min(255, wBuf[wi + 1] + 56);
+      wBuf[wi + 2] = Math.min(255, wBuf[wi + 2] + 62);
+      wBuf[wi + 3] = 255;
+
+      const pxBase = Math.min(colW - 1, Math.floor((x / sw) * colW));
+      const ry = Math.min(pH - 1, Math.max(0, pH - 1 - Math.floor((r / 255) * (pH - 1))));
+      const gy = Math.min(pH - 1, Math.max(0, pH - 1 - Math.floor((g / 255) * (pH - 1))));
+      const by = Math.min(pH - 1, Math.max(0, pH - 1 - Math.floor((b / 255) * (pH - 1))));
+      const ri = (ry * pW + pxBase) * 4;
+      pBuf[ri] = Math.min(255, pBuf[ri] + 64); pBuf[ri + 1] = Math.min(255, pBuf[ri + 1] + 12); pBuf[ri + 2] = Math.min(255, pBuf[ri + 2] + 12); pBuf[ri + 3] = 255;
+      const gi = (gy * pW + colW + pxBase) * 4;
+      pBuf[gi] = Math.min(255, pBuf[gi] + 12); pBuf[gi + 1] = Math.min(255, pBuf[gi + 1] + 64); pBuf[gi + 2] = Math.min(255, pBuf[gi + 2] + 16); pBuf[gi + 3] = 255;
+      const bi = (by * pW + colW * 2 + pxBase) * 4;
+      pBuf[bi] = Math.min(255, pBuf[bi] + 16); pBuf[bi + 1] = Math.min(255, pBuf[bi + 1] + 32); pBuf[bi + 2] = Math.min(255, pBuf[bi + 2] + 68); pBuf[bi + 3] = 255;
+
+      // Rec.709 Cb, Cr onto vectorscope polar plane
+      const rn = r / 255;
+      const gn = g / 255;
+      const bn = b / 255;
+      const cb = -0.1146 * rn - 0.3854 * gn + 0.5 * bn;
+      const cr = 0.5 * rn - 0.4542 * gn - 0.0458 * bn;
+      const vx = Math.min(vW - 1, Math.max(0, Math.round(vCx + cb * 1.9 * vRad)));
+      const vy = Math.min(vH - 1, Math.max(0, Math.round(vCy - cr * 1.9 * vRad)));
+      const vi = (vy * vW + vx) * 4;
+      vBuf[vi] = Math.min(255, vBuf[vi] + Math.round(r * 0.22 + 12));
+      vBuf[vi + 1] = Math.min(255, vBuf[vi + 1] + Math.round(g * 0.22 + 24));
+      vBuf[vi + 2] = Math.min(255, vBuf[vi + 2] + Math.round(b * 0.22 + 28));
+      vBuf[vi + 3] = 255;
+    }
+  }
+
+  wCtx.putImageData(wImg, 0, 0);
+  pCtx.putImageData(pImg, 0, 0);
+  vCtx.putImageData(vImg, 0, 0);
+
+  if (clipBadge) {
+    const loIre = Math.round((minY / 255) * 100);
+    const hiIre = Math.round((maxY / 255) * 100);
+    const hiPct = Math.round((clippedHi / (totalPx * 0.5)) * 100);
+    clipBadge.textContent = hiPct > 4 ? `IRE: ${loIre}–${hiIre}% (${hiPct}% clip)` : `IRE: ${loIre}–${hiIre}%`;
+    clipBadge.classList.toggle("warn", hiPct > 4);
+  }
+}
+
 async function init() {
   window.EffectCraftStudio = getModuleBridge();
   loadBrandAndAudioPrefs();
@@ -2998,6 +3186,7 @@ async function init() {
   wireRhythmTab();
   wireStudioTools();
   wireExportTab();
+  wireVideoScopes();
   renderTabs();
   const [catData, localData, sfxMapData, recipesData, sfxLib, modData] = await Promise.all([
     fetch("/api/catalog").then((r) => r.json()),

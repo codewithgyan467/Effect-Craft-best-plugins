@@ -1480,4 +1480,65 @@ body {
   margin-top: 6px;
 }
 
+/* Live Browser Video Scopes */
+.scopes-box {
+  margin-top: 8px;
+}
+.scopes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 4px;
+}
+.scopes-src-tabs {
+  display: flex;
+  gap: 5px;
+}
+.scopes-src-tabs .tab {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+.scope-clip-badge {
+  font-size: 10.5px;
+  color: var(--mint);
+  font-weight: 600;
+}
+.scope-clip-badge.warn {
+  color: #fbbf24;
+}
+.scopes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 4px 10px 10px;
+}
+.scope-card {
+  background: #080a0f;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.scope-card-wide {
+  grid-column: 1 / -1;
+}
+.scope-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.scope-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+  background: #05070b;
+}
+
+
 

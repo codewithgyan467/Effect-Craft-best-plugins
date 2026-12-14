@@ -270,7 +270,7 @@ export async function handleModuleApi(req, res, fullUrl, capabilities, ctx) {
   }
 
   const handled = await router.handleRequest(req, res, subPath, fullUrl, { ...ctx, module: mod, capabilities });
-  if (!handled) {
+  if (!handled && !res.headersSent) {
     sendJson(res, 404, { ok: false, error: `Unknown ${mod.id} endpoint: ${subPath}` });
   }
   return true;

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "whisper_small",
+    "name": "whisper.cpp Small (Multilingual EN/HI)",
+    "pipeline": "whisper",
+    "filename": "ggml-small.bin",
+    "sizeMb": 466,
+    "license": "MIT",
+    "runtime": "whisper.cpp / ONNX + VAD",
+    "downloadUrl": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
+    "minBytes": 1000000,
+    "desc": "Word-level transcription (English, Hindi, Hinglish) plus voice activity silence cutter."
+  },
+  {
+    "id": "depth_anything_v2",
+    "name": "Video Depth Anything Small (ONNX)",
+    "pipeline": "depth",
+    "filename": "depth_anything_v2_vits.onnx",
+    "sizeMb": 99,
+    "license": "Apache-2.0",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
+    "minBytes": 1000000,
+    "desc": "Temporally consistent 16-bit/grayscale depth map estimator for Rack Focus, Text-Behind & Depth Fog."
+  },
+  {
+    "id": "rvm_matting",
+    "name": "Robust Video Matting / MatAnyone (ONNX)",
+    "pipeline": "matting",
+    "filename": "rvm_mobilenetv3_fp16.onnx",
+    "sizeMb": 15,
+    "license": "Apache-2.0",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp16.onnx",
+    "minBytes": 500000,
+    "desc": "Hair-level temporal alpha matte refinement paired with Matte De-Fringe and Spill Light-Wrap."
+  },
+  {
+    "id": "demucs_stems",
+    "name": "HTDemucs + ClearerVoice (ONNX)",
+    "pipeline": "stems",
+    "filename": "htdemucs.onnx",
+    "sizeMb": 84,
+    "license": "MIT",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/facebook/htdemucs/resolve/main/model.onnx",
+    "minBytes": 500000,
+    "desc": "Splits music into Drums, Vocals, Bass & Other stems and cleans dialogue echo."
+  },
+  {
+    "id": "rife_flow",
+    "name": "RIFE v4.15 Optical-Flow Slow-Mo (ONNX)",
+    "pipeline": "rife",
+    "filename": "rife_v4.15.onnx",
+    "sizeMb": 34,
+    "license": "MIT",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/onnx-community/rife-v4.15/resolve/main/rife_v4.15.onnx",
+    "minBytes": 500000,
+    "desc": "Real-time 2x/4x optical-flow frame interpolation for smooth velocity edits."
+  }
+]

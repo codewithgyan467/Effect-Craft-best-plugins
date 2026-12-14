@@ -309,9 +309,11 @@ export function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
 }
 
 export function sendJson(res, status, data) {
+  if (res.headersSent) return true;
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   });
   res.end(JSON.stringify(data));
+  return true;
 }

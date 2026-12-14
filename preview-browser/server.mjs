@@ -1399,7 +1399,10 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
       res.writeHead(200, headers);
       return fs.createReadStream(filePath).pipe(res);
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      if (!res.headersSent) {
+        return sendJson(res, 500, { ok: false, error: err.message });
+      }
+      try { res.end(); } catch {}
     }
   });
 }

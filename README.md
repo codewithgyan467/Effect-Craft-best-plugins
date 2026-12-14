@@ -76,14 +76,31 @@ Compiled from AssemblyScript (`src/wasm/effects/*.ts`) with **zero imports** for
 - **MOGRTKit Packs & OrbitKit Radial Ring (`O`):** Save customized templates locally (`assets/mogrtkit/`) for 1-click reuse and press `O` to open the OrbitKit radial quick-action launcher.
 - **Aesthetic Media Board (CC0 / Local):** browse the curated offline starter pack (`assets/media/starter/`), search open-source **CC0 / Public Domain** photos & videos (Openverse, Wikimedia Commons, Internet Archive), or mount any local folder of images/videos on your PC and pin directly to specific template slots.
 
-## Developer Build Commands
+### 4. Opt-In Modular Master Studio Pro Extension (`modules/`, `gateway/`, `config/studio.modules.json`)
+Supports both **EffectCraft v0.10.0 (Stable)** (`--control 9877`) and **EffectCraft v0.26.0+ (Canary / ABI-2 / MCP)** (`--control 9878`) via a single serialized control queue (`gateway/control-queue.mjs`) and runtime host capability adapter (`gateway/host-adapter.mjs`). All 5 heavy pro modules default to `enabled: false` and lazy-load only when opened from **Modules & Host Capabilities**:
+1. **`wasm-abi2` (`dist/Plug-ins-ABI2/`):** `4` multi-frame temporal WebAssembly plug-ins (`ecfx.optical-motion-blur.wasm`, `ecfx.temporal-denoise.wasm`, `ecfx.true-datamosh.wasm`, `ecfx.echo-trails.wasm`) + `4` merged presets (`255` total when active on v0.26.0+), with zero imports and `plugin-library-manifest.json`.
+2. **`ai-sidecar` (`modules/ai-sidecar/`):** Ephemeral child-process AI worker hub (`whisper.cpp` EN/HI captions & silence cutter, Video Depth Anything rack-focus/text-behind/fog, RVM/MatAnyone hair matting, Demucs/ClearerVoice stems + drum-locked beats, RIFE 2x/4x slow-mo) with 1-click Model Manager & SSE streaming.
+3. **`studio-3d-physics` (`modules/studio-3d-physics/`):** Three.js 3D Stage (`.glb`/`.gltf` + camera sync + RGBA/Z-Depth pass import), Matter.js 2D Rigid-Body Physics sandbox & keyframe baker, and Modular 2D Character & Lip-Sync Auto-Rigger (`360°` turn slider, hair spring, eye-blink).
+4. **`node-graph` (`modules/node-graph/`):** DAG visual shader wiring editor with Macro Sliders, open `.ecpack` ZIP bundle export/import, and append-only `.ecproj` scene compiler (`assets/generated/`).
+5. **`mcp-director` (`modules/mcp-director/`):** Provider-agnostic AI Co-Director (Zero-Key Heuristic, Ollama, llama.cpp, OpenAI-compatible) executing deterministic Studio tools & native `effectcraft-cli mcp` JSON-RPC calls with dry-run plan preview and atomic undo.
+
+## Developer Build, Test & Launch Commands
 ```sh
-npm run build:wasm      # Compile src/wasm/effects/*.ts -> dist/Plug-ins/*.wasm
+npm start -- --stable   # Cross-platform launcher for EffectCraft Stable (--control 9877)
+npm start -- --canary   # Cross-platform launcher for EffectCraft Canary v0.26.0+ (--control 9878)
+npm test                # Master smoke suite (49 WASM modules, ES3, assets, dual host profiles, AI, ecpack/ecproj, MCP)
+npm run build:wasm      # Compile all 45 ABI-1 + 4 ABI-2 .wasm plug-ins
 npm run build:sfx       # Generate 12 CC0 SoundKit .wav files -> assets/sfx/
-npm run build:scriptui  # Sync dockable ScriptUI Hub -> dist/Scripts/ScriptUI Panels/
+npm run build:scriptui  # Sync dockable ScriptUI Hub & Startup Auto-Loader -> dist/Scripts/
 npm run build:previews  # Render preview PNG loops using effectcraft-cli.exe
-npm run build           # Run all four steps above
+npm run build           # Run all four build steps above
 npm run browser         # Start Visual Browser server at http://127.0.0.1:47321
+```
+
+On Windows, deploy cleanly to either target with optional ZIP backup:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-to-effectcraft.ps1 -Target stable -Backup
+powershell -ExecutionPolicy Bypass -File .\install-to-effectcraft.ps1 -Target canary -EnableAbi2 -Backup
 ```
 
 See [INSTALL.md](INSTALL.md) for installation and usage instructions.

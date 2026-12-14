@@ -2,6 +2,7 @@ node_modules/
 .build-wasm-gen/
 .vscode/
 exports/
+backups/
 temp/
 assets/ai-models/
 assets/generated/*

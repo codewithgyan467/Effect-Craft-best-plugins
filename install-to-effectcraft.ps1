@@ -1,21 +1,81 @@
-# One-Click Installer for EffectCraft Studio Suite (Windows)
-# Copies the ScriptUI Hub panel and compiled .wasm effect plugins into %APPDATA%\EffectCraft
+<#
+.SYNOPSIS
+Non-destructive installer for EffectCraft Studio Suite (Stable v0.10.0 & Canary v0.26.0+).
+.PARAMETER Target
+"stable" (default, %APPDATA%\EffectCraft) or "canary" (%APPDATA%\EffectCraft-Canary).
+.PARAMETER EnableAbi2
+Install ABI-2 temporal multi-frame plug-ins from dist\Plug-ins-ABI2 alongside ABI-1 plug-ins.
+.PARAMETER Backup
+Create a timestamped backup ZIP archive of the existing target folder in .\backups\ before installing.
+#>
+param(
+  [ValidateSet("stable", "canary")]
+  [string]$Target = "stable",
+  [switch]$EnableAbi2,
+  [switch]$Backup
+)
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$AppDataEC = Join-Path $env:APPDATA "EffectCraft"
+$FolderName = if ($Target -eq "canary") { "EffectCraft-Canary" } else { "EffectCraft" }
+$AppDataEC = Join-Path $env:APPDATA $FolderName
 $PlugInsDest = Join-Path $AppDataEC "Plug-ins"
+$PlugInsAbi2Dest = Join-Path $AppDataEC "Plug-ins-ABI2"
 $PanelsDest = Join-Path $AppDataEC "Scripts\ScriptUI Panels"
 $StartupDest = Join-Path $AppDataEC "Scripts\Startup"
 
+New-Item -ItemType Directory -Force -Path $AppDataEC | Out-Null
 New-Item -ItemType Directory -Force -Path $PlugInsDest | Out-Null
 New-Item -ItemType Directory -Force -Path $PanelsDest | Out-Null
 New-Item -ItemType Directory -Force -Path $StartupDest | Out-Null
 
+if ($Backup) {
+  $BackupsDir = Join-Path $RepoRoot "backups"
+  New-Item -ItemType Directory -Force -Path $BackupsDir | Out-Null
+  $Stamp = (Get-Date).ToString("yyyyMMdd-HHmmss")
+  $BackupZip = Join-Path $BackupsDir "effectcraft-$Target-$Stamp.zip"
+  $StageBackup = Join-Path $RepoRoot "temp\backup_stage_$Stamp"
+  New-Item -ItemType Directory -Force -Path $StageBackup | Out-Null
+  foreach ($sub in @("Plug-ins", "Plug-ins-ABI2", "Scripts")) {
+    $srcSub = Join-Path $AppDataEC $sub
+    if (Test-Path $srcSub) {
+      Copy-Item -Recurse -Force $srcSub (Join-Path $StageBackup $sub)
+    }
+  }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  if (Test-Path $BackupZip) { Remove-Item -Force $BackupZip }
+  [System.IO.Compression.ZipFile]::CreateFromDirectory($StageBackup, $BackupZip)
+  Remove-Item -Recurse -Force $StageBackup
+  Write-Host "Backup created: $BackupZip"
+}
+
 $WasmFiles = Get-ChildItem -Path (Join-Path $RepoRoot "dist\Plug-ins") -Filter "*.wasm"
+$LockedFiles = @()
 foreach ($f in $WasmFiles) {
-  Copy-Item -Force $f.FullName (Join-Path $PlugInsDest $f.Name)
-  Write-Host "Installed WASM effect: $($f.Name)"
+  try {
+    Copy-Item -Force $f.FullName (Join-Path $PlugInsDest $f.Name)
+  } catch {
+    $LockedFiles += $f.Name
+  }
+}
+Write-Host "Installed $($WasmFiles.Count - $LockedFiles.Count)/$($WasmFiles.Count) ABI-1 WASM effects -> $PlugInsDest"
+
+$Abi2Count = 0
+if ($EnableAbi2 -or $Target -eq "canary") {
+  $Abi2SrcDir = Join-Path $RepoRoot "dist\Plug-ins-ABI2"
+  if (Test-Path $Abi2SrcDir) {
+    New-Item -ItemType Directory -Force -Path $PlugInsAbi2Dest | Out-Null
+    $Abi2Files = Get-ChildItem -Path $Abi2SrcDir -Filter "*.wasm"
+    foreach ($f in $Abi2Files) {
+      Copy-Item -Force $f.FullName (Join-Path $PlugInsAbi2Dest $f.Name)
+      $Abi2Count++
+    }
+    $LibManifest = Join-Path $Abi2SrcDir "plugin-library-manifest.json"
+    if (Test-Path $LibManifest) {
+      Copy-Item -Force $LibManifest (Join-Path $PlugInsAbi2Dest "plugin-library-manifest.json")
+    }
+    Write-Host "Installed $Abi2Count ABI-2 temporal WASM effects -> $PlugInsAbi2Dest"
+  }
 }
 
 $PanelSrc = Join-Path $RepoRoot "dist\Scripts\ScriptUI Panels\EffectCraft Studio Hub.jsx"
@@ -36,10 +96,31 @@ if (Test-Path $StartupSrc) {
     "var DEFAULT_PLUGINS_HINT = `"$InstalledPlugInsUnix`";"
   )
   [System.IO.File]::WriteAllText($StartupFileDest, $StartupText, [System.Text.UTF8Encoding]::new($false))
-  Write-Host "Installed Startup Script: EffectCraft_Studio_AutoLoad.jsx (bound to $InstalledPlugInsUnix)"
+  Write-Host "Installed Startup Auto-Loader: EffectCraft_Studio_AutoLoad.jsx"
 }
 
-Write-Host "`nDone! Next steps:"
-Write-Host "1. Open EffectCraft."
-Write-Host "2. Open Window -> EffectCraft Studio Hub.jsx (it auto-loads all $($WasmFiles.Count) .wasm plugins!)."
-Write-Host "3. Or double-click launch-visual-browser.bat for the CapCut-style Visual Preview Browser."
+if ($Target -eq "canary") {
+  $PkgManifest = @{
+    format = "effectcraft-install-package"
+    target = "canary"
+    minHostVersion = "0.26.0"
+    installCommands = @(
+      @{ method = "engine.execute"; params = @{ command = "effect.plugins.load"; params = @{ folder = $InstalledPlugInsUnix } } },
+      @{ method = "engine.execute"; params = @{ command = "effect.plugins.load"; params = @{ folder = $PlugInsAbi2Dest.Replace("\", "/") } } }
+    )
+    abi2Enabled = $true
+  } | ConvertTo-Json -Depth 5
+  [System.IO.File]::WriteAllText((Join-Path $AppDataEC "studio-install-package.json"), $PkgManifest, [System.Text.UTF8Encoding]::new($false))
+  Write-Host "Wrote Canary one-shot install package descriptor -> $AppDataEC\studio-install-package.json"
+}
+
+if ($LockedFiles.Count -gt 0) {
+  Write-Warning "Close EffectCraft to update locked plugin file(s): $($LockedFiles -join ', ')"
+}
+
+Write-Host "`nDone ($Target target)! Launch with:"
+if ($Target -eq "canary") {
+  Write-Host "  npm start -- --canary"
+} else {
+  Write-Host "  npm start -- --stable   (or double-click launch-visual-browser.bat)"
+}

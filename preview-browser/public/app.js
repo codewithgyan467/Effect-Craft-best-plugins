@@ -1148,7 +1148,49 @@ function renderCaptionCuePreview() {
 }
 
 // === MOGRTKit Personal Template Packs ===
+async function importEcpackFromFile(file) {
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const r = await fetch("/api/modules/node-graph/ecpack/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ base64: btoa(bin) })
+  });
+  const d = await r.json();
+  if (!d.ok) {
+    setStatus(d.error || "Enable Node Graph module in Modules to import .ecpack bundles.", true);
+    return;
+  }
+  setStatus(`Imported .ecpack "${d.manifest?.name}" (${d.dag?.nodeCount} nodes).`);
+  loadMogrtPacks();
+}
+
+function wireMogrtEcpackDrop() {
+  const dz = document.getElementById("mogrtEcpackDropZone");
+  const inp = document.getElementById("mogrtEcpackFile");
+  if (inp) {
+    inp.onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (f) runWithActionLock("impEcpack", () => importEcpackFromFile(f));
+    };
+  }
+  if (dz) {
+    dz.ondragover = (ev) => { ev.preventDefault(); dz.style.borderColor = "#38bdf8"; };
+    dz.ondragleave = () => { dz.style.borderColor = ""; };
+    dz.ondrop = (ev) => {
+      ev.preventDefault();
+      dz.style.borderColor = "";
+      const f = ev.dataTransfer?.files?.[0];
+      if (f) runWithActionLock("dropEcpack", () => importEcpackFromFile(f));
+    };
+  }
+}
+
 async function loadMogrtPacks() {
+  wireMogrtEcpackDrop();
   const d = await fetch("/api/mogrtkit/list").then((r) => r.json());
   state.mogrtPacks = d.items || [];
   renderMogrtGrid();
@@ -1157,7 +1199,7 @@ async function loadMogrtPacks() {
 function renderMogrtGrid() {
   el.mogrtGrid.innerHTML = "";
   if (state.mogrtPacks.length === 0) {
-    el.mogrtGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">No saved packs yet. Configure any preset and click Save Pack in the Inspector.</div>`;
+    el.mogrtGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">No saved packs yet. Configure any preset and click Save Pack in the Inspector, or drop an .ecpack file above.</div>`;
     return;
   }
   for (const pk of state.mogrtPacks) {
@@ -1167,7 +1209,7 @@ function renderMogrtGrid() {
     card.innerHTML = `
       <div class="sfx-head">
         <div class="sfx-title">${pk.name}</div>
-        <span class="role-pill">${pk.presetName}</span>
+        <span class="role-pill">${pk.presetName || pk.presetId}</span>
       </div>
       <div class="sfx-meta">${summaryKeys || "Default parameters saved"}</div>
     `;
@@ -1175,17 +1217,26 @@ function renderMogrtGrid() {
     acts.className = "sfx-actions";
     const appBtn = document.createElement("button");
     appBtn.className = "btn primary";
-    appBtn.textContent = "Apply Pack";
-    appBtn.onclick = async () => {
+    appBtn.textContent = pk.presetId === "ecpack_bundle" ? "Apply Node Chain" : "Apply Pack";
+    appBtn.onclick = () => runWithActionLock("applyPack", async () => {
       if (!state.connected) return alert("Connect EffectCraft first via launch-visual-browser.bat.");
+      if (pk.presetId === "ecpack_bundle" && pk.vars?.graph) {
+        const d = await fetch("/api/modules/node-graph/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ graph: pk.vars.graph })
+        }).then((x) => x.json());
+        setStatus(d.ok ? d.message : (d.error || "Apply failed"), !d.ok);
+        return;
+      }
       const r = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: pk.presetId, vars: pk.vars || {} })
       });
       const d = await r.json();
-      setStatus(d.ok ? (d.message || `Applied MOGRT pack "${pk.name}".`) : (d.error || "Apply failed"), !d.ok);
-    };
+      setStatus(d.ok ? (d.message || `Applied pack "${pk.name}".`) : (d.error || "Apply failed"), !d.ok);
+    });
     const editBtn = document.createElement("button");
     editBtn.className = "btn secondary";
     editBtn.textContent = "Edit Controls";

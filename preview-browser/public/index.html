@@ -302,8 +302,11 @@
 
   <!-- MOGRTKIT SAVED TEMPLATE PACKS VIEW -->
   <section id="mogrtView" class="view-pane hidden">
-    <div class="media-license-note">
-      <strong>Saved Template Packs:</strong> Customize any template in the Inspector and click <strong>Save Pack</strong> to store reusable presets locally in <code>assets/mogrtkit/</code>.
+    <div class="media-license-note" id="mogrtEcpackDropZone" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <strong>Saved Template &amp; <code>.ecpack</code> Bundles:</strong> Save customized presets here or drag-and-drop any <code>.ecpack</code> community bundle file.
+      </div>
+      <label class="btn secondary" style="cursor:pointer;">Import .ecpack Bundle<input id="mogrtEcpackFile" type="file" accept=".ecpack" class="hidden" /></label>
     </div>
     <section class="media-scroll">
       <div id="mogrtGrid" class="sfx-grid"></div>

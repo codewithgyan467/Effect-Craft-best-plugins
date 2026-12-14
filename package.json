@@ -24,5 +24,9 @@
   "devDependencies": {
     "assemblyscript": "^0.28.21",
     "wabt": "^1.0.39"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0",
+    "three": "^0.187.0"
   }
 }

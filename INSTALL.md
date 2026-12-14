@@ -1,33 +1,39 @@
-# How to Install & Use EffectCraft Studio Suite (EffectCraft v0.10.0)
+# How to Install & Use EffectCraft Studio Suite (EffectCraft v0.10.0 & v0.26.0+)
 
-This suite gives you **3 integrated tools** built specifically for your installed **EffectCraft `0.10.0`**:
+This suite gives you **3 integrated tools** built specifically for **EffectCraft `0.10.0` (Stable)** and **EffectCraft `v0.26.0+` (Canary)**:
 
-1. **31 Native `.wasm` Visual Effect Plug-ins** (`dist/Plug-ins/*.wasm`) — zero-dependency WebAssembly ABI v1 effects (`Saber Energy`, `Sapphire Glints`, `Cosmo II Beauty`, `Pro Light Sweep`, `Orbit 3D Extrude`, `Pro Detail & HDR Enhance`, `Optical Morph Blur & Squash`, `Sketch & Manga Outline`, `Matrix Code Terminal`, `Volumetric God-Rays`, `Oil Paint Impasto`, `Kaleidoscope / Mirror`, `Radial Speed & Spin Blur`, `Sci-Fi Hologram`, `Liquid Wave Distort`, `Fisheye`, `Thermal IR`, `Sobel Neon Edge`, `8-Bit Pixel Mosaic`, `Cinematography`, `Stylize`, `Mixed Media`, `Retro UI`, `Transition`).
-2. **Dockable 1-Click & Customizable Panel (`EffectCraft Studio Hub.jsx`)** — **231 one-click presets & multi-layer templates** across **7 categories**: **Templates (74)**, **Creator Styles (16)**, **Typography (25)**, **Motion & Rig (41)** (including Swap Selected Card Photo/Video, Smooth 3D Camera Orbit Rig + Multi-View, 3D Camera Tracker, Mocha Planar Pin, Lockdown Mesh, Guided Roto & Smart Masking, SoundKit SFX), **Cinematography (22)** (including Looks Mojo/Blockbuster pipelines), **Trending & VFX (30)** (including Saber, Tracery, Sapphire Glints/Rays/LensFlare, Continuum Damaged TV, Cosmo II Beauty), and **Transitions (23)**.
-3. **Visual Browser, Simple Mode, Camera & Cutout Assist, 65 Template-Matched SFX, Auto Captions & Saved Packs (`launch-visual-browser.bat`)** — `4:5` previews, **Before / After split**, **Simple Mode** vs **Pro Mode**, **Camera & Cutout** 1/2/4-screen switcher + camera pad + click-to-cutout assistant, **65 CC0 Camera/Doc/VFX/Meme/Hindi-Desi SFX + Online CC0 Search**, **CaptionKit**, **MOGRTKit**, **Quick Ring (`O`)**, and serialized single-queue gateway control.
+1. **49 Native `.wasm` Visual Effect Plug-ins** (`dist/Plug-ins/*.wasm` + `dist/Plug-ins-ABI2/*.wasm`) — zero-dependency WebAssembly shaders (`Deep HDR Glow`, `Lens Bokeh`, `Glass Refraction`, `Arc Motion Blur`, `Pixel Sorter`, `Motion Tile`, `Spill Suppress & Light-Wrap`, `Matte De-Fringe`, `Gradient Map`, `16mm Film Damage`, `Risograph Print`, `Slit-Scan`, `Saber Energy`, `Sapphire Glints`, `Cosmo II Beauty`, `Pro Light Sweep`, `Orbit 3D Extrude`, `Optical-Flow Motion Blur`, `Temporal Denoise`, `True Datamosh`, `Echo Trails`, and more).
+2. **Dockable 1-Click & Customizable Panel (`EffectCraft Studio Hub.jsx`)** — **267 Core / 271 Canary presets & multi-layer templates (91 full templates)** across **7 categories** plus **Favorites ★** filtering: **Templates (91)**, **Creator Styles**, **Typography**, **Motion & Rig** (Swap Selected Card Photo/Video, Smooth 3D Camera Orbit Rig + Multi-View, 3D Camera Tracker, Mocha Planar Pin, Lockdown Mesh, Guided Roto & Smart Masking, SoundKit SFX, 2-Bone IK, Physics Baker, Text Splitter), **Cinematography**, **Trending & VFX**, and **Transitions**.
+3. **Visual Browser, Edit Recipes, Beat-Sync, Brand Kit, Guardrails & Opt-In Pro Studios (`launch-visual-browser.bat`)** — `4:5` previews, **Favorites ★ & Recently Used**, **Before / After split**, **Mode: Simple (<= 5 sliders)** vs **Mode: Pro**, **Camera & Cutout** 1/2/4-screen switcher, **65 CC0 SFX** + **Auto-SFX**, **Beat Detector**, **Draft Mode & Health Check**, **Export Presets**, and opt-in **AI Sidecar / 3D & Physics / Node Graph / MCP Director** studios.
 
 ---
 
 ## Step 1: Install the Panel & Plug-ins into EffectCraft
 
 ### Option A — One-Click PowerShell Installer (Recommended)
+
 Right-click PowerShell (or run in terminal):
+
 ```powershell
 cd "e:\after effects plugins"
-powershell -ExecutionPolicy Bypass -File .\install-to-effectcraft.ps1
+powershell -ExecutionPolicy Bypass -File .\install-to-effectcraft.ps1 -Target stable -Backup
 ```
+
 This copies:
-- All 31 `.wasm` files → `C:\Users\gyand\AppData\Roaming\EffectCraft\Plug-ins\`
-- `EffectCraft Studio Hub.jsx` → `C:\Users\gyand\AppData\Roaming\EffectCraft\Scripts\ScriptUI Panels\`
+
+- All **45 ABI-1 `.wasm`** files -> `C:\Users\gyand\AppData\Roaming\EffectCraft\Plug-ins\`
+- `EffectCraft Studio Hub.jsx` -> `C:\Users\gyand\AppData\Roaming\EffectCraft\Scripts\ScriptUI Panels\`
+- `EffectCraft_Studio_AutoLoad.jsx` -> `C:\Users\gyand\AppData\Roaming\EffectCraft\Scripts\Startup\`
 
 ### Option B — Manual Install inside EffectCraft UI
+
 1. Open **EffectCraft** (`C:\Program Files\EffectCraft\effectcraft.exe`).
 2. Install the dockable panel:
    - Go to **File ▸ Scripts ▸ Install ScriptUI Panel…**
    - Pick `E:\after effects plugins\dist\Scripts\ScriptUI Panels\EffectCraft Studio Hub.jsx`.
 3. Open the panel:
    - Go to **Window ▸ EffectCraft Studio Hub.jsx** (dock it anywhere in your workspace!).
-   - When the panel opens, it automatically loads all 31 `.wasm` plug-ins from `E:\after effects plugins\dist\Plug-ins`.
+   - When the panel opens (or via `EffectCraft_Studio_AutoLoad.jsx` at startup), all `.wasm` plug-ins from `Plug-ins` auto-register once.
    - *(You can also click **Load .wasm** at the top of the panel or use **Effect ▸ Load Effect Plug-in…** to load any `.wasm` directly.)*
 
 ---

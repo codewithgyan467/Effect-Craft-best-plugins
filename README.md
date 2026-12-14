@@ -1,8 +1,8 @@
 # EffectCraft Studio Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![WASM Shaders](https://img.shields.io/badge/WASM%20Shaders-49%20Zero--Import-0ea5e9.svg)](#native-wasm-effect-plug-ins-49-shaders)
-[![Presets & Templates](https://img.shields.io/badge/Presets-267%20Core%20%2F%20271%20Canary-10b981.svg)](#flagship-templates--preset-library-91-templates)
+[![WASM Shaders](https://img.shields.io/badge/WASM%20Shaders-49%20Zero--Import-0ea5e9.svg)](#1-native-wasm-effect-plug-ins-49-shaders)
+[![Presets & Templates](https://img.shields.io/badge/Presets-267%20Core%20%2F%20271%20Canary-10b981.svg)](#3-capcut-style-visual-studio-browser-preview-browser)
 [![EffectCraft Host](https://img.shields.io/badge/EffectCraft-v0.10.0%20%26%20v0.26.0%2B-f59e0b.svg)](#quick-start-3-steps)
 [![Local First](https://img.shields.io/badge/Telemetry-Zero%20%2F%20100%25%20Local-6366f1.svg)](#architecture--safety-guarantees)
 
@@ -45,6 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\install-to-effectcraft.ps1 -Target st
 ```
 
 This copies:
+
 - All **45 ABI-1 `.wasm`** shaders into `%APPDATA%\EffectCraft\Plug-ins\` (plus 4 ABI-2 shaders when `-EnableAbi2` is passed for `v0.26.0+`)
 - The dockable **`EffectCraft Studio Hub.jsx`** ScriptUI panel into `%APPDATA%\EffectCraft\Scripts\ScriptUI Panels\`
 - Silent **`EffectCraft_Studio_AutoLoad.jsx`** into `%APPDATA%\EffectCraft\Scripts\Startup\`
@@ -54,6 +55,7 @@ This copies:
 
 - **Windows 1-Click:** Double-click `launch-visual-browser.bat` (starts EffectCraft on `--control 9877` + Visual Browser at `http://127.0.0.1:47320`).
 - **Cross-Platform / Canary CLI:**
+
   ```bash
   # Stable (v0.10.0 on port 9877)
   npm start -- --stable

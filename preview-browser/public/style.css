@@ -1371,8 +1371,14 @@ body {
   display: flex;
   gap: 7px;
   overflow-x: auto;
-  padding-top: 8px;
-  scrollbar-width: thin;
+  padding: 8px 0 4px;
+}
+.recent-strip-list::-webkit-scrollbar {
+  height: 5px;
+}
+.recent-strip-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
 }
 .recent-strip.collapsed .recent-strip-list {
   display: none;

@@ -1,0 +1,11 @@
+{
+  "controlPort": 9877,
+  "canaryPort": 9878,
+  "modules": {
+    "wasm-abi2": { "enabled": false },
+    "ai-sidecar": { "enabled": false },
+    "studio-3d-physics": { "enabled": false },
+    "node-graph": { "enabled": false },
+    "mcp-director": { "enabled": false }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "wasm-abi2",
+  "name": "ABI-2 Temporal Shaders",
+  "description": "4 multi-frame WebAssembly temporal effects (Optical Motion Blur, Temporal Denoise, True Datamosh, Echo Trails).",
+  "minHostVersion": "0.26.0",
+  "requires": ["abi2"],
+  "apiPrefix": "/api/modules/wasm-abi2",
+  "uiEntry": "/modules/wasm-abi2/ui.js",
+  "viewId": "",
+  "tabLabel": "",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

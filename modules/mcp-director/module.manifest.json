@@ -1,0 +1,13 @@
+{
+  "id": "mcp-director",
+  "name": "MCP AI Co-Director",
+  "description": "Provider-agnostic Ollama/llama.cpp/OpenAI co-director with deterministic studio tool plans and native EffectCraft MCP passthrough.",
+  "minHostVersion": "0.10.0",
+  "requires": ["mcp"],
+  "apiPrefix": "/api/modules/mcp-director",
+  "uiEntry": "/modules/mcp-director/ui.js",
+  "viewId": "directorView",
+  "tabLabel": "AI Director",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

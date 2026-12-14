@@ -29,7 +29,9 @@ const state = {
   rotoSeedX: 50,
   rotoSeedY: 50,
   easyMode: true,
-  busyAction: false
+  busyAction: false,
+  modulesPayload: null,
+  loadedModules: {}
 };
 
 const el = {
@@ -725,6 +727,240 @@ async function applySelected() {
   });
 }
 
+// === Modular Host Capabilities & Dynamic Pro Module Loader ===
+async function refreshCatalogFromServer() {
+  const catData = await fetch("/api/catalog").then((r) => r.json());
+  state.items = catData.items || [];
+  renderTabs();
+  renderGrid();
+  if (state.selected) {
+    const updated = state.items.find((x) => x.id === state.selected.id);
+    if (updated) selectItem(updated);
+  }
+}
+
+function getModuleBridge() {
+  return {
+    runWithActionLock,
+    setStatus,
+    pollStatus,
+    switchView,
+    refreshCatalog: refreshCatalogFromServer,
+    getState: () => state,
+    async postJson(url, body = {}) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      return r.json();
+    },
+    async getJson(url) {
+      return fetch(url).then((r) => r.json());
+    }
+  };
+}
+
+function renderModulesNav() {
+  const navHost = document.getElementById("moduleNavHost");
+  const modBtn = document.getElementById("modulesBtn");
+  const mods = state.modulesPayload?.modules || [];
+  const activeMods = mods.filter((m) => m.active);
+  if (modBtn) {
+    const portTag = state.modulesPayload?.controlPort || 9877;
+    modBtn.textContent = portTag === 9878
+      ? `Modules (${activeMods.length}) :9878`
+      : `Modules (${activeMods.length})`;
+  }
+  if (!navHost) return;
+  navHost.innerHTML = "";
+  const navMods = activeMods.filter((m) => m.tabLabel && m.viewId);
+  navHost.classList.toggle("hidden", navMods.length === 0);
+  for (const m of navMods) {
+    const btn = document.createElement("button");
+    btn.className = "switch-btn module-switch-btn";
+    btn.dataset.modView = m.viewId;
+    btn.textContent = m.tabLabel;
+    btn.classList.toggle("active", state.view === m.viewId);
+    btn.onclick = () => switchView(m.viewId);
+    navHost.appendChild(btn);
+  }
+}
+
+function renderModulesModal() {
+  const payload = state.modulesPayload;
+  if (!payload) return;
+  const caps = payload.capabilities || {};
+  const verBadge = document.getElementById("modHostVerBadge");
+  const portBadge = document.getElementById("modHostPortBadge");
+  const portSel = document.getElementById("modPortSel");
+  const capsRow = document.getElementById("modCapsRow");
+  const listEl = document.getElementById("modulesList");
+
+  if (verBadge) {
+    const simTag = caps.simulated ? " (Simulated)" : caps.connected ? " (Live)" : " (Offline Baseline)";
+    verBadge.textContent = `Host: v${caps.hostVersion || "0.0.0"}${simTag}`;
+  }
+  if (portBadge) portBadge.textContent = `Port: ${payload.controlPort || 9877}`;
+  if (portSel && (String(payload.controlPort) === "9877" || String(payload.controlPort) === "9878")) {
+    portSel.value = String(payload.controlPort);
+  }
+
+  if (capsRow) {
+    const flags = [
+      ["ABI-2 Multi-Frame", caps.supportsAbi2],
+      ["ReplaceSource", caps.supportsReplaceSource],
+      ["Folder Install", caps.supportsFolderInstall],
+      ["Helper Host", caps.supportsHelperHost],
+      ["MCP CLI", caps.supportsMcp]
+    ];
+    capsRow.innerHTML = flags.map(([lbl, ok]) =>
+      `<span class="cap-chip ${ok ? "ok" : "warn"}">${lbl}: ${ok ? "YES" : "NO"}</span>`
+    ).join("");
+  }
+
+  if (listEl) {
+    listEl.innerHTML = "";
+    for (const m of payload.modules || []) {
+      const card = document.createElement("div");
+      card.className = `mod-card${m.hostCompatible ? "" : " locked"}`;
+      const reqTags = (m.requiresDetails || []).map((r) => `<span class="mod-badge">${r.label}</span>`).join("");
+      const statusBadge = m.active
+        ? `<span class="mod-badge active">ACTIVE</span>`
+        : m.hostCompatible
+          ? `<span class="mod-badge">OFF</span>`
+          : `<span class="mod-badge locked">LOCKED (&ge; ${m.minHostVersion})</span>`;
+
+      const info = document.createElement("div");
+      info.className = "mod-info";
+      info.innerHTML = `
+        <div class="mod-title-row">
+          <strong>${m.name}</strong>
+          ${statusBadge}
+          <span class="mod-badge">Min Host ${m.minHostVersion}</span>
+          ${reqTags}
+        </div>
+        <div class="insp-desc">${m.description}</div>
+        ${m.lockedReason ? `<div class="mod-lock-note">${m.lockedReason}</div>` : ""}
+      `;
+
+      const btn = document.createElement("button");
+      btn.className = m.active ? "btn secondary" : "btn primary";
+      btn.textContent = !m.hostCompatible ? "Locked" : m.active ? "Disable" : "Enable";
+      btn.disabled = !m.hostCompatible;
+      btn.onclick = () => runWithActionLock("toggleModule", async () => {
+        const res = await fetch("/api/modules/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: m.id, enabled: !m.active })
+        }).then((r) => r.json());
+        if (!res.ok) {
+          setStatus(res.error || "Module toggle failed.", true);
+          return;
+        }
+        state.modulesPayload = res;
+        if (!res.modules.find((x) => x.id === m.id)?.active && state.view === m.viewId) {
+          switchView("presets");
+        }
+        renderModulesNav();
+        renderModulesModal();
+        await refreshCatalogFromServer();
+        setStatus(`${m.name} ${!m.active ? "enabled" : "disabled"}.`);
+      });
+
+      card.appendChild(info);
+      card.appendChild(btn);
+      listEl.appendChild(card);
+    }
+  }
+}
+
+async function fetchModulesState(refreshHost = false) {
+  try {
+    const d = await fetch(refreshHost ? "/api/modules?refresh=1" : "/api/modules").then((r) => r.json());
+    if (d && d.ok) {
+      state.modulesPayload = d;
+      renderModulesNav();
+      if (!document.getElementById("modulesModal")?.classList.contains("hidden")) {
+        renderModulesModal();
+      }
+    }
+  } catch {}
+}
+
+function wireModulesModal() {
+  const btn = document.getElementById("modulesBtn");
+  const modal = document.getElementById("modulesModal");
+  const closeBtn = document.getElementById("modulesCloseBtn");
+  const backdrop = document.getElementById("modulesBackdrop");
+  const reprobeBtn = document.getElementById("modReprobeBtn");
+  const portBtn = document.getElementById("modPortApplyBtn");
+
+  if (btn && modal) {
+    btn.onclick = async () => {
+      await fetchModulesState(false);
+      renderModulesModal();
+      modal.classList.remove("hidden");
+    };
+  }
+  const closeModal = () => modal?.classList.add("hidden");
+  if (closeBtn) closeBtn.onclick = closeModal;
+  if (backdrop) backdrop.onclick = closeModal;
+  if (reprobeBtn) {
+    reprobeBtn.onclick = () => runWithActionLock("reprobe", async () => {
+      await fetchModulesState(true);
+      await refreshCatalogFromServer();
+      pollStatus(true);
+      setStatus("Re-probed EffectCraft host capabilities.");
+    });
+  }
+  if (portBtn) {
+    portBtn.onclick = () => runWithActionLock("switchPort", async () => {
+      const port = Number(document.getElementById("modPortSel")?.value || 9877);
+      const res = await fetch("/api/modules/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ controlPort: port })
+      }).then((r) => r.json());
+      if (!res.ok) return setStatus(res.error || "Failed to update control port.", true);
+      state.modulesPayload = res;
+      renderModulesNav();
+      renderModulesModal();
+      pollStatus(true);
+      setStatus(`Control bridge target switched to 127.0.0.1:${port}.`);
+    });
+  }
+}
+
+async function openLazyModuleView(mod) {
+  const host = document.getElementById("moduleViewsHost");
+  if (!host || !mod || !mod.viewId) return;
+  let section = document.getElementById(mod.viewId);
+  if (!section) {
+    section = document.createElement("section");
+    section.id = mod.viewId;
+    section.className = "view-pane";
+    host.appendChild(section);
+  }
+  section.classList.remove("hidden");
+  if (!state.loadedModules[mod.id]) {
+    section.innerHTML = `<div class="workflow-scroll"><p class="insp-desc">Loading ${mod.name}...</p></div>`;
+    try {
+      const modNs = await import(mod.uiEntry);
+      state.loadedModules[mod.id] = { mounted: false, ns: modNs };
+      if (typeof modNs.mount === "function") {
+        await modNs.mount(section, getModuleBridge(), mod);
+      }
+      state.loadedModules[mod.id].mounted = true;
+    } catch (err) {
+      section.innerHTML = `<div class="workflow-scroll"><div class="assist-card"><h3>Failed to load ${mod.name}</h3><p class="insp-desc">${err.message}</p></div></div>`;
+      return;
+    }
+  } else if (typeof state.loadedModules[mod.id]?.ns?.onShow === "function") {
+    state.loadedModules[mod.id].ns.onShow(section, getModuleBridge(), mod);
+  }
+}
+
 // === Multi-Workspace View Switcher ===
 function switchView(view) {
   state.view = view;
@@ -742,6 +978,20 @@ function switchView(view) {
   for (const [k, pair] of Object.entries(views)) {
     pair[0]?.classList.toggle("hidden", k !== view);
     pair[1]?.classList.toggle("active", k === view);
+  }
+  const mods = state.modulesPayload?.modules || [];
+  document.querySelectorAll(".module-switch-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.modView === view);
+  });
+  for (const m of mods) {
+    if (!m.viewId) continue;
+    const sec = document.getElementById(m.viewId);
+    if (sec && m.viewId !== view) sec.classList.add("hidden");
+  }
+  const activeMod = mods.find((m) => m.active && m.viewId === view);
+  if (activeMod) {
+    openLazyModuleView(activeMod);
+    return;
   }
   if (view === "recipes") renderRecipesView();
   if (view === "rhythm") {
@@ -2320,24 +2570,31 @@ function wireExportTab() {
 }
 
 async function init() {
+  window.EffectCraftStudio = getModuleBridge();
   loadBrandAndAudioPrefs();
   wireBrandKitAndToolbar();
+  wireModulesModal();
   wireRhythmTab();
   wireStudioTools();
   wireExportTab();
   renderTabs();
-  const [catData, localData, sfxMapData, recipesData, sfxLib] = await Promise.all([
+  const [catData, localData, sfxMapData, recipesData, sfxLib, modData] = await Promise.all([
     fetch("/api/catalog").then((r) => r.json()),
     fetch("/api/media/local").then((r) => r.json()),
     fetch("/sfx-map.json").then((r) => r.json()).catch(() => ({})),
     fetch("/recipes.json").then((r) => r.json()).catch(() => ({ sandboxes: [], recipes: [] })),
-    fetch("/api/sfx/list").then((r) => r.json()).catch(() => ({ items: [] }))
+    fetch("/api/sfx/list").then((r) => r.json()).catch(() => ({ items: [] })),
+    fetch("/api/modules").then((r) => r.json()).catch(() => null)
   ]);
   state.items = catData.items || [];
   state.localMedia = localData.items || [];
   state.sfxItems = sfxLib.items || [];
   if (sfxMapData && sfxMapData.exact) state.sfxMap = sfxMapData;
   if (recipesData && (recipesData.recipes || recipesData.sandboxes)) state.recipesData = recipesData;
+  if (modData && modData.ok) {
+    state.modulesPayload = modData;
+    renderModulesNav();
+  }
   renderTabs();
   renderGrid();
   if (state.items.length > 0) selectItem(state.items[0]);

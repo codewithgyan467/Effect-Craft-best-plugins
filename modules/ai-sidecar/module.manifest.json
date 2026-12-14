@@ -1,0 +1,13 @@
+{
+  "id": "ai-sidecar",
+  "name": "Local AI Sidecar",
+  "description": "Ephemeral offline AI workers for Whisper Captions & Silence Cutter, 3D Depth Compositing, Video Matting, Stem Separation, and RIFE Slow-Mo.",
+  "minHostVersion": "0.10.0",
+  "requires": ["onnx"],
+  "apiPrefix": "/api/modules/ai-sidecar",
+  "uiEntry": "/modules/ai-sidecar/ui.js",
+  "viewId": "aiStudioView",
+  "tabLabel": "AI Studio",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

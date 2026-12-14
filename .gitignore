@@ -2,11 +2,16 @@ node_modules/
 .build-wasm-gen/
 .vscode/
 exports/
+temp/
+assets/ai-models/
+assets/generated/*
+!assets/generated/.gitkeep
 assets/media/saved/
 assets/media/user-folders.json
 assets/sfx/saved/
 assets/sfx/user-folders.json
 assets/mogrtkit/
+config/director.local.json
 *.log
 *.tmp
 .DS_Store

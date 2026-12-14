@@ -1,0 +1,13 @@
+{
+  "id": "node-graph",
+  "name": "Visual FX Node Graph & Compiler",
+  "description": "Visual DAG shader chain editor with Macro Sliders, open .ecpack bundle exchange, and append-only .ecproj scene compiler.",
+  "minHostVersion": "0.10.0",
+  "requires": [],
+  "apiPrefix": "/api/modules/node-graph",
+  "uiEntry": "/modules/node-graph/ui.js",
+  "viewId": "nodeGraphView",
+  "tabLabel": "Node Graph",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

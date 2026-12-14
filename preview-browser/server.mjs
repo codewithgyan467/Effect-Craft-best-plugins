@@ -1,24 +1,53 @@
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
-import net from "node:net";
 import { spawn } from "node:child_process";
+import {
+  ROOT,
+  PUBLIC_DIR,
+  STARTER_DIR,
+  SFX_DIR,
+  EXPORTS_DIR,
+  GENERATED_DIR,
+  TEMP_JOBS_DIR,
+  resolveControlPort,
+  runQueuedControl,
+  sendControlRequests,
+  execControl,
+  getControlActiveCount,
+  getLastStatusCache,
+  setLastStatusCache,
+  invalidateStatusCache,
+  loadStudioCore,
+  resolveAutoSfxServer,
+  buildItemJsx,
+  buildToolJsx,
+  readJsonBody,
+  sendJson
+} from "../gateway/control-queue.mjs";
+import {
+  probeHostCapabilities,
+  getCachedCapabilities,
+  invalidateHostCapabilities
+} from "../gateway/host-adapter.mjs";
+import {
+  getMergedCatalog,
+  getModulePresetApplyCode,
+  getModuleDescriptor,
+  toggleModuleFlag,
+  updateControlPortSetting,
+  tryServeModuleStatic,
+  handleModuleApi
+} from "../gateway/module-loader.mjs";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const PUBLIC_DIR = path.join(import.meta.dirname, "public");
 const HUB_PATH = path.join(ROOT, "src", "scriptui", "EffectCraft Studio Hub.jsx");
 const DIST_PLUGINS = path.join(ROOT, "dist", "Plug-ins").replace(/\\/g, "/");
 const MEDIA_ROOT = path.join(ROOT, "assets", "media");
-const STARTER_DIR = path.join(MEDIA_ROOT, "starter");
 const SAVED_DIR = path.join(MEDIA_ROOT, "saved");
 const FOLDERS_CONFIG = path.join(MEDIA_ROOT, "user-folders.json");
-const SFX_DIR = path.join(ROOT, "assets", "sfx");
 const SFX_SAVED_DIR = path.join(SFX_DIR, "saved");
 const SFX_FOLDERS_CONFIG = path.join(SFX_DIR, "user-folders.json");
 const MOGRT_DIR = path.join(ROOT, "assets", "mogrtkit");
-const EXPORTS_DIR = path.join(ROOT, "exports");
-const SFX_MAP_PATH = path.join(PUBLIC_DIR, "sfx-map.json");
-const CONTROL_PORT = Number(process.env.EFFECTCRAFT_CONTROL_PORT || 9877);
 const HTTP_PORT = Number(process.env.STUDIO_BROWSER_PORT || 47321);
 
 fs.mkdirSync(STARTER_DIR, { recursive: true });
@@ -27,8 +56,10 @@ fs.mkdirSync(SFX_DIR, { recursive: true });
 fs.mkdirSync(SFX_SAVED_DIR, { recursive: true });
 fs.mkdirSync(MOGRT_DIR, { recursive: true });
 fs.mkdirSync(EXPORTS_DIR, { recursive: true });
+fs.mkdirSync(GENERATED_DIR, { recursive: true });
+fs.mkdirSync(TEMP_JOBS_DIR, { recursive: true });
 
-const USER_AGENT = "EffectCraftStudioSuite/1.1 (https://github.com/local)";
+const USER_AGENT = "EffectCraftStudioSuite/2.0 (https://github.com/local)";
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const VIDEO_EXTS = new Set([".mp4", ".webm", ".mov"]);
 const AUDIO_EXTS = new Set([".wav", ".mp3", ".aac", ".m4a", ".ogg"]);
@@ -37,6 +68,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -52,238 +84,6 @@ const MIME = {
   ".m4a": "audio/mp4",
   ".ogg": "audio/ogg"
 };
-
-let cachedCore = { mtime: 0, text: "" };
-
-function loadStudioCore() {
-  const st = fs.statSync(HUB_PATH);
-  if (cachedCore.text && cachedCore.mtime === st.mtimeMs) {
-    return cachedCore.text;
-  }
-  const hubSrc = fs.readFileSync(HUB_PATH, "utf8");
-  const coreMatch = hubSrc.match(/\/\/ ==STUDIO_CORE_START==([\s\S]*?)\/\/ ==STUDIO_CORE_END==/);
-  if (!coreMatch) {
-    throw new Error("Missing STUDIO_CORE markers in EffectCraft Studio Hub.jsx");
-  }
-  cachedCore = { mtime: st.mtimeMs, text: coreMatch[1] };
-  return cachedCore.text;
-}
-
-function tokenFilePath() {
-  const appData = process.env.APPDATA || path.join(process.env.USERPROFILE || "", "AppData", "Roaming");
-  return path.join(appData, "EffectCraft", "control", `${CONTROL_PORT}.token`);
-}
-
-function readControlToken() {
-  const tPath = tokenFilePath();
-  if (!fs.existsSync(tPath)) return null;
-  const token = fs.readFileSync(tPath, "utf8").trim();
-  if (!/^[0-9a-fA-F]{64}$/.test(token)) {
-    throw new Error("Invalid EffectCraft control token format.");
-  }
-  return token;
-}
-
-// Strict FIFO queue so only one EffectCraft control batch runs at a time (prevents bridge overload/crashes)
-let controlChain = Promise.resolve();
-let controlActiveCount = 0;
-let lastStatusCache = { ts: 0, payload: null };
-
-function sendControlRequestsRaw(requests, timeoutMs = 25000) {
-  return new Promise((resolve, reject) => {
-    let token = null;
-    try {
-      token = readControlToken();
-    } catch (err) {
-      return reject(err);
-    }
-
-    const sock = net.createConnection({ host: "127.0.0.1", port: CONTROL_PORT });
-    sock.setTimeout(timeoutMs);
-
-    let buffer = "";
-    // EffectCraft 0.10.0 uses unauthenticated local TCP JSON-lines when no token file exists;
-    // newer builds create control/<port>.token and expect an auth frame at step 0.
-    let step = token ? 0 : 1;
-    const results = [];
-    let settled = false;
-
-    function fail(err) {
-      if (settled) return;
-      settled = true;
-      sock.destroy();
-      reject(err);
-    }
-
-    function finish() {
-      if (settled) return;
-      settled = true;
-      sock.end();
-      resolve(results);
-    }
-
-    function writeNext() {
-      if (step === 0) {
-        sock.write(JSON.stringify({ id: 0, method: "auth", params: { token } }) + "\n");
-      } else if (step <= requests.length) {
-        const req = requests[step - 1];
-        sock.write(JSON.stringify({ id: step, method: req.method, params: req.params || {} }) + "\n");
-      } else {
-        finish();
-      }
-    }
-
-    sock.on("connect", () => writeNext());
-    sock.on("data", (chunk) => {
-      buffer += chunk.toString("utf8");
-      let nl;
-      while ((nl = buffer.indexOf("\n")) >= 0) {
-        const line = buffer.slice(0, nl).trim();
-        buffer = buffer.slice(nl + 1);
-        if (!line) continue;
-        let msg;
-        try {
-          msg = JSON.parse(line);
-        } catch {
-          return fail(new Error("Malformed JSON from EffectCraft control channel."));
-        }
-        if (!msg.ok) {
-          return fail(new Error(msg.error || "EffectCraft control command failed."));
-        }
-        if (step > 0) {
-          results.push(msg.result);
-        }
-        step++;
-        if (settled) return;
-        writeNext();
-      }
-    });
-    sock.on("timeout", () => fail(new Error("EffectCraft control connection timed out.")));
-    sock.on("error", (err) => {
-      fail(new Error(`Cannot reach EffectCraft on 127.0.0.1:${CONTROL_PORT} (${err.message}). Start EffectCraft via launch-visual-browser.bat (--control ${CONTROL_PORT}).`));
-    });
-    sock.on("close", () => {
-      if (!settled) {
-        fail(new Error(`EffectCraft closed the control connection on 127.0.0.1:${CONTROL_PORT} unexpectedly.`));
-      }
-    });
-  });
-}
-
-function runQueuedControl(taskFn) {
-  controlActiveCount++;
-  const next = controlChain.then(taskFn, taskFn);
-  controlChain = next.catch(() => {});
-  return next.finally(() => {
-    controlActiveCount = Math.max(0, controlActiveCount - 1);
-  });
-}
-
-function sendControlRequests(requests, timeoutMs = 25000) {
-  return runQueuedControl(() => sendControlRequestsRaw(requests, timeoutMs));
-}
-
-async function execControl(method, params = {}, timeoutMs = 25000) {
-  const [res] = await sendControlRequests([{ method, params }], timeoutMs);
-  return res;
-}
-
-function resolveAutoSfxServer(presetId, category, customFile) {
-  if (customFile) return String(customFile).trim();
-  const pid = String(presetId || "");
-  if (!pid) return "";
-  try {
-    if (fs.existsSync(SFX_MAP_PATH)) {
-      const m = JSON.parse(fs.readFileSync(SFX_MAP_PATH, "utf8"));
-      if ((m.skipIds || []).includes(pid)) return "";
-      if ((m.skipPrefixes || []).some((p) => pid.startsWith(p))) return "";
-      if (m.exact && m.exact[pid]) return m.exact[pid];
-      if (m.categories && category && m.categories[category]) return m.categories[category];
-    }
-  } catch {}
-  return "";
-}
-
-function buildItemJsx(itemId, isPreview, vars = {}, autoSfx = null) {
-  const safeId = JSON.stringify(itemId);
-  const label = JSON.stringify(isPreview ? `LivePreview · ${itemId}` : `StudioBrowser · ${itemId}`);
-  const cleanVars = { mediaDir: STARTER_DIR.replace(/\\/g, "/"), sfxDir: SFX_DIR.replace(/\\/g, "/") };
-  for (const [k, rawVal] of Object.entries(vars || {})) {
-    if (!/^[a-zA-Z0-9_]{1,40}$/.test(k) || k === "mediaDir") continue;
-    if (typeof rawVal === "boolean" || (typeof rawVal === "number" && Number.isFinite(rawVal))) {
-      cleanVars[k] = rawVal;
-    } else if (typeof rawVal === "string") {
-      const s = rawVal.trim().replace(/^["']+|["']+$/g, "");
-      if (!s) continue;
-      cleanVars[k] = k.startsWith("mediaPath") ? s.replace(/\\/g, "/") : s;
-    }
-  }
-  const sfxEnabled = !isPreview && Boolean(autoSfx && autoSfx.enabled);
-  const sfxGainDb = Number(autoSfx && autoSfx.gainDb !== undefined ? autoSfx.gainDb : -6);
-  const sfxCustomFile = sfxEnabled ? String(autoSfx.file || "") : "";
-  const sfxBlock = sfxEnabled
-    ? `
-  var resolvedSfx = ${JSON.stringify(sfxCustomFile)} || resolveMatchedSfxFile(targetItem.id, targetItem.category);
-  if (resolvedSfx) {
-    var dropped = maybeDropAutoSfx(activeComp(), targetItem, ${Number.isFinite(sfxGainDb) ? sfxGainDb : -6}, resolvedSfx);
-    if (dropped && msg) msg += " (+ " + dropped + ")";
-  }`
-    : "";
-
-  return `
-var __STUDIO_VARS = ${JSON.stringify(cleanVars)};
-${loadStudioCore()}
-try { tryAutoLoadPlugins(); } catch (e) {}
-var targetItem = ITEM_BY_ID[${safeId}] || null;
-if (!targetItem) throw new Error("Unknown preset id: " + ${safeId});
-app.beginUndoGroup(${label});
-try {
-  var msg = targetItem.apply();${sfxBlock}
-  msg;
-} finally {
-  app.endUndoGroup();
-}
-`;
-}
-
-function buildToolJsx(undoTitle, toolCallJs) {
-  return `
-var __STUDIO_VARS = { mediaDir: ${JSON.stringify(STARTER_DIR.replace(/\\/g, "/"))}, sfxDir: ${JSON.stringify(SFX_DIR.replace(/\\/g, "/"))} };
-${loadStudioCore()}
-app.beginUndoGroup(${JSON.stringify(undoTitle)});
-try {
-  ${toolCallJs}
-} finally {
-  app.endUndoGroup();
-}
-`;
-}
-
-function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
-  return new Promise((resolve, reject) => {
-    let body = "";
-    req.on("data", (c) => {
-      body += c.toString("utf8");
-      if (body.length > maxBytes) reject(new Error("Request body too large."));
-    });
-    req.on("end", () => {
-      try {
-        resolve(body ? JSON.parse(body) : {});
-      } catch {
-        reject(new Error("Invalid JSON body."));
-      }
-    });
-    req.on("error", reject);
-  });
-}
-
-function sendJson(res, status, data) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store"
-  });
-  res.end(JSON.stringify(data));
-}
 
 function readUserFolders() {
   if (!fs.existsSync(FOLDERS_CONFIG)) return [];
@@ -742,9 +542,37 @@ export function createServer() {
       const fullUrl = new URL(req.url || "/", `http://127.0.0.1:${HTTP_PORT}`);
       const urlPath = fullUrl.pathname;
 
+      if (req.method === "GET" && urlPath === "/api/host/capabilities") {
+        const force = fullUrl.searchParams.get("refresh") === "1";
+        const caps = await probeHostCapabilities({ force });
+        return sendJson(res, 200, { ok: true, ...caps });
+      }
+
+      if (req.method === "GET" && urlPath === "/api/modules") {
+        const force = fullUrl.searchParams.get("refresh") === "1";
+        const caps = await probeHostCapabilities({ force });
+        return sendJson(res, 200, getModuleDescriptor(caps));
+      }
+
+      if (req.method === "POST" && urlPath === "/api/modules/toggle") {
+        const { id, enabled } = await readJsonBody(req);
+        const caps = getCachedCapabilities();
+        const out = toggleModuleFlag(String(id || ""), enabled, caps);
+        return sendJson(res, out.status, out.body);
+      }
+
+      if (req.method === "POST" && urlPath === "/api/modules/settings") {
+        const { controlPort } = await readJsonBody(req);
+        invalidateHostCapabilities();
+        const out = updateControlPortSetting(controlPort, await probeHostCapabilities({ force: true }));
+        return sendJson(res, out.status, out.body);
+      }
+
       if (req.method === "GET" && urlPath === "/api/status") {
+        const lastStatusCache = getLastStatusCache();
+        const cPort = resolveControlPort();
         // Never compete with foreground edits or spam EffectCraft faster than 3.5s
-        if (lastStatusCache.payload && (controlActiveCount > 0 || Date.now() - lastStatusCache.ts < 3500)) {
+        if (lastStatusCache.payload && lastStatusCache.payload.port === cPort && (getControlActiveCount() > 0 || Date.now() - lastStatusCache.ts < 3500)) {
           return sendJson(res, 200, { ...lastStatusCache.payload, cached: true });
         }
         try {
@@ -762,30 +590,38 @@ export function createServer() {
               if (compDetail?.result && compDetail.result !== "null") compMeta = JSON.parse(compDetail.result);
             } catch {}
           }
+          const caps = await probeHostCapabilities();
           const payload = {
             connected: true,
-            port: CONTROL_PORT,
+            port: cPort,
+            capabilities: caps,
             activeComp: info.activeComp ?? info.active_comp ?? null,
             compMeta,
             selection: info.selection || info.selectedLayers || []
           };
-          lastStatusCache = { ts: Date.now(), payload };
+          setLastStatusCache(payload);
           return sendJson(res, 200, payload);
         } catch (err) {
+          const caps = getCachedCapabilities();
           const payload = {
             connected: false,
-            port: CONTROL_PORT,
+            port: cPort,
+            capabilities: caps,
             reason: err.message
           };
-          lastStatusCache = { ts: Date.now(), payload };
+          setLastStatusCache(payload);
           return sendJson(res, 200, payload);
         }
       }
 
+      if (req.method === "GET" && urlPath === "/catalog.json") {
+        const caps = getCachedCapabilities();
+        return sendJson(res, 200, getMergedCatalog(caps));
+      }
+
       if (req.method === "GET" && urlPath === "/api/catalog") {
-        const catPath = path.join(PUBLIC_DIR, "catalog.json");
-        const items = fs.existsSync(catPath) ? JSON.parse(fs.readFileSync(catPath, "utf8")) : [];
-        return sendJson(res, 200, { items });
+        const caps = getCachedCapabilities();
+        return sendJson(res, 200, { items: getMergedCatalog(caps) });
       }
 
       if (req.method === "GET" && urlPath === "/api/media/local") {
@@ -1056,18 +892,22 @@ try {
       if (req.method === "POST" && urlPath === "/api/apply") {
         const { id, vars, autoSfx } = await readJsonBody(req);
         if (!id) return sendJson(res, 400, { ok: false, error: "Missing preset id." });
-        const catPath = path.join(PUBLIC_DIR, "catalog.json");
-        let itemCat = "";
-        try {
-          const cat = JSON.parse(fs.readFileSync(catPath, "utf8"));
-          const match = cat.find((x) => x.id === id);
-          if (match) itemCat = match.category;
-        } catch {}
+        const caps = getCachedCapabilities();
+        const cat = getMergedCatalog(caps);
+        const match = cat.find((x) => x.id === id);
+        const itemCat = match ? match.category : "";
+        const modApply = await getModulePresetApplyCode(id, caps, vars || {});
         const matchedFile = autoSfx && autoSfx.enabled ? resolveAutoSfxServer(id, itemCat, autoSfx.file) : "";
         const result = await execControl("engine.execute", {
           command: "script.run",
           params: {
-            code: buildItemJsx(id, false, vars || {}, autoSfx && autoSfx.enabled ? { enabled: true, gainDb: autoSfx.gainDb, file: matchedFile } : null),
+            code: buildItemJsx(
+              id,
+              false,
+              vars || {},
+              autoSfx && autoSfx.enabled ? { enabled: true, gainDb: autoSfx.gainDb, file: matchedFile, category: itemCat } : null,
+              modApply ? modApply.code : ""
+            ),
             name: `Apply ${id}`
           }
         });
@@ -1110,7 +950,7 @@ try {
         );
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Apply Beat Markers" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Marker push failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         return sendJson(res, 200, { ok: true, message: r?.result || `Pushed ${beats.length} beat markers.` });
       }
 
@@ -1145,7 +985,7 @@ try {
         const jsx = buildToolJsx("Studio: Toggle Draft Mode", `JSON.stringify(STUDIO_TOOLS.toggleDraftMode(${arg}));`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Toggle Draft Mode" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Draft mode toggle failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         let parsed = {};
         try { parsed = JSON.parse(r?.result || "{}"); } catch {}
         return sendJson(res, 200, { ok: true, ...parsed });
@@ -1157,7 +997,7 @@ try {
         const jsx = buildToolJsx("Studio: Tidy Timeline", `STUDIO_TOOLS.tidyTimeline(${trim ? "true" : "false"});`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Tidy Timeline" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Tidy timeline failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         return sendJson(res, 200, { ok: true, message: r?.result || "Tidied timeline." });
       }
 
@@ -1166,7 +1006,7 @@ try {
         const jsx = buildToolJsx("Studio: Safe-Zone Overlay", `JSON.stringify(STUDIO_TOOLS.toggleSafeZones(${JSON.stringify(String(platform))}));`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Safe Zones" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Safe zone toggle failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         let parsed = {};
         try { parsed = JSON.parse(r?.result || "{}"); } catch {}
         return sendJson(res, 200, { ok: true, ...parsed });
@@ -1177,7 +1017,7 @@ try {
         const jsx = buildToolJsx(`Studio: Convert Aspect (${aspect})`, `STUDIO_TOOLS.convertAspect(${JSON.stringify(String(aspect))});`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Convert Aspect" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Aspect convert failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         return sendJson(res, 200, { ok: true, message: r?.result || `Converted aspect to ${aspect}.` });
       }
 
@@ -1198,7 +1038,7 @@ try {
         const jsx = buildToolJsx("Studio: Fix Comp Health", `JSON.stringify(STUDIO_TOOLS.fixHealth(${JSON.stringify(Array.isArray(issueIds) ? issueIds : [])}));`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Fix Comp Health" } });
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Health fix failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         let parsed = {};
         try { parsed = JSON.parse(r?.result || "{}"); } catch {}
         return sendJson(res, 200, { ok: true, ...parsed });
@@ -1210,7 +1050,7 @@ try {
         const jsx = buildToolJsx(`Studio Sandbox (${id})`, `STUDIO_TOOLS.buildSandbox(${JSON.stringify(String(id))});`);
         const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: `Sandbox ${id}` } }, 35000);
         if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Sandbox launch failed." });
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         return sendJson(res, 200, { ok: true, message: r?.result || "Launched Starter Sandbox." });
       }
 
@@ -1220,10 +1060,10 @@ try {
         const prepareClean = body.prepareClean !== false;
         const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 
-        const outJsx = await runQueuedControl(async () => {
+        const outJsx = await runQueuedControl(async (stepBatch) => {
           if (prepareClean) {
             const cleanJsx = buildToolJsx("Studio: Prepare For Export", "STUDIO_TOOLS.fixHealth(['draft_active', 'safe_zone_visible']);");
-            try { await sendControlRequestsRaw([{ method: "engine.execute", params: { command: "script.run", params: { code: cleanJsx, name: "PrepareExport" } } }]); } catch {}
+            try { await stepBatch([{ method: "engine.execute", params: { command: "script.run", params: { code: cleanJsx, name: "PrepareExport" } } }]); } catch {}
           }
 
           if (goal === "web_lottie") {
@@ -1243,7 +1083,7 @@ for (var i = 1; i <= c.numLayers; i++) {
 }
 var exp = app.run("file.exportLottie", { comp: c.id, path: ${JSON.stringify(outFile)}, includeExpressions: false, textAsShapes: true });
 JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warnings || [], rasterFx: rasterFx });`;
-            const [resL] = await sendControlRequestsRaw([{
+            const [resL] = await stepBatch([{
               method: "engine.execute",
               params: { command: "script.run", params: { code: checkRasterJsx, name: "ExportLottie" } }
             }], 30000);
@@ -1259,21 +1099,21 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
           };
           const spec = presetMap[goal] || presetMap.reels_shorts;
           const outFile = path.join(EXPORTS_DIR, `export_${goal}_${stamp}.${spec.ext}`).replace(/\\/g, "/");
-          const [addRes] = await sendControlRequestsRaw([{
+          const [addRes] = await stepBatch([{
             method: "engine.execute",
             params: { command: "renderQueue.add", params: { ...spec.opts, output: outFile } }
           }], 25000);
           if (addRes && (addRes.error || addRes.ok === false)) {
             throw new Error(addRes.error?.message || addRes.error || "Failed to add Render Queue item.");
           }
-          const [rndRes] = await sendControlRequestsRaw([{
+          const [rndRes] = await stepBatch([{
             method: "engine.execute",
             params: { command: "renderQueue.render", params: { wait: false } }
           }], 25000);
           return { type: "rq", spec, addRes, rndRes, outFile };
         });
 
-        lastStatusCache.ts = 0;
+        invalidateStatusCache();
         if (outJsx.type === "lottie") {
           const r = outJsx.res;
           if (r && (r.error || r.ok === false)) {
@@ -1320,27 +1160,35 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
       if (req.method === "POST" && urlPath === "/api/preview-live") {
         const { id, vars } = await readJsonBody(req);
         if (!id) return sendJson(res, 400, { ok: false, error: "Missing preset id." });
+        const caps = getCachedCapabilities();
+        const modApply = await getModulePresetApplyCode(id, caps, vars || {});
 
         // Serialize the entire before -> apply -> after -> undo transaction inside one lock
-        const previewOut = await runQueuedControl(async () => {
-          const [before] = await sendControlRequestsRaw([{ method: "render.frame", params: { max_side: 440, base64: true } }]);
+        const previewOut = await runQueuedControl(async (stepBatch) => {
+          const [before] = await stepBatch([{ method: "render.frame", params: { max_side: 440, base64: true } }]);
           let after = null;
           let applyErr = null;
           try {
-            const [scriptRes] = await sendControlRequestsRaw([{
+            const [scriptRes] = await stepBatch([{
               method: "engine.execute",
-              params: { command: "script.run", params: { code: buildItemJsx(id, true, vars || {}), name: `Preview ${id}` } }
+              params: {
+                command: "script.run",
+                params: {
+                  code: buildItemJsx(id, true, vars || {}, null, modApply ? modApply.code : ""),
+                  name: `Preview ${id}`
+                }
+              }
             }], 30000);
             if (scriptRes && (scriptRes.error || scriptRes.ok === false)) {
               applyErr = scriptRes.error?.message || scriptRes.error || "Could not apply preset.";
             } else {
-              const [afterRes] = await sendControlRequestsRaw([{ method: "render.frame", params: { max_side: 440, base64: true } }]);
+              const [afterRes] = await stepBatch([{ method: "render.frame", params: { max_side: 440, base64: true } }]);
               after = afterRes;
             }
           } finally {
             if (!applyErr) {
               try {
-                await sendControlRequestsRaw([{ method: "engine.execute", params: { command: "edit.undo", params: {} } }]);
+                await stepBatch([{ method: "engine.execute", params: { command: "edit.undo", params: {} } }]);
               } catch {}
             }
           }
@@ -1522,6 +1370,20 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
         return sendJson(res, 400, { ok: false, error: "Unknown roto action." });
       }
 
+      // Opt-in Pro Module APIs & Lazy Static Assets
+      if (urlPath.startsWith("/api/modules/")) {
+        const caps = getCachedCapabilities();
+        const handled = await handleModuleApi(req, res, fullUrl, caps, {
+          httpPort: HTTP_PORT,
+          getMergedCatalog: () => getMergedCatalog(caps)
+        });
+        if (handled) return;
+      }
+
+      if (tryServeModuleStatic(req, res, urlPath)) {
+        return;
+      }
+
       // Static files
       const safeRel = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
       const filePath = path.resolve(PUBLIC_DIR, safeRel);
@@ -1542,10 +1404,16 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+export async function startServer({ port = HTTP_PORT } = {}) {
+  await probeHostCapabilities({ force: true }).catch(() => {});
   const srv = createServer();
-  srv.listen(HTTP_PORT, "127.0.0.1", () => {
+  await new Promise((resolve) => srv.listen(port, "127.0.0.1", resolve));
+  return srv;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+  startServer({ port: HTTP_PORT }).then(() => {
     console.log(`EffectCraft Studio Visual Browser running at http://127.0.0.1:${HTTP_PORT}`);
-    console.log(`Control bridge target: 127.0.0.1:${CONTROL_PORT}`);
+    console.log(`Control bridge target: 127.0.0.1:${resolveControlPort()}`);
   });
 }

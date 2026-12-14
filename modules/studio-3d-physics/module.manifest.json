@@ -1,0 +1,13 @@
+{
+  "id": "studio-3d-physics",
+  "name": "3D Stage, Physics & Character Rigger",
+  "description": "Open-source 3D Stage renderer, interactive 2D rigid-body physics keyframe baker, and modular 2D Character & Lip-Sync auto-rigger.",
+  "minHostVersion": "0.10.0",
+  "requires": [],
+  "apiPrefix": "/api/modules/studio-3d-physics",
+  "uiEntry": "/modules/studio-3d-physics/ui.js",
+  "viewId": "studio3dView",
+  "tabLabel": "3D & Physics",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

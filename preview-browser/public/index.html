@@ -26,10 +26,12 @@
       <button id="viewExportBtn" class="switch-btn">Export</button>
       <button id="viewMogrtBtn" class="switch-btn">Saved Packs</button>
       <button id="viewMediaBtn" class="switch-btn">Media Board</button>
+      <span id="moduleNavHost" class="module-nav-host hidden"></span>
     </div>
 
     <div class="toolbar">
       <div id="connBadge" class="badge disconnected">Checking EffectCraft...</div>
+      <button id="modulesBtn" class="btn secondary" title="Configure opt-in Pro modules, host version compatibility, and control port (9877/9878)">Modules (0)</button>
       <button id="brandKitToggleBtn" class="btn secondary" title="Show/hide Project Brand Kit (font, primary &amp; accent colors)">Brand Kit</button>
       <button id="autoSfxBtn" class="btn secondary" title="Automatically drop matched CC0 SFX whenever you apply a template, transition, or title">Auto-SFX: ON</button>
       <button id="toolsToggleBtn" class="btn secondary" title="Open Draft Mode, Tidy Timeline, Safe Zones, Aspect Converter &amp; Health Check">Studio Tools</button>
@@ -576,6 +578,38 @@
       </div>
     </div>
   </section>
+
+  <div id="moduleViewsHost" style="display:contents;"></div>
+
+  <!-- MODULES & HOST CAPABILITIES MODAL -->
+  <div id="modulesModal" class="studio-modal-overlay hidden">
+    <div id="modulesBackdrop" class="studio-modal-backdrop"></div>
+    <div class="studio-modal-card">
+      <div class="studio-modal-head">
+        <div>
+          <h2>Modules &amp; Host Capabilities</h2>
+          <p class="insp-desc">Opt-in pro studios stay unloaded until enabled. Locked modules require EffectCraft Canary v0.26.0+.</p>
+        </div>
+        <button id="modulesCloseBtn" class="mini-reset" type="button">Close</button>
+      </div>
+      <div class="modules-host-bar">
+        <div class="host-meta-row">
+          <span id="modHostVerBadge" class="pill">Host: Probing...</span>
+          <span id="modHostPortBadge" class="role-pill">Port: 9877</span>
+          <label class="subbar-fld">Control Port
+            <select id="modPortSel">
+              <option value="9877">9877 (Stable v0.10.0)</option>
+              <option value="9878">9878 (Canary v0.26.0+)</option>
+            </select>
+          </label>
+          <button id="modPortApplyBtn" class="btn secondary" type="button">Switch Port</button>
+          <button id="modReprobeBtn" class="btn secondary" type="button">Re-probe Host</button>
+        </div>
+        <div id="modCapsRow" class="cap-grid"></div>
+      </div>
+      <div id="modulesList" class="mod-list"></div>
+    </div>
+  </div>
 
   <!-- ORBITKIT RADIAL ACTION RING OVERLAY -->
   <div id="orbitModal" class="orbit-overlay hidden">

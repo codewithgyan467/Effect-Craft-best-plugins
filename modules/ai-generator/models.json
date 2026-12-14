@@ -1,0 +1,93 @@
+[
+  {
+    "id": "qwen25_coder_7b_gguf",
+    "name": "Qwen2.5-Coder 7B Instruct (Mode A Ollama/llama.cpp)",
+    "mode": "shader",
+    "pipeline": "shader_llm",
+    "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "sizeMb": 4680,
+    "license": "Apache-2.0",
+    "runtime": "Ollama / llama.cpp + Built-in AS Fallback",
+    "downloadUrl": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "minBytes": 1000000,
+    "desc": "Local AssemblyScript WASM shader code generator with zero-key offline procedural fallback."
+  },
+  {
+    "id": "wan22_ti2v_5b",
+    "name": "Wan 2.2 TI2V-5B VFX Overlay (Mode B GGUF / WanGP)",
+    "mode": "video_vfx",
+    "pipeline": "video_vfx",
+    "filename": "wan2.2-ti2v-5b-q4_k_m.gguf",
+    "sizeMb": 3250,
+    "license": "Apache-2.0",
+    "runtime": "WanGP / Diffusers / GGUF Subprocess",
+    "downloadUrl": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Generates pitch-black background volumetric fire, smoke, shockwave & spark VFX clips for Screen/Add blending."
+  },
+  {
+    "id": "ltx_25_vfx",
+    "name": "LTX-2.5 Fast VFX Video Engine (Mode B FP8 / GGUF)",
+    "mode": "video_vfx",
+    "pipeline": "video_vfx",
+    "filename": "ltx-2.5-vfx-fp8.safetensors",
+    "sizeMb": 2400,
+    "license": "LTX-Open-Weights",
+    "runtime": "LTX / Diffusers Ephemeral Worker",
+    "downloadUrl": "https://huggingface.co/Lightricks/LTX-Video/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Rapid stylized energy arcs, light leaks, film burns, and plasma burst VFX overlays."
+  },
+  {
+    "id": "kandinsky_60_lite",
+    "name": "Kandinsky 6.0 Lite Text-to-VFX (Mode B)",
+    "mode": "video_vfx",
+    "pipeline": "video_vfx",
+    "filename": "kandinsky-6.0-lite.safetensors",
+    "sizeMb": 2150,
+    "license": "Apache-2.0",
+    "runtime": "Kandinsky / Diffusers Ephemeral Worker",
+    "downloadUrl": "https://huggingface.co/kandinsky-community/kandinsky-video/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Lightweight local particle & fluid motion generator optimized for dark alpha-blend plates."
+  },
+  {
+    "id": "flux2_klein_4b",
+    "name": "FLUX.2 [klein] 4B Cutout Engine (Mode C)",
+    "mode": "image_cutout",
+    "pipeline": "image_cutout",
+    "filename": "flux2-klein-4b-q4_k.gguf",
+    "sizeMb": 2650,
+    "license": "Apache-2.0",
+    "runtime": "stable-diffusion.cpp / Diffusers + LayerDiffuse",
+    "downloadUrl": "https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Crisp transparent-RGBA sticker badges, 2.5D props, neon emblems, and editorial cutouts."
+  },
+  {
+    "id": "z_image_turbo",
+    "name": "Z-Image-Turbo Fast Alpha Props (Mode C)",
+    "mode": "image_cutout",
+    "pipeline": "image_cutout",
+    "filename": "z-image-turbo-q4.gguf",
+    "sizeMb": 1480,
+    "license": "Apache-2.0",
+    "runtime": "stable-diffusion.cpp / ONNX Subprocess",
+    "downloadUrl": "https://huggingface.co/stabilityai/sdxl-turbo/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Sub-second local cutout, grunge stamp, and transparent editorial prop PNG synthesis."
+  },
+  {
+    "id": "layer_diffuse_alpha",
+    "name": "LayerDiffuse Native RGBA Alpha Head (Mode C)",
+    "mode": "image_cutout",
+    "pipeline": "image_cutout",
+    "filename": "layer_diffuse_rgba.safetensors",
+    "sizeMb": 380,
+    "license": "Apache-2.0",
+    "runtime": "LayerDiffuse Native Alpha Decoder",
+    "downloadUrl": "https://huggingface.co/LayerDiffusion/layerdiffusion-v1/resolve/main/model_index.json",
+    "minBytes": 200,
+    "desc": "Generates true native 32-bit RGBA alpha transparency without green-screen keying artifacts."
+  }
+]

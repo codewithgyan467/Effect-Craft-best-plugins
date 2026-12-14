@@ -13,6 +13,8 @@ assets/sfx/saved/
 assets/sfx/user-folders.json
 assets/mogrtkit/
 config/director.local.json
+config/ai-generator.local.json
+dist/Plug-ins/ecfx.ai-*.wasm
 *.log
 *.tmp
 .DS_Store

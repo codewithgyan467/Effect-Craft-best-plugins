@@ -1540,5 +1540,106 @@ body {
   background: #05070b;
 }
 
+.aigen-banner {
+  margin: 0 0 14px;
+}
+.aigen-tabs {
+  margin-bottom: 14px;
+}
+.aigen-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.aigen-textarea {
+  width: 100%;
+  min-height: 76px;
+}
+.aigen-code {
+  width: 100%;
+  min-height: 170px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.aigen-swatch-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+.aigen-swatch-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  background: #0b0d14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.aigen-swatch-img {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.aigen-checker-stage {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  background-color: #161922;
+  background-image:
+    linear-gradient(45deg, #222634 25%, transparent 25%),
+    linear-gradient(-45deg, #222634 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222634 75%),
+    linear-gradient(-45deg, transparent 75%, #222634 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.aigen-black-stage {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  background: #000000;
+}
+.aigen-preview-img {
+  max-width: 100%;
+  max-height: 210px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.aigen-btn-gap {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.aigen-stack-gap {
+  margin-top: 10px;
+}
+.aigen-list-card {
+  flex: 1 1 280px;
+}
+.aigen-title-ok {
+  color: #86efac;
+}
+.aigen-title-warn {
+  color: #fde047;
+}
+.aigen-title-bad {
+  color: #f87171;
+}
+.aigen-title-run {
+  color: #38bdf8;
+}
+
 
 

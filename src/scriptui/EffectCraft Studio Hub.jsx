@@ -5887,6 +5887,287 @@
         return "Applied Filmic Multi-Stop Gradient Map.";
       }
     },
+    {
+      id: "cine_lut_3d_film_print",
+      name: "Pro 3D Film LUT Print (Tetrahedral Rec.709)",
+      category: "Cinematography",
+      kind: "cine",
+      role: "3D Film LUT",
+      colors: [[0.85, 0.56, 0.32, 1], [0.14, 0.28, 0.34, 1]],
+      desc: "Smooth 17x17x17 tetrahedral 3D LUT print film emulation (Kodak 2383, CineStill 800T, Portra 400, Kodachrome 64, Eterna 250D) with skin protection.",
+      guide: {
+        summary: "Applies true tetrahedral 3D LUT film color science with zero shadow/sky banding and automatic natural skin-tone protection.",
+        layersInfo: "Applies compiled ecfx.lut-3d-pro WASM engine cleanly onto selected footage layer(s).",
+        howToUse: "Choose a Film Stock LUT preset, dial Intensity %, Contrast Pivot, Shadow Density & Skin Protect %.",
+        proTip: "Check the Live Video Scopes drawer in the browser right after previewing to inspect shadow toe and skin I-line alignment."
+      },
+      schema: [
+        fHint(fSel("stock", "Film Stock LUT", "Kodak 2383 Rec709", ["Kodak 2383 Rec709", "CineStill 800T Night", "Portra 400 Natural", "Kodachrome 64 Vintage", "Fuji Eterna 250D", "35mm Matte Fade", "Noir Silver Print"], "Effects & Polish"), true, "Select a calibrated Rec.709 motion picture film stock."),
+        fHint(fNum("intensity", "LUT Strength %", 100, 0, 150, 2, "Effects & Polish"), true, "Controls how strongly the film stock curve shapes your clip."),
+        fHint(fNum("pivot", "Contrast Pivot", 45, 20, 80, 1, "Effects & Polish"), true, "Sets the midtone exposure pivot point before curve compression."),
+        fHint(fNum("skinProtect", "Skin Protect %", 55, 0, 100, 2, "Effects & Polish"), true, "Keeps human skin tones natural instead of oversaturating or shifting cyan/green."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Blends final graded frame with original clip."),
+        fHint(fNum("shDensity", "Shadow Density", 35, 0, 100, 2, "Advanced Tuning"), false, "Deepens rich shadow pigment density without crushing blacks."),
+        fHint(fNum("hlSoftness", "Highlight Softness", 40, 0, 100, 2, "Advanced Tuning"), false, "Gently rolls down peak highlight ceiling for film latitude.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var opts = ["Kodak 2383 Rec709", "CineStill 800T Night", "Portra 400 Natural", "Kodachrome 64 Vintage", "Fuji Eterna 250D", "35mm Matte Fade", "Noir Silver Print"];
+        var p = {
+          1: vSelIndex("stock", opts, 0),
+          2: vNum("intensity", 100, 0, 150),
+          3: vNum("pivot", 45, 20, 80),
+          4: vNum("shDensity", 35, 0, 100),
+          5: vNum("hlSoftness", 40, 0, 100),
+          6: vNum("skinProtect", 55, 0, 100),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.lut-3d-pro", p);
+        return "Applied Pro 3D Film LUT Print.";
+      }
+    },
+    {
+      id: "cine_color_wheels_master",
+      name: "Pro 3-Way Color Wheels & Lab Printer Lights",
+      category: "Cinematography",
+      kind: "swatch",
+      role: "ASC-CDL Grade",
+      colors: [[0.24, 0.62, 0.78, 1], [0.95, 0.68, 0.36, 1]],
+      desc: "Full Lift/Gamma/Gain color wheels, photographic EV exposure stops, Kelvin Temp/Tint, & photochemical lab R/G/B printer points.",
+      guide: {
+        summary: "Cinema-standard 3-way grading suite matching DaVinci Resolve / CDL lift-gamma-gain controls and photochemical lab printer lights.",
+        layersInfo: "Applies compiled ecfx.color-wheels-pro WASM engine cleanly onto selected footage.",
+        howToUse: "Set Exposure EV, Temp & Tint first, then tint Lift (shadows), Gamma (mids), and Gain (highlights) from neutral mid-gray #808080.",
+        proTip: "Leave Lift/Gamma/Gain at neutral gray (#808080) and use Temp +/-25 for fast studio scene white-balance correction."
+      },
+      schema: [
+        fHint(fNum("exposure", "Exposure EV", 0.15, -4, 4, 0.05, "Effects & Polish"), true, "Photographic f-stop brightness gain (EV stops)."),
+        fHint(fNum("temp", "Color Temp", 12, -100, 100, 2, "Effects & Polish"), true, "Shifts scene warmer amber (+) or cooler tungsten blue (-)."),
+        fHint(fNum("tint", "Green / Magenta Tint", 0, -100, 100, 2, "Effects & Polish"), true, "Balances green/magenta camera color cast."),
+        fHint(fColor("liftCol", "Lift Wheel (Shadows)", "#76828A"), true, "Shifts shadow tint away from neutral mid-gray #808080."),
+        fHint(fColor("gainCol", "Gain Wheel (Highlights)", "#8A8278"), true, "Shifts highlight tint away from neutral mid-gray #808080."),
+        fHint(fColor("gammaCol", "Gamma Wheel (Midtones)", "#808080"), false, "Midtone power tint centered around neutral #808080."),
+        fHint(fNum("printerR", "Printer Red Points", 0, -12, 12, 0.5, "Advanced Tuning"), false, "Photochemical lab red density offset points."),
+        fHint(fNum("printerG", "Printer Green Points", 0, -12, 12, 0.5, "Advanced Tuning"), false, "Photochemical lab green density offset points."),
+        fHint(fNum("printerB", "Printer Blue Points", 0, -12, 12, 0.5, "Advanced Tuning"), false, "Photochemical lab blue density offset points."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Advanced Tuning"), false, "Overall blend strength.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          1: vNum("exposure", 0.15, -4, 4),
+          2: vNum("temp", 12, -100, 100),
+          3: vNum("tint", 0, -100, 100),
+          4: vColRgba("liftCol", "#76828A"),
+          5: vColRgba("gammaCol", "#808080"),
+          6: vColRgba("gainCol", "#8A8278"),
+          7: vNum("printerR", 0, -12, 12),
+          8: vNum("printerG", 0, -12, 12),
+          9: vNum("printerB", 0, -12, 12),
+          10: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.color-wheels-pro", p);
+        return "Applied Pro 3-Way Color Wheels & Lab Printer Lights.";
+      }
+    },
+    {
+      id: "cine_filmic_agx_density",
+      name: "AgX Filmic Roll-Off & Subtractive Color Density",
+      category: "Cinematography",
+      kind: "cine",
+      role: "AgX Density",
+      colors: [[0.92, 0.65, 0.34, 1], [0.12, 0.14, 0.18, 1]],
+      desc: "Organically compresses clipped highlights into smooth film shoulders while deepening pigment colors via photochemical subtractive density.",
+      guide: {
+        summary: "Fixes harsh digital video clipping & flat pastel skin using Blender-style AgX inset matrix compression + subtractive density.",
+        layersInfo: "Applies compiled ecfx.filmic-density WASM shader cleanly onto selected footage.",
+        howToUse: "Dial Filmic Roll-Off % for creamy highlights, Subtractive Density % for rich movie pigments, and Skin Tone Lock %.",
+        proTip: "Raise Subtractive Density to 65-80% to get lush cinematic colors without digital RGB neon clipping."
+      },
+      schema: [
+        fHint(fNum("rolloff", "Highlight Roll-Off %", 68, 0, 100, 2, "Effects & Polish"), true, "Smoothness of bright highlight shoulder compression."),
+        fHint(fNum("density", "Subtractive Density %", 48, 0, 100, 2, "Effects & Polish"), true, "Deepens rich color saturation naturally like dye-based film."),
+        fHint(fNum("midPop", "Midtone Contrast", 18, -50, 100, 2, "Effects & Polish"), true, "Sculpts midtone separation without crushing shadows."),
+        fHint(fNum("skinLock", "Skin Tone Lock %", 60, 0, 100, 2, "Effects & Polish"), true, "Prevents over-dense reddish buildup on faces."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Final blend percentage."),
+        fHint(fNum("blackPt", "Black Point", 2, -20, 25, 0.5, "Advanced Tuning"), false, "Sets toe black floor before roll-off."),
+        fHint(fNum("whiteShoulder", "White Shoulder", 98, 60, 115, 1, "Advanced Tuning"), false, "Ceiling level for compressed highlights.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          1: vNum("rolloff", 68, 0, 100),
+          2: vNum("density", 48, 0, 100),
+          3: vNum("blackPt", 2, -20, 25),
+          4: vNum("whiteShoulder", 98, 60, 115),
+          5: vNum("midPop", 18, -50, 100),
+          6: vNum("skinLock", 60, 0, 100),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.filmic-density", p);
+        return "Applied AgX Filmic Roll-Off & Subtractive Density.";
+      }
+    },
+    {
+      id: "cine_hsl_6vector_grade",
+      name: "6-Vector Cinema HSL Qualifier & Skin Lock",
+      category: "Cinematography",
+      kind: "swatch",
+      role: "HSL Qualifier",
+      colors: [[0.18, 0.72, 0.78, 1], [0.92, 0.58, 0.42, 1]],
+      desc: "Target and sculpt individual Hue/Saturation/Luma vectors (Red/Skin, Yellow, Green, Cyan, Blue, Magenta) with smooth cosine falloff.",
+      guide: {
+        summary: "Re-colors skies, foliage, teal shadows, or neon highlights cleanly without masks or noisy chromatic edges.",
+        layersInfo: "Applies compiled ecfx.hsl-curves WASM shader directly on selected footage.",
+        howToUse: "Pick your Target Vector (e.g. Cyan/Teal or Blue/Sky), adjust Hue Shift, Saturation % & Luma %, and keep Skin Lock ON.",
+        proTip: "Leave 'Protect Skin Hues' active when pushing Cyan/Blue or Green vectors so faces never turn sickly or gray."
+      },
+      schema: [
+        fHint(fSel("vector", "Target Color Range", "Cyan / Teal (185 deg)", ["Red / Skin (12 deg)", "Yellow / Gold (52 deg)", "Green / Foliage (125 deg)", "Cyan / Teal (185 deg)", "Blue / Sky (228 deg)", "Magenta (305 deg)"], "Effects & Polish"), true, "Which perceptual hue range to isolate and adjust."),
+        fHint(fNum("hueShift", "Hue Shift deg", -8, -90, 90, 1, "Effects & Polish"), true, "Rotates selected color band toward neighbor hues."),
+        fHint(fNum("satAdj", "Saturation Adjust %", 24, -100, 100, 2, "Effects & Polish"), true, "Boosts or mutes saturation exclusively within chosen hue range."),
+        fHint(fNum("lumaAdj", "Brightness Adjust %", -6, -50, 50, 1, "Effects & Polish"), true, "Darkens skies/teals deeply or brightens foliage highlights."),
+        fHint(fSel("skinLock", "Protect Skin Tones", "Protect Skin Hues", ["Protect Skin Hues", "Affect All Hues"], "Effects & Polish"), true, "Safely shields skin tones from unintentional color shifts."),
+        fHint(fNum("falloff", "Range Softness", 52, 10, 100, 2, "Advanced Tuning"), false, "Width & smoothness of cosine hue selection falloff."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Advanced Tuning"), false, "Blends adjusted color vector back onto original clip.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var vecs = ["Red / Skin (12 deg)", "Yellow / Gold (52 deg)", "Green / Foliage (125 deg)", "Cyan / Teal (185 deg)", "Blue / Sky (228 deg)", "Magenta (305 deg)"];
+        var locks = ["Protect Skin Hues", "Affect All Hues"];
+        var p = {
+          1: vSelIndex("vector", vecs, 3),
+          2: vNum("hueShift", -8, -90, 90),
+          3: vNum("satAdj", 24, -100, 100),
+          4: vNum("lumaAdj", -6, -50, 50),
+          5: vNum("falloff", 52, 10, 100),
+          6: vSelIndex("skinLock", locks, 0),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.hsl-curves", p);
+        return "Applied 6-Vector Cinema HSL Qualifier.";
+      }
+    },
+    {
+      id: "cine_dirty_lens_optical",
+      name: "Anamorphic Dirty Lens Dust & Rain Flare",
+      category: "Cinematography",
+      kind: "cine",
+      role: "Optical Imperfection",
+      colors: [C.amber, [0.10, 0.14, 0.22, 1]],
+      desc: "Physically highlight-modulated optical lens dust, rain droplets, and vintage prism scratches that flare ONLY under bright scene lights.",
+      guide: {
+        summary: "Adds natural optical camera lens imperfections triggered exclusively by bright highlights in your shot.",
+        layersInfo: "Applies compiled ecfx.dirty-lens WASM optical flare shader cleanly over selected footage.",
+        howToUse: "Choose Dust, Rain Drops, or Vintage Scratches, tune Highlight Threshold & Flare Sensitivity %.",
+        proTip: "Raise Highlight Threshold to 65-75% so lens imperfections stay invisible in shadows and burst softly on headlights or streetlights."
+      },
+      schema: [
+        fHint(fSel("preset", "Lens Grit Type", "Dust", ["Dust", "Rain Drops", "Vintage Scratches"], "Effects & Polish"), true, "Switch between bokeh dust specs, lens droplets, or fine hairline scratches."),
+        fHint(fNum("threshold", "Highlight Threshold %", 56, 0, 100, 2, "Effects & Polish"), true, "Brightness level required in your shot to light up lens specks."),
+        fHint(fNum("sensitivity", "Flare Sensitivity %", 110, 0, 200, 5, "Effects & Polish"), true, "Brightness of the dust/droplet bloom when illuminated."),
+        fHint(fNum("warmth", "Warmth Tint %", 52, 0, 100, 2, "Effects & Polish"), true, "Shifts lens flare tint from cool neutral toward warm amber."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Final blend percentage."),
+        fHint(fNum("patScale", "Pattern Scale %", 100, 20, 200, 5, "Advanced Tuning"), false, "Resizes individual dust particles or rain droplets on lens.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var opts = ["Dust", "Rain Drops", "Vintage Scratches"];
+        var p = {
+          1: vSelIndex("preset", opts, 0),
+          2: vNum("threshold", 56, 0, 100),
+          3: vNum("sensitivity", 110, 0, 200),
+          4: vNum("patScale", 100, 20, 200),
+          5: vNum("warmth", 52, 0, 100),
+          6: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.dirty-lens", p);
+        return "Applied Anamorphic Dirty Lens Optical Flare.";
+      }
+    },
+    {
+      id: "cine_cinestill_800t_night",
+      name: "CineStill 800T Tungsten Night Pipeline",
+      category: "Cinematography",
+      kind: "cine",
+      role: "Full Film Stack",
+      colors: [[0.14, 0.56, 0.85, 1], [0.96, 0.36, 0.16, 1]],
+      desc: "Complete tungsten night film stack: CineStill 800T tetrahedral LUT + authentic red-orange halation + highlight-reactive lens dust.",
+      guide: {
+        summary: "Turns digital night/street footage into iconic CineStill 800T 35mm cinema film with signature red highlight halation.",
+        layersInfo: "Stacks ecfx.lut-3d-pro (CineStill 800T) + ecfx.film-halation + ecfx.dirty-lens cleanly on selected clip(s).",
+        howToUse: "Dial LUT Strength %, Halation Warmth/Glow & Optical Lens Dust % in Simple mode.",
+        proTip: "Looks extraordinary on Neon Tokyo, city night B-roll, headlights, and neon diner signs."
+      },
+      schema: [
+        fHint(fNum("intensity", "800T LUT Strength %", 100, 0, 150, 2, "Effects & Polish"), true, "Overall CineStill 800T tungsten grade intensity."),
+        fHint(fNum("halGlow", "Red Halation Glow %", 115, 0, 200, 5, "Effects & Polish"), true, "Signature 800T remjet-removed red-orange bloom around bright lights."),
+        fHint(fNum("halRad", "Halation Radius px", 26, 2, 120, 2, "Effects & Polish"), true, "Spread radius of red highlight glow."),
+        fHint(fNum("lensDust", "Night Lens Dust %", 85, 0, 180, 5, "Effects & Polish"), true, "Subtle optical lens dust flaring over streetlights."),
+        fHint(fNum("skinProtect", "Skin Protect %", 50, 0, 100, 2, "Effects & Polish"), true, "Preserves warm natural skin tones under cool tungsten light."),
+        fHint(fNum("grain", "35mm Grain", 8, 0, 40, 1, "Advanced Tuning"), false, "Fine tungsten night film emulsion grain.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var lutAmt = vNum("intensity", 100, 0, 150);
+        var halGlow = vNum("halGlow", 115, 0, 200);
+        var halRad = vNum("halRad", 26, 2, 120);
+        var dust = vNum("lensDust", 85, 0, 180);
+        var skin = vNum("skinProtect", 50, 0, 100);
+        var gr = vNum("grain", 8, 0, 40);
+        for (var i = 0; i < ls.length; i++) {
+          safeAddEffect(ls[i], "ecfx.lut-3d-pro", { 1: 1, 2: lutAmt, 3: 44, 4: 40, 5: 45, 6: skin, 7: 100 });
+          if (halGlow > 1) safeAddEffect(ls[i], "ecfx.film-halation", { 1: 66, 2: halRad, 3: 88, 4: halGlow, 5: gr, 6: 100 });
+          if (dust > 1) safeAddEffect(ls[i], "ecfx.dirty-lens", { 1: 0, 2: 60, 3: dust, 4: 100, 5: 42, 6: 90 });
+        }
+        return "Applied CineStill 800T Tungsten Night Pipeline.";
+      }
+    },
+    {
+      id: "cine_portra_400_editorial",
+      name: "Kodak Portra 400 Editorial Warmth",
+      category: "Cinematography",
+      kind: "cine",
+      role: "Editorial Film Stack",
+      colors: [[0.92, 0.78, 0.62, 1], [0.24, 0.22, 0.20, 1]],
+      desc: "Authentic sunlit Portra 400 portrait pipeline: creamy Portra LUT + AgX filmic shoulder + warm halation sheen & subtle organic grain.",
+      guide: {
+        summary: "Soft, natural editorial warmth designed for portraits, daylight travel vlogs, and magazine interviews without harsh digital contrast.",
+        layersInfo: "Stacks ecfx.lut-3d-pro (Portra 400) + ecfx.filmic-density + light ecfx.film-halation grain.",
+        howToUse: "Adjust Portra Warmth %, AgX Filmic Roll-Off %, Subtractive Density %, and Soft Grain.",
+        proTip: "Great foundation look for any Vox/editorial documentary or aesthetic travel video."
+      },
+      schema: [
+        fHint(fNum("intensity", "Portra Strength %", 95, 0, 150, 2, "Effects & Polish"), true, "Controls overall Kodak Portra 400 look blend."),
+        fHint(fNum("rolloff", "Highlight Softness %", 65, 0, 100, 2, "Effects & Polish"), true, "Creamy AgX highlight roll-off protecting bright skies."),
+        fHint(fNum("density", "Color Richness %", 42, 0, 100, 2, "Effects & Polish"), true, "Subtractive film dye richness without digital neon clipping."),
+        fHint(fNum("skinProtect", "Natural Skin Lock %", 70, 0, 100, 2, "Effects & Polish"), true, "Locks healthy portrait skin tones accurately."),
+        fHint(fNum("grain", "Fine Film Grain", 6, 0, 35, 1, "Effects & Polish"), true, "Gentle analog emulsion grain."),
+        fHint(fNum("halGlow", "Subtle Highlight Bloom", 45, 0, 150, 5, "Advanced Tuning"), false, "Soft warm highlight bloom.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var lutAmt = vNum("intensity", 95, 0, 150);
+        var roll = vNum("rolloff", 65, 0, 100);
+        var dens = vNum("density", 42, 0, 100);
+        var skin = vNum("skinProtect", 70, 0, 100);
+        var gr = vNum("grain", 6, 0, 35);
+        var hal = vNum("halGlow", 45, 0, 150);
+        for (var i = 0; i < ls.length; i++) {
+          safeAddEffect(ls[i], "ecfx.lut-3d-pro", { 1: 2, 2: lutAmt, 3: 46, 4: 28, 5: 50, 6: skin, 7: 100 });
+          safeAddEffect(ls[i], "ecfx.filmic-density", { 1: roll, 2: dens, 3: 2, 4: 98, 5: 14, 6: skin, 7: 100 });
+          if (hal > 1 || gr > 0.5) safeAddEffect(ls[i], "ecfx.film-halation", { 1: 76, 2: 18, 3: 55, 4: hal, 5: gr, 6: 85 });
+        }
+        return "Applied Kodak Portra 400 Editorial Warmth.";
+      }
+    },
 
     // === TRENDING & VFX (30 Fully Customizable Effects) ===
     {
@@ -7260,6 +7541,281 @@
         return "Applied Slit-Scan Pixel Stretch.";
       }
     },
+    {
+      id: "vfx_burning_paper_edge",
+      name: "Burning Paper Charred Edge Burn",
+      category: "Trending & VFX",
+      kind: "streak",
+      role: "Procedural Burn VFX",
+      colors: [[0.98, 0.44, 0.08, 1], [0.16, 0.12, 0.10, 1]],
+      desc: "Animates organic fBm fire creeping across photos, title cards, or archival footage with hot orange embers, charred ash & heat shimmer.",
+      guide: {
+        summary: "Burns holes or creeping charred edges into any layer procedurally using compiled WebAssembly noise.",
+        layersInfo: "Applies compiled ecfx.burning-paper WASM shader onto selected clip(s) or keyframes Burn Progress %.",
+        howToUse: "Dial Burn Progress %, choose Burn Direction (Left -> Right / Center Out / Edge Inward), Ember Width & Glow.",
+        proTip: "Keyframing Burn Progress from 0% to 45% turns any historical newspaper card into an authentic burning archive piece."
+      },
+      schema: [
+        fHint(fNum("progress", "Burn Progress %", 34, 0, 100, 1, "Effects & Polish"), true, "Controls how far the fire front burns through the layer."),
+        fHint(fSel("direction", "Burn Direction", "Edge Inward", ["Left -> Right", "Center Out", "Bottom -> Top", "Edge Inward"], "Effects & Polish"), true, "Direction the fire front eats away the layer."),
+        fHint(fNum("emberGlow", "Ember Glow %", 175, 0, 300, 5, "Effects & Polish"), true, "Brightness of the glowing orange-white fire edge."),
+        fHint(fNum("charWidth", "Char Rim Width", 20, 0, 60, 1, "Effects & Polish"), true, "Width of blackened charred ash trailing ahead of embers."),
+        fHint(fNum("noiseScale", "Flame Roughness", 10, 1, 40, 1, "Effects & Polish"), true, "Organic irregularity scale of the burning front."),
+        fHint(fNum("emberWidth", "Ember Width px", 14, 2, 60, 1, "Advanced Tuning"), false, "Pixel thickness of glowing ignition edge."),
+        fHint(fNum("shimmer", "Heat Shimmer", 28, 0, 100, 2, "Advanced Tuning"), false, "Convection heat distortion warping pixels near flame."),
+        fHint(fNum("seed", "Random Seed", 42, 1, 999, 1, "Advanced Tuning"), false, "Changes procedural noise burn shape.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var dirs = ["Left -> Right", "Center Out", "Bottom -> Top", "Edge Inward"];
+        var p = {
+          1: vNum("progress", 34, 0, 100),
+          2: vSelIndex("direction", dirs, 3),
+          3: vNum("noiseScale", 10, 1, 40),
+          4: vNum("emberWidth", 14, 2, 60),
+          5: vNum("emberGlow", 175, 0, 300),
+          6: vNum("charWidth", 20, 0, 60),
+          7: vNum("shimmer", 28, 0, 100),
+          8: vNum("seed", 42, 1, 999)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.burning-paper", p);
+        return "Applied Burning Paper Charred Edge Burn.";
+      }
+    },
+    {
+      id: "vfx_fire_explosion_blast",
+      name: "Volumetric Fireball Explosion Overlay",
+      category: "Trending & VFX",
+      kind: "burst",
+      role: "Explosion VFX",
+      colors: [[1.0, 0.54, 0.12, 1], [0.92, 0.16, 0.08, 1]],
+      desc: "Animated procedural turbulent fireball blast exploding from CTI with flying ember sparks, flash burst & optional shockwave ring.",
+      guide: {
+        summary: "Adds a zero-stock-footage procedural 4K-ready fireball explosion right at your playhead cut point.",
+        layersInfo: "Keyframes compiled ecfx.fire-explosion Blast Progress 0->100% from CTI (+ optional ecfx.shockwave-blast ring).",
+        howToUse: "Move CTI where explosion erupts, tune Blast Scale %, Spark Density, Origin X/Y %, and Explosion Speed x.",
+        proTip: "Set Composite Mode to 'Fireball Only (Alpha)' when stacking over an isolated foreground character layer."
+      },
+      schema: [
+        fHint(fNum("blastScale", "Blast Scale %", 95, 10, 200, 5, "Layout & Motion"), true, "Resizes the exploding fireball cloud radius."),
+        fHint(fNum("sparks", "Spark Density %", 70, 0, 100, 2, "Effects & Polish"), true, "Amount of high-velocity flying fire sparks."),
+        fHint(fNum("flash", "Impact Flash %", 85, 0, 200, 5, "Effects & Polish"), true, "Bright blast flash illuminating early frames."),
+        fHint(fNum("animSpeed", "Explosion Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Playback speed of expanding blast wave."),
+        fHint(fBool("addShockwave", "Add Shockwave Ring", true), true, "Adds an expanding pressure shockwave ring right around ignition."),
+        fHint(fNum("originX", "Origin X %", 50, 0, 100, 1, "Advanced Tuning"), false, "Horizontal epicenter coordinate %."),
+        fHint(fNum("originY", "Origin Y %", 56, 0, 100, 1, "Advanced Tuning"), false, "Vertical epicenter coordinate %."),
+        fHint(fNum("turbulence", "Fire Turbulence", 90, 10, 200, 5, "Advanced Tuning"), false, "Fbm curl distortion detail inside flames."),
+        fHint(fSel("compMode", "Composite Mode", "Screen Over Footage", ["Screen Over Footage", "Fireball Only (Alpha)"], "Advanced Tuning"), false, "Blend directly over clip or render isolated fireball alpha.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var modes = ["Screen Over Footage", "Fireball Only (Alpha)"];
+        var dur = speedDur(1.05);
+        var useRing = vBool("addShockwave", true);
+        var ox = vNum("originX", 50, 0, 100);
+        var oy = vNum("originY", 56, 0, 100);
+        var p = {
+          2: ox,
+          3: oy,
+          4: vNum("blastScale", 95, 10, 200),
+          5: vNum("turbulence", 90, 10, 200),
+          6: vNum("sparks", 70, 0, 100),
+          7: vNum("flash", 85, 0, 200),
+          8: vSelIndex("compMode", modes, 0)
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.fire-explosion", p);
+          fx.property(1).setValueAtTime(t0, 0);
+          fx.property(1).setValueAtTime(t0 + dur * 0.35, 38);
+          fx.property(1).setValueAtTime(t0 + dur, 100);
+          if (useRing) {
+            var sw = safeAddEffect(ls[i], "ecfx.shockwave-blast", { 2: ox, 3: oy, 4: 18, 5: 65, 6: 45, 7: 55, 8: 100 });
+            sw.property(1).setValueAtTime(t0, 0);
+            sw.property(1).setValueAtTime(t0 + dur * 0.65, 100);
+          }
+        }
+        return "Applied Volumetric Fireball Explosion Overlay from CTI.";
+      }
+    },
+    {
+      id: "vfx_lightning_arc_strike",
+      name: "Branching Electric Lightning Strike",
+      category: "Trending & VFX",
+      kind: "neon",
+      role: "Lightning VFX",
+      colors: [C.accent, [0.95, 0.98, 1.0, 1]],
+      desc: "Animated fractal midpoint-displacement lightning bolts with forked branches or electric contour edge aura crackling at high FPS.",
+      guide: {
+        summary: "Draws living high-voltage electric bolts arcing between two points or surging around object/text outlines.",
+        layersInfo: "Applies compiled ecfx.lightning-arc WASM generator onto selected layer(s).",
+        howToUse: "Choose Point-to-Point or Edge Aura mode, set Bolt Jitter, Core Width px, Glow Color & Flicker Speed.",
+        proTip: "Use 'Edge Aura' on masked characters or glowing text logos paired with Electric Lightning Snap SFX."
+      },
+      schema: [
+        fHint(fSel("arcMode", "Arc Mode", "Point-to-Point", ["Point-to-Point", "Edge Aura"], "Effects & Polish"), true, "Arc bolts across screen points or energize bright/cutout contours."),
+        fHint(fNum("jitter", "Bolt Jaggedness %", 55, 0, 100, 2, "Effects & Polish"), true, "Fractal midpoint displacement amplitude."),
+        fHint(fNum("branches", "Fork Branches (0-6)", 3, 0, 6, 1, "Effects & Polish"), true, "Number of secondary forked lightning branches."),
+        fHint(fNum("coreWidth", "Bolt Core Width px", 4, 1, 16, 0.5, "Effects & Polish"), true, "Thickness of white-hot electric core."),
+        fHint(fColor("accentColor", "Electric Corona Color", "#47B8FF"), true, "Outer plasma halo tint around white core."),
+        fHint(fNum("startX", "Start X %", 18, 0, 100, 1, "Advanced Tuning"), false, "Bolt origin horizontal coordinate %."),
+        fHint(fNum("startY", "Start Y %", 24, 0, 100, 1, "Advanced Tuning"), false, "Bolt origin vertical coordinate %."),
+        fHint(fNum("endX", "End X %", 82, 0, 100, 1, "Advanced Tuning"), false, "Bolt target horizontal coordinate %."),
+        fHint(fNum("endY", "End Y %", 76, 0, 100, 1, "Advanced Tuning"), false, "Bolt target vertical coordinate %."),
+        fHint(fNum("flicker", "Flicker Speed Hz", 18, 0, 60, 1, "Advanced Tuning"), false, "How rapidly fractal shapes re-seed per second.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var modes = ["Point-to-Point", "Edge Aura"];
+        var p = {
+          1: vSelIndex("arcMode", modes, 0),
+          2: vNum("startX", 18, 0, 100),
+          3: vNum("startY", 24, 0, 100),
+          4: vNum("endX", 82, 0, 100),
+          5: vNum("endY", 76, 0, 100),
+          6: vNum("jitter", 55, 0, 100),
+          7: vNum("branches", 3, 0, 6),
+          8: vNum("coreWidth", 4, 1, 16),
+          9: vColRgba("accentColor", "#47B8FF"),
+          10: vNum("flicker", 18, 0, 60)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.lightning-arc", p);
+        return "Applied Branching Electric Lightning Strike.";
+      }
+    },
+    {
+      id: "vfx_smoke_mist_atmosphere",
+      name: "Volumetric Smoke & Cinematic Ground Fog",
+      category: "Trending & VFX",
+      kind: "cine",
+      role: "Atmospheric VFX",
+      colors: [[0.76, 0.84, 0.92, 1], [0.10, 0.14, 0.20, 1]],
+      desc: "Curl-noise billowing smoke plumes, pooling floor mist, or drifting atmospheric haze with scene highlight light-wrap.",
+      guide: {
+        summary: "Adds volumetric drifting mist, low floor fog, or smoke plumes blended seamlessly with scene highlights.",
+        layersInfo: "Applies compiled ecfx.smoke-mist WASM shader directly on selected clip or overlay solid.",
+        howToUse: "Choose Plume, Ground Fog, or Ambient Haze, adjust Density %, Wind Speed, Tint & Highlight Wrap %.",
+        proTip: "Set Smoke Mode to 'Ground Fog' with a warm sunset tint over landscapes for instant theatrical depth."
+      },
+      schema: [
+        fHint(fSel("smokeMode", "Smoke Mode", "Ground Fog", ["Plume", "Ground Fog", "Ambient Haze"], "Effects & Polish"), true, "Switch between rising smoke plume, lower floor fog, or full atmospheric mist."),
+        fHint(fNum("density", "Smoke Density %", 72, 0, 150, 2, "Effects & Polish"), true, "Thickness of volumetric smoke wisps."),
+        fHint(fNum("driftSpeed", "Wind Drift Speed", 28, 0, 100, 2, "Effects & Polish"), true, "Animation speed of curl-noise billowing drift."),
+        fHint(fColor("smokeTint", "Smoke Tint", "#D1DEEF"), true, "Ambient scatter color of fog or smoke."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Overall mist blend strength."),
+        fHint(fNum("smokeScale", "Plume Scale %", 70, 10, 200, 5, "Advanced Tuning"), false, "Noise scale size of cloud billows."),
+        fHint(fNum("windAngle", "Wind Direction deg", 15, -180, 180, 5, "Advanced Tuning"), false, "Directional drift angle."),
+        fHint(fNum("hlWrap", "Highlight Wrap %", 40, 0, 100, 2, "Advanced Tuning"), false, "Allows bright scene lights to shine through mist wisps.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var modes = ["Plume", "Ground Fog", "Ambient Haze"];
+        var p = {
+          1: vSelIndex("smokeMode", modes, 1),
+          2: vNum("density", 72, 0, 150),
+          3: vNum("smokeScale", 70, 10, 200),
+          4: vNum("driftSpeed", 28, 0, 100),
+          5: vNum("windAngle", 15, -180, 180),
+          6: vColRgba("smokeTint", "#D1DEEF"),
+          7: vNum("hlWrap", 40, 0, 100),
+          8: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.smoke-mist", p);
+        return "Applied Volumetric Smoke & Ground Fog.";
+      }
+    },
+    {
+      id: "vfx_particles_weather_pro",
+      name: "Cinematic Rain, Fire Sparks & Dust Motes",
+      category: "Trending & VFX",
+      kind: "cine",
+      role: "Weather & Particles",
+      colors: [C.accent, C.amber],
+      desc: "3-plane parallax procedural particles (Rain streaks, rising Fire Sparks, soft Snowfall, or glowing bokeh Dust Motes) zero-stock required.",
+      guide: {
+        summary: "Generates multi-depth parallax weather & cinematic particles with foreground bokeh lens blur.",
+        layersInfo: "Applies compiled ecfx.particles-pro WASM particle engine onto selected layer(s).",
+        howToUse: "Choose Rain, Fire Sparks, Snow, or Dust Motes, adjust Density %, Speed, Streak Length & Foreground Bokeh %.",
+        proTip: "Dust Motes at Density 45% + Depth Bokeh 65% gives moody indoor documentary rooms effortless floating dust depth."
+      },
+      schema: [
+        fHint(fSel("preset", "Particle Preset", "Rain", ["Rain", "Fire Sparks", "Snow", "Dust Motes"], "Effects & Polish"), true, "Choose weather/particle physics profile."),
+        fHint(fNum("density", "Particle Density %", 68, 0, 100, 2, "Effects & Polish"), true, "Amount of spawned particles across depth layers."),
+        fHint(fNum("speed", "Velocity Speed %", 75, 0, 200, 5, "Effects & Polish"), true, "Particle fall, rise, or floating drift speed."),
+        fHint(fNum("bokeh", "Foreground Bokeh %", 35, 0, 100, 2, "Effects & Polish"), true, "Soft lens defocus applied to closest foreground particles."),
+        fHint(fColor("tintCol", "Particle Tint", "#D9EBFF"), true, "Particle glow hue (sparks automatically keep fiery orange-gold bias)."),
+        fHint(fNum("windAngle", "Wind Angle deg", 12, -80, 80, 2, "Advanced Tuning"), false, "Diagonal wind lean angle."),
+        fHint(fNum("streak", "Motion Streak %", 48, 0, 100, 2, "Advanced Tuning"), false, "Directional motion-blur streak tail length."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Advanced Tuning"), false, "Overall composite intensity.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var opts = ["Rain", "Fire Sparks", "Snow", "Dust Motes"];
+        var p = {
+          1: vSelIndex("preset", opts, 0),
+          2: vNum("density", 68, 0, 100),
+          3: vNum("windAngle", 12, -80, 80),
+          4: vNum("speed", 75, 0, 200),
+          5: vNum("streak", 48, 0, 100),
+          6: vNum("bokeh", 35, 0, 100),
+          7: vColRgba("tintCol", "#D9EBFF"),
+          8: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.particles-pro", p);
+        return "Applied Cinematic Particles Pro (" + opts[vSelIndex("preset", opts, 0)] + ").";
+      }
+    },
+    {
+      id: "vfx_shockwave_beat_drop",
+      name: "Shockwave Beat-Drop Distortion Ring (CTI)",
+      category: "Trending & VFX",
+      kind: "zoom",
+      role: "Beat Impact VFX",
+      colors: [C.accent, C.mint],
+      desc: "Keyframes an expanding physical refraction shockwave ring with RGB chromatic aberration split right on your beat drop CTI.",
+      guide: {
+        summary: "Adds an energetic expanding glass pressure wave warping your clip outward at CTI on every bass hit.",
+        layersInfo: "Applies compiled ecfx.shockwave-blast WASM effect and keyframes Wave Progress 0->100% starting at CTI.",
+        howToUse: "Place CTI on a bass/kick drop, adjust Refraction Strength, Ring Width %, Chroma Split % & Speed x.",
+        proTip: "Auto-SFX automatically stacks Pressurized Shockwave Bass Ring directly at your playhead drop!"
+      },
+      schema: [
+        fHint(fNum("refraction", "Refraction Strength", 80, 0, 150, 2, "Effects & Polish"), true, "Intensity of radial pressure lens displacement."),
+        fHint(fNum("ringWidth", "Ring Width %", 16, 2, 50, 1, "Effects & Polish"), true, "Thickness of the traveling shockwave ripple."),
+        fHint(fNum("chromaSplit", "RGB Split %", 48, 0, 100, 2, "Effects & Polish"), true, "Chromatic prism separation across shockwave edge."),
+        fHint(fNum("edgeGlow", "Edge Sheen %", 45, 0, 150, 2, "Effects & Polish"), true, "Optical pressure sheen gleaming around wave crest."),
+        fHint(fNum("animSpeed", "Wave Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Controls how fast the ring expands edge-to-edge."),
+        fHint(fNum("originX", "Origin X %", 50, 0, 100, 1, "Advanced Tuning"), false, "Ring center X %."),
+        fHint(fNum("originY", "Origin Y %", 50, 0, 100, 1, "Advanced Tuning"), false, "Ring center Y %.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(0.75);
+        var p = {
+          2: vNum("originX", 50, 0, 100),
+          3: vNum("originY", 50, 0, 100),
+          4: vNum("ringWidth", 16, 2, 50),
+          5: vNum("refraction", 80, 0, 150),
+          6: vNum("chromaSplit", 48, 0, 100),
+          7: vNum("edgeGlow", 45, 0, 150),
+          8: 100
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.shockwave-blast", p);
+          fx.property(1).setValueAtTime(t0, 0);
+          fx.property(1).setValueAtTime(t0 + dur * 0.45, 42);
+          fx.property(1).setValueAtTime(t0 + dur, 100);
+        }
+        return "Applied Shockwave Beat-Drop Distortion Ring at CTI.";
+      }
+    },
 
     // === TRANSITIONS (23 Fully Customizable Timeline Transitions) ===
     {
@@ -8146,6 +8702,149 @@
           addKeyedBurst(fx.property(1), t0, peak, 0, 4, 8, c.frameRate);
         }
         return "Keyframed Curved Arc Motion Blur Whip Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_burning_paper_cut",
+      name: "Burning Paper Ember Cut (CTI)",
+      category: "Transitions",
+      kind: "streak",
+      role: "Fire Burn Cut",
+      colors: [[0.98, 0.44, 0.08, 1], [0.16, 0.12, 0.10, 1]],
+      desc: "Keyframes ecfx.burning-paper cleanly 0->100% across your CTI cut with glowing orange ember line, charred ash rim & convection shimmer.",
+      guide: {
+        summary: "Organic documentary / editorial paper burn wipe transitioning cleanly across your edit point (CTI) so the lower track reveals underneath.",
+        layersInfo: "Applies compiled ecfx.burning-paper WASM transition keyframes across CTI.",
+        howToUse: "Place CTI over the clip cut on top track, pick Burn Direction, Ember Glow %, and Transition Speed x.",
+        proTip: "Put your next scene right beneath the top clip so glowing ash reveals the incoming shot natively!"
+      },
+      schema: [
+        fHint(fSel("direction", "Burn Direction", "Center Out", ["Left -> Right", "Center Out", "Bottom -> Top", "Edge Inward"], "Layout & Motion"), true, "Direction the fire wipe spreads across screen."),
+        fHint(fNum("emberGlow", "Ember Glow %", 180, 0, 300, 5, "Effects & Polish"), true, "Intensity of burning incandescent ember line."),
+        fHint(fNum("charWidth", "Char Ash Width", 18, 0, 60, 1, "Effects & Polish"), true, "Blackened paper char ahead of ember front."),
+        fHint(fNum("noiseScale", "Noise Scale", 9, 1, 40, 1, "Effects & Polish"), true, "Flame pattern scale complexity."),
+        fHint(fNum("animSpeed", "Burn Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Controls burn transition duration across CTI."),
+        fHint(fNum("emberWidth", "Ember Width px", 14, 2, 60, 1, "Advanced Tuning"), false, "Pixel width of glowing fire line."),
+        fHint(fNum("shimmer", "Heat Shimmer", 28, 0, 100, 2, "Advanced Tuning"), false, "Upward heat distortion waves.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dirs = ["Left -> Right", "Center Out", "Bottom -> Top", "Edge Inward"];
+        var dur = speedDur(0.95);
+        var p = {
+          2: vSelIndex("direction", dirs, 1),
+          3: vNum("noiseScale", 9, 1, 40),
+          4: vNum("emberWidth", 14, 2, 60),
+          5: vNum("emberGlow", 180, 0, 300),
+          6: vNum("charWidth", 18, 0, 60),
+          7: vNum("shimmer", 28, 0, 100),
+          8: 42
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.burning-paper", p);
+          fx.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.5), 0);
+          fx.property(1).setValueAtTime(t0, 42);
+          fx.property(1).setValueAtTime(t0 + dur * 0.5, 100);
+        }
+        return "Keyframed Burning Paper Ember Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_shatter_glass_cut",
+      name: "Voronoi Glass Shatter Cut (CTI)",
+      category: "Transitions",
+      kind: "mosaic",
+      role: "Glass Shatter Cut",
+      colors: [C.accent, [0.85, 0.94, 1.0, 1]],
+      desc: "Shatters the outgoing layer into spinning Voronoi glass shards with gravity drop & bright rim glints across CTI.",
+      guide: {
+        summary: "High-impact transition that cracks & blasts the outgoing footage away as falling glass shards to reveal the shot below.",
+        layersInfo: "Applies compiled ecfx.shatter-glass WASM effect keyframed across CTI.",
+        howToUse: "Place CTI at outgoing clip cut, tune Shard Count, Explosion Force, Gravity & Edge Glint %.",
+        proTip: "Pairs automatically with Crystal Glass Shatter SFX synced cleanly at CTI."
+      },
+      schema: [
+        fHint(fNum("shards", "Shard Grid Density", 14, 4, 32, 1, "Effects & Polish"), true, "Controls glass fragment size (higher = smaller shards)."),
+        fHint(fNum("force", "Blast Force %", 115, 0, 250, 5, "Layout & Motion"), true, "Outward velocity pushing fractured glass apart."),
+        fHint(fNum("gravity", "Gravity Drop %", 70, 0, 200, 5, "Layout & Motion"), true, "Downward gravity acceleration on flying shards."),
+        fHint(fNum("glint", "Glass Edge Glint %", 90, 0, 150, 5, "Effects & Polish"), true, "Bright specular highlight along fractured edges."),
+        fHint(fNum("animSpeed", "Shatter Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Duration of shatter transition across CTI."),
+        fHint(fNum("impactX", "Impact Origin X %", 50, 0, 100, 1, "Advanced Tuning"), false, "Horizontal fracture center %."),
+        fHint(fNum("impactY", "Impact Origin Y %", 50, 0, 100, 1, "Advanced Tuning"), false, "Vertical fracture center %.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(0.85);
+        var p = {
+          2: vNum("impactX", 50, 0, 100),
+          3: vNum("impactY", 50, 0, 100),
+          4: vNum("shards", 14, 4, 32),
+          5: vNum("force", 115, 0, 250),
+          6: vNum("gravity", 70, 0, 200),
+          7: vNum("glint", 90, 0, 150),
+          8: 77
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.shatter-glass", p);
+          fx.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.45), 0);
+          fx.property(1).setValueAtTime(t0, 36);
+          fx.property(1).setValueAtTime(t0 + dur * 0.55, 100);
+        }
+        return "Keyframed Voronoi Glass Shatter Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_explosion_shockwave_cut",
+      name: "Fireball Explosion & Shockwave Cut (CTI)",
+      category: "Transitions",
+      kind: "burst",
+      role: "Blast Cut",
+      colors: [[1.0, 0.45, 0.08, 1], [0.95, 0.85, 0.25, 1]],
+      desc: "High-energy action cut stacking volumetric fireball flash, expanding shockwave distortion ring, & camera impact shake across CTI.",
+      guide: {
+        summary: "Action-trailer whip cut using a procedural fireball flash & pressure ring to mask any hard edit cut cleanly.",
+        layersInfo: "Stacks ecfx.fire-explosion + ecfx.shockwave-blast + keyframed impact scale punch across CTI.",
+        howToUse: "Move CTI to your cut frame, tune Blast Scale %, Shockwave Refraction, Flash Boost % & Speed x.",
+        proTip: "Put this on an Adjustment Layer over two abutting clips for instant trailer-level impact."
+      },
+      schema: [
+        fHint(fNum("blastScale", "Blast Scale %", 110, 20, 200, 5, "Layout & Motion"), true, "Scale of fireball burst covering the cut frame."),
+        fHint(fNum("refraction", "Shockwave Warp %", 78, 0, 150, 2, "Effects & Polish"), true, "Radial shockwave lens distortion around cut."),
+        fHint(fNum("flash", "Blast Flash %", 120, 0, 200, 5, "Effects & Polish"), true, "White-orange transition flash bridging the edit."),
+        fHint(fNum("sparks", "Spark Density %", 75, 0, 100, 2, "Effects & Polish"), true, "Density of streaking transition embers."),
+        fHint(fNum("animSpeed", "Cut Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Duration of blast transition across CTI."),
+        fHint(fNum("shakePx", "Impact Camera Punch %", 10, 0, 25, 1, "Advanced Tuning"), false, "Subtle impact scale thump at explosion peak.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(0.70);
+        var punch = vNum("shakePx", 10, 0, 25);
+        for (var i = 0; i < ls.length; i++) {
+          var fe = safeAddEffect(ls[i], "ecfx.fire-explosion", { 2: 50, 3: 52, 4: vNum("blastScale", 110, 20, 200), 5: 100, 6: vNum("sparks", 75, 0, 100), 7: vNum("flash", 120, 0, 200), 8: 0 });
+          fe.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.4), 0);
+          fe.property(1).setValueAtTime(t0, 42);
+          fe.property(1).setValueAtTime(t0 + dur * 0.6, 100);
+          var sw = safeAddEffect(ls[i], "ecfx.shockwave-blast", { 2: 50, 3: 52, 4: 20, 5: vNum("refraction", 78, 0, 150), 6: 55, 7: 60, 8: 100 });
+          sw.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.3), 0);
+          sw.property(1).setValueAtTime(t0, 38);
+          sw.property(1).setValueAtTime(t0 + dur * 0.7, 100);
+          if (punch > 0.5) {
+            try {
+              var curS = ls[i].transform.scale.value;
+              ls[i].transform.scale.setValueAtTime(Math.max(0, t0 - dur * 0.25), curS);
+              ls[i].transform.scale.setValueAtTime(t0, [curS[0] + punch, curS[1] + punch]);
+              ls[i].transform.scale.setValueAtTime(t0 + dur * 0.45, curS);
+              easeAll(ls[i].transform.scale, 84, 72);
+            } catch (ignore) {}
+          }
+        }
+        return "Keyframed Fireball Explosion & Shockwave Cut at CTI.";
       }
     },
 
@@ -16709,7 +17408,16 @@
     tpl_depth_photo_pop: "sfx_whoosh_deep.wav",
     tpl_physics_word_drop: "sfx_meme_boing_spring.wav",
     tpl_3d_device_hero: "sfx_vfx_magic_shimmer.wav",
-    tpl_avatar_commentary: "sfx_ui_pop.wav"
+    tpl_avatar_commentary: "sfx_ui_pop.wav",
+    trn_burning_paper_cut: "sfx_vfx_burning_paper.wav",
+    vfx_burning_paper_edge: "sfx_vfx_burning_paper.wav",
+    trn_shatter_glass_cut: "sfx_vfx_glass_shatter.wav",
+    trn_explosion_shockwave_cut: "sfx_vfx_fire_explosion.wav",
+    vfx_fire_explosion_blast: "sfx_vfx_fire_explosion.wav",
+    vfx_lightning_arc_strike: "sfx_vfx_lightning_crack.wav",
+    vfx_smoke_mist_atmosphere: "sfx_whoosh_deep.wav",
+    vfx_particles_weather_pro: "sfx_vfx_rain_ambience.wav",
+    vfx_shockwave_beat_drop: "sfx_vfx_shockwave_boom.wav"
   };
 
   var SFX_CAT_MAP = {

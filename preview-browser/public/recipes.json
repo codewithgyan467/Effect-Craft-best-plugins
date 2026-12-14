@@ -39,10 +39,10 @@
       "description": "Rich parchment textures, illuminated chapters, red-string evidence threads, highlighter emphasis, and moody 35mm cinema contrast.",
       "brandKit": { "font": "Georgia", "primaryColor": "#F8FAFC", "accentColor": "#FACC15" },
       "steps": [
-        { "title": "1. Grade & Look", "presets": ["cine_kodak_2383"] },
+        { "title": "1. Grade & Look", "presets": ["cine_kodak_2383", "cine_lut_3d_film_print", "cine_portra_400_editorial"] },
         { "title": "2. Titles & Graphics", "presets": ["tpl_magnates_chapter", "tpl_vox_highlighter", "tpl_red_string", "tpl_breaking_news", "tpl_lemmino_doc", "tpl_wiki_callout", "tpl_redacted_doc", "tpl_case_file_folder", "tpl_revenue_odometer"] },
-        { "title": "3. Motion & Emphasis", "presets": ["mot_hand_circle"] },
-        { "title": "4. Matched SFX", "sfxFiles": ["sfx_doc_magnates_drone.wav", "sfx_doc_marker_swipe.wav", "sfx_doc_pin_thwack.wav", "sfx_doc_news_teletype.wav", "sfx_paper_rip.wav"] }
+        { "title": "3. Motion & Emphasis", "presets": ["mot_hand_circle", "vfx_burning_paper_edge"] },
+        { "title": "4. Matched SFX", "sfxFiles": ["sfx_doc_magnates_drone.wav", "sfx_doc_marker_swipe.wav", "sfx_doc_pin_thwack.wav", "sfx_doc_news_teletype.wav", "sfx_paper_rip.wav", "sfx_vfx_burning_paper.wav"] }
       ]
     },
     {
@@ -66,9 +66,9 @@
       "brandKit": { "font": "Arial Black", "primaryColor": "#FFFFFF", "accentColor": "#F43F5E" },
       "steps": [
         { "title": "1. Velocity & Curves", "presets": ["tpl_velocity_edit", "sty_natt_velocity", "mot_speed_ramp_curve"] },
-        { "title": "2. Impact & VFX", "presets": ["vfx_anime_impact", "vfx_beat_prism", "vfx_saber_energy"] },
-        { "title": "3. Transitions", "presets": ["trn_morph_twist_zoom", "trn_whip_spin"] },
-        { "title": "4. Matched SFX", "sfxFiles": ["sfx_vfx_anime_slash.wav", "sfx_bass_drop.wav", "sfx_impact_boom.wav", "sfx_vfx_saber_ignite.wav"] }
+        { "title": "2. Impact & VFX", "presets": ["vfx_anime_impact", "vfx_beat_prism", "vfx_saber_energy", "vfx_lightning_arc_strike", "vfx_shockwave_beat_drop"] },
+        { "title": "3. Transitions", "presets": ["trn_morph_twist_zoom", "trn_whip_spin", "trn_shatter_glass_cut", "trn_explosion_shockwave_cut"] },
+        { "title": "4. Matched SFX", "sfxFiles": ["sfx_vfx_anime_slash.wav", "sfx_bass_drop.wav", "sfx_impact_boom.wav", "sfx_vfx_saber_ignite.wav", "sfx_vfx_shockwave_boom.wav", "sfx_vfx_lightning_crack.wav"] }
       ]
     },
     {
@@ -78,9 +78,9 @@
       "description": "Warm travel glow, golden sunset grade, animated flight path maps, boarding passes, film burns, and optical flare wipes.",
       "brandKit": { "font": "Montserrat", "primaryColor": "#FEF3C7", "accentColor": "#F97316" },
       "steps": [
-        { "title": "1. Grade & Look", "presets": ["sty_sam_kolder", "cine_sunset_golden"] },
-        { "title": "2. Travel Storytelling", "presets": ["tpl_passport_boarding_pass", "tpl_motionkit_map_route"] },
-        { "title": "3. Transitions", "presets": ["trn_burn_leak", "trn_flare_sweep_cut"] },
+        { "title": "1. Grade & Look", "presets": ["sty_sam_kolder", "cine_sunset_golden", "cine_filmic_agx_density", "cine_hsl_6vector_grade"] },
+        { "title": "2. Travel Storytelling", "presets": ["tpl_passport_boarding_pass", "tpl_motionkit_map_route", "vfx_smoke_mist_atmosphere", "vfx_particles_weather_pro"] },
+        { "title": "3. Transitions", "presets": ["trn_burn_leak", "trn_flare_sweep_cut", "trn_burning_paper_cut"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_vfx_map_flight.wav", "sfx_vfx_film_burn.wav", "sfx_vfx_magic_shimmer.wav", "sfx_whoosh_deep.wav"] }
       ]
     },
@@ -117,7 +117,7 @@
       "description": "MiniDV REC HUD, Kodak 35mm film strips, Polaroid stack drops, spinning vinyl lyric cards, VHS signal wobble, and optical halation.",
       "brandKit": { "font": "Courier New", "primaryColor": "#FEF08A", "accentColor": "#EC4899" },
       "steps": [
-        { "title": "1. Analog Film Look", "presets": ["cine_halation_35mm", "vfx_vhs_crt", "sty_y2k_digicam"] },
+        { "title": "1. Analog Film Look", "presets": ["cine_halation_35mm", "vfx_vhs_crt", "sty_y2k_digicam", "cine_cinestill_800t_night", "cine_dirty_lens_optical", "cine_color_wheels_master"] },
         { "title": "2. Retro Templates", "presets": ["tpl_minidv_camcorder", "tpl_kodak_35mm", "tpl_polaroid_stack", "tpl_music_lyrics_vinyl"] },
         { "title": "3. Matched SFX", "sfxFiles": ["sfx_cam_minidv_rec.wav", "sfx_cam_projector_reel.wav", "sfx_cam_digicam_flash.wav", "sfx_creator_vinyl_warp.wav"] }
       ]

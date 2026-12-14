@@ -9523,6 +9523,816 @@
     ]
   },
   {
+    "id": "cine_lut_3d_film_print",
+    "name": "Pro 3D Film LUT Print (Tetrahedral Rec.709)",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "3D Film LUT",
+    "desc": "Smooth 17x17x17 tetrahedral 3D LUT print film emulation (Kodak 2383, CineStill 800T, Portra 400, Kodachrome 64, Eterna 250D) with skin protection.",
+    "guide": {
+      "summary": "Applies true tetrahedral 3D LUT film color science with zero shadow/sky banding and automatic natural skin-tone protection.",
+      "layersInfo": "Applies compiled ecfx.lut-3d-pro WASM engine cleanly onto selected footage layer(s).",
+      "howToUse": "Choose a Film Stock LUT preset, dial Intensity %, Contrast Pivot, Shadow Density & Skin Protect %.",
+      "proTip": "Check the Live Video Scopes drawer in the browser right after previewing to inspect shadow toe and skin I-line alignment."
+    },
+    "schema": [
+      {
+        "key": "stock",
+        "label": "Film Stock LUT",
+        "type": "select",
+        "def": "Kodak 2383 Rec709",
+        "options": [
+          "Kodak 2383 Rec709",
+          "CineStill 800T Night",
+          "Portra 400 Natural",
+          "Kodachrome 64 Vintage",
+          "Fuji Eterna 250D",
+          "35mm Matte Fade",
+          "Noir Silver Print"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Select a calibrated Rec.709 motion picture film stock.",
+        "simpleLabel": "Film Stock LUT"
+      },
+      {
+        "key": "intensity",
+        "label": "LUT Strength %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls how strongly the film stock curve shapes your clip.",
+        "simpleLabel": "LUT Strength %"
+      },
+      {
+        "key": "pivot",
+        "label": "Contrast Pivot",
+        "type": "range",
+        "def": 45,
+        "min": 20,
+        "max": 80,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Sets the midtone exposure pivot point before curve compression.",
+        "simpleLabel": "Contrast Pivot"
+      },
+      {
+        "key": "skinProtect",
+        "label": "Skin Protect %",
+        "type": "range",
+        "def": 55,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Keeps human skin tones natural instead of oversaturating or shifting cyan/green.",
+        "simpleLabel": "Skin Protect %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blends final graded frame with original clip.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "shDensity",
+        "label": "Shadow Density",
+        "type": "range",
+        "def": 35,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Deepens rich shadow pigment density without crushing blacks.",
+        "simpleLabel": "Shadow Density"
+      },
+      {
+        "key": "hlSoftness",
+        "label": "Highlight Softness",
+        "type": "range",
+        "def": 40,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Gently rolls down peak highlight ceiling for film latitude.",
+        "simpleLabel": "Highlight Softness"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_lut_3d_film_print/0.png",
+      "/previews/cine_lut_3d_film_print/1.png",
+      "/previews/cine_lut_3d_film_print/2.png",
+      "/previews/cine_lut_3d_film_print/3.png"
+    ]
+  },
+  {
+    "id": "cine_color_wheels_master",
+    "name": "Pro 3-Way Color Wheels & Lab Printer Lights",
+    "category": "Cinematography",
+    "kind": "swatch",
+    "role": "ASC-CDL Grade",
+    "desc": "Full Lift/Gamma/Gain color wheels, photographic EV exposure stops, Kelvin Temp/Tint, & photochemical lab R/G/B printer points.",
+    "guide": {
+      "summary": "Cinema-standard 3-way grading suite matching DaVinci Resolve / CDL lift-gamma-gain controls and photochemical lab printer lights.",
+      "layersInfo": "Applies compiled ecfx.color-wheels-pro WASM engine cleanly onto selected footage.",
+      "howToUse": "Set Exposure EV, Temp & Tint first, then tint Lift (shadows), Gamma (mids), and Gain (highlights) from neutral mid-gray #808080.",
+      "proTip": "Leave Lift/Gamma/Gain at neutral gray (#808080) and use Temp +/-25 for fast studio scene white-balance correction."
+    },
+    "schema": [
+      {
+        "key": "exposure",
+        "label": "Exposure EV",
+        "type": "range",
+        "def": 0.15,
+        "min": -4,
+        "max": 4,
+        "step": 0.05,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Photographic f-stop brightness gain (EV stops).",
+        "simpleLabel": "Exposure EV"
+      },
+      {
+        "key": "temp",
+        "label": "Color Temp",
+        "type": "range",
+        "def": 12,
+        "min": -100,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Shifts scene warmer amber (+) or cooler tungsten blue (-).",
+        "simpleLabel": "Color Temp"
+      },
+      {
+        "key": "tint",
+        "label": "Green / Magenta Tint",
+        "type": "range",
+        "def": 0,
+        "min": -100,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Balances green/magenta camera color cast.",
+        "simpleLabel": "Green / Magenta Tint"
+      },
+      {
+        "key": "liftCol",
+        "label": "Lift Wheel (Shadows)",
+        "type": "color",
+        "def": "#76828A",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Shifts shadow tint away from neutral mid-gray #808080.",
+        "simpleLabel": "Lift Wheel (Shadows)"
+      },
+      {
+        "key": "gainCol",
+        "label": "Gain Wheel (Highlights)",
+        "type": "color",
+        "def": "#8A8278",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Shifts highlight tint away from neutral mid-gray #808080.",
+        "simpleLabel": "Gain Wheel (Highlights)"
+      },
+      {
+        "key": "gammaCol",
+        "label": "Gamma Wheel (Midtones)",
+        "type": "color",
+        "def": "#808080",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Midtone power tint centered around neutral #808080.",
+        "simpleLabel": "Gamma Wheel (Midtones)"
+      },
+      {
+        "key": "printerR",
+        "label": "Printer Red Points",
+        "type": "range",
+        "def": 0,
+        "min": -12,
+        "max": 12,
+        "step": 0.5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical lab red density offset points.",
+        "simpleLabel": "Printer Red Points"
+      },
+      {
+        "key": "printerG",
+        "label": "Printer Green Points",
+        "type": "range",
+        "def": 0,
+        "min": -12,
+        "max": 12,
+        "step": 0.5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical lab green density offset points.",
+        "simpleLabel": "Printer Green Points"
+      },
+      {
+        "key": "printerB",
+        "label": "Printer Blue Points",
+        "type": "range",
+        "def": 0,
+        "min": -12,
+        "max": 12,
+        "step": 0.5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical lab blue density offset points.",
+        "simpleLabel": "Printer Blue Points"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Overall blend strength.",
+        "simpleLabel": "Mix %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_color_wheels_master/0.png",
+      "/previews/cine_color_wheels_master/1.png",
+      "/previews/cine_color_wheels_master/2.png",
+      "/previews/cine_color_wheels_master/3.png"
+    ]
+  },
+  {
+    "id": "cine_filmic_agx_density",
+    "name": "AgX Filmic Roll-Off & Subtractive Color Density",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "AgX Density",
+    "desc": "Organically compresses clipped highlights into smooth film shoulders while deepening pigment colors via photochemical subtractive density.",
+    "guide": {
+      "summary": "Fixes harsh digital video clipping & flat pastel skin using Blender-style AgX inset matrix compression + subtractive density.",
+      "layersInfo": "Applies compiled ecfx.filmic-density WASM shader cleanly onto selected footage.",
+      "howToUse": "Dial Filmic Roll-Off % for creamy highlights, Subtractive Density % for rich movie pigments, and Skin Tone Lock %.",
+      "proTip": "Raise Subtractive Density to 65-80% to get lush cinematic colors without digital RGB neon clipping."
+    },
+    "schema": [
+      {
+        "key": "rolloff",
+        "label": "Highlight Roll-Off %",
+        "type": "range",
+        "def": 68,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Smoothness of bright highlight shoulder compression.",
+        "simpleLabel": "Highlight Roll-Off %"
+      },
+      {
+        "key": "density",
+        "label": "Subtractive Density %",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Deepens rich color saturation naturally like dye-based film.",
+        "simpleLabel": "Subtractive Density %"
+      },
+      {
+        "key": "midPop",
+        "label": "Midtone Contrast",
+        "type": "range",
+        "def": 18,
+        "min": -50,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Sculpts midtone separation without crushing shadows.",
+        "simpleLabel": "Midtone Contrast"
+      },
+      {
+        "key": "skinLock",
+        "label": "Skin Tone Lock %",
+        "type": "range",
+        "def": 60,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Prevents over-dense reddish buildup on faces.",
+        "simpleLabel": "Skin Tone Lock %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Final blend percentage.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "blackPt",
+        "label": "Black Point",
+        "type": "range",
+        "def": 2,
+        "min": -20,
+        "max": 25,
+        "step": 0.5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Sets toe black floor before roll-off.",
+        "simpleLabel": "Black Point"
+      },
+      {
+        "key": "whiteShoulder",
+        "label": "White Shoulder",
+        "type": "range",
+        "def": 98,
+        "min": 60,
+        "max": 115,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Ceiling level for compressed highlights.",
+        "simpleLabel": "White Shoulder"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_filmic_agx_density/0.png",
+      "/previews/cine_filmic_agx_density/1.png",
+      "/previews/cine_filmic_agx_density/2.png",
+      "/previews/cine_filmic_agx_density/3.png"
+    ]
+  },
+  {
+    "id": "cine_hsl_6vector_grade",
+    "name": "6-Vector Cinema HSL Qualifier & Skin Lock",
+    "category": "Cinematography",
+    "kind": "swatch",
+    "role": "HSL Qualifier",
+    "desc": "Target and sculpt individual Hue/Saturation/Luma vectors (Red/Skin, Yellow, Green, Cyan, Blue, Magenta) with smooth cosine falloff.",
+    "guide": {
+      "summary": "Re-colors skies, foliage, teal shadows, or neon highlights cleanly without masks or noisy chromatic edges.",
+      "layersInfo": "Applies compiled ecfx.hsl-curves WASM shader directly on selected footage.",
+      "howToUse": "Pick your Target Vector (e.g. Cyan/Teal or Blue/Sky), adjust Hue Shift, Saturation % & Luma %, and keep Skin Lock ON.",
+      "proTip": "Leave 'Protect Skin Hues' active when pushing Cyan/Blue or Green vectors so faces never turn sickly or gray."
+    },
+    "schema": [
+      {
+        "key": "vector",
+        "label": "Target Color Range",
+        "type": "select",
+        "def": "Cyan / Teal (185 deg)",
+        "options": [
+          "Red / Skin (12 deg)",
+          "Yellow / Gold (52 deg)",
+          "Green / Foliage (125 deg)",
+          "Cyan / Teal (185 deg)",
+          "Blue / Sky (228 deg)",
+          "Magenta (305 deg)"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Which perceptual hue range to isolate and adjust.",
+        "simpleLabel": "Target Color Range"
+      },
+      {
+        "key": "hueShift",
+        "label": "Hue Shift deg",
+        "type": "range",
+        "def": -8,
+        "min": -90,
+        "max": 90,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Rotates selected color band toward neighbor hues.",
+        "simpleLabel": "Hue Shift deg"
+      },
+      {
+        "key": "satAdj",
+        "label": "Saturation Adjust %",
+        "type": "range",
+        "def": 24,
+        "min": -100,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Boosts or mutes saturation exclusively within chosen hue range.",
+        "simpleLabel": "Saturation Adjust %"
+      },
+      {
+        "key": "lumaAdj",
+        "label": "Brightness Adjust %",
+        "type": "range",
+        "def": -6,
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Darkens skies/teals deeply or brightens foliage highlights.",
+        "simpleLabel": "Brightness Adjust %"
+      },
+      {
+        "key": "skinLock",
+        "label": "Protect Skin Tones",
+        "type": "select",
+        "def": "Protect Skin Hues",
+        "options": [
+          "Protect Skin Hues",
+          "Affect All Hues"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Safely shields skin tones from unintentional color shifts.",
+        "simpleLabel": "Protect Skin Tones"
+      },
+      {
+        "key": "falloff",
+        "label": "Range Softness",
+        "type": "range",
+        "def": 52,
+        "min": 10,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Width & smoothness of cosine hue selection falloff.",
+        "simpleLabel": "Range Softness"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Blends adjusted color vector back onto original clip.",
+        "simpleLabel": "Mix %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_hsl_6vector_grade/0.png",
+      "/previews/cine_hsl_6vector_grade/1.png",
+      "/previews/cine_hsl_6vector_grade/2.png",
+      "/previews/cine_hsl_6vector_grade/3.png"
+    ]
+  },
+  {
+    "id": "cine_dirty_lens_optical",
+    "name": "Anamorphic Dirty Lens Dust & Rain Flare",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "Optical Imperfection",
+    "desc": "Physically highlight-modulated optical lens dust, rain droplets, and vintage prism scratches that flare ONLY under bright scene lights.",
+    "guide": {
+      "summary": "Adds natural optical camera lens imperfections triggered exclusively by bright highlights in your shot.",
+      "layersInfo": "Applies compiled ecfx.dirty-lens WASM optical flare shader cleanly over selected footage.",
+      "howToUse": "Choose Dust, Rain Drops, or Vintage Scratches, tune Highlight Threshold & Flare Sensitivity %.",
+      "proTip": "Raise Highlight Threshold to 65-75% so lens imperfections stay invisible in shadows and burst softly on headlights or streetlights."
+    },
+    "schema": [
+      {
+        "key": "preset",
+        "label": "Lens Grit Type",
+        "type": "select",
+        "def": "Dust",
+        "options": [
+          "Dust",
+          "Rain Drops",
+          "Vintage Scratches"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Switch between bokeh dust specs, lens droplets, or fine hairline scratches.",
+        "simpleLabel": "Lens Grit Type"
+      },
+      {
+        "key": "threshold",
+        "label": "Highlight Threshold %",
+        "type": "range",
+        "def": 56,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Brightness level required in your shot to light up lens specks.",
+        "simpleLabel": "Highlight Threshold %"
+      },
+      {
+        "key": "sensitivity",
+        "label": "Flare Sensitivity %",
+        "type": "range",
+        "def": 110,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Brightness of the dust/droplet bloom when illuminated.",
+        "simpleLabel": "Flare Sensitivity %"
+      },
+      {
+        "key": "warmth",
+        "label": "Warmth Tint %",
+        "type": "range",
+        "def": 52,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Shifts lens flare tint from cool neutral toward warm amber.",
+        "simpleLabel": "Warmth Tint %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Final blend percentage.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "patScale",
+        "label": "Pattern Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 20,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Resizes individual dust particles or rain droplets on lens.",
+        "simpleLabel": "Pattern Scale %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_dirty_lens_optical/0.png",
+      "/previews/cine_dirty_lens_optical/1.png",
+      "/previews/cine_dirty_lens_optical/2.png",
+      "/previews/cine_dirty_lens_optical/3.png"
+    ]
+  },
+  {
+    "id": "cine_cinestill_800t_night",
+    "name": "CineStill 800T Tungsten Night Pipeline",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "Full Film Stack",
+    "desc": "Complete tungsten night film stack: CineStill 800T tetrahedral LUT + authentic red-orange halation + highlight-reactive lens dust.",
+    "guide": {
+      "summary": "Turns digital night/street footage into iconic CineStill 800T 35mm cinema film with signature red highlight halation.",
+      "layersInfo": "Stacks ecfx.lut-3d-pro (CineStill 800T) + ecfx.film-halation + ecfx.dirty-lens cleanly on selected clip(s).",
+      "howToUse": "Dial LUT Strength %, Halation Warmth/Glow & Optical Lens Dust % in Simple mode.",
+      "proTip": "Looks extraordinary on Neon Tokyo, city night B-roll, headlights, and neon diner signs."
+    },
+    "schema": [
+      {
+        "key": "intensity",
+        "label": "800T LUT Strength %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall CineStill 800T tungsten grade intensity.",
+        "simpleLabel": "800T LUT Strength %"
+      },
+      {
+        "key": "halGlow",
+        "label": "Red Halation Glow %",
+        "type": "range",
+        "def": 115,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Signature 800T remjet-removed red-orange bloom around bright lights.",
+        "simpleLabel": "Red Halation Glow %"
+      },
+      {
+        "key": "halRad",
+        "label": "Halation Radius px",
+        "type": "range",
+        "def": 26,
+        "min": 2,
+        "max": 120,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Spread radius of red highlight glow.",
+        "simpleLabel": "Halation Radius px"
+      },
+      {
+        "key": "lensDust",
+        "label": "Night Lens Dust %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 180,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtle optical lens dust flaring over streetlights.",
+        "simpleLabel": "Night Lens Dust %"
+      },
+      {
+        "key": "skinProtect",
+        "label": "Skin Protect %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Preserves warm natural skin tones under cool tungsten light.",
+        "simpleLabel": "Skin Protect %"
+      },
+      {
+        "key": "grain",
+        "label": "35mm Grain",
+        "type": "range",
+        "def": 8,
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Fine tungsten night film emulsion grain.",
+        "simpleLabel": "35mm Grain"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_cinestill_800t_night/0.png",
+      "/previews/cine_cinestill_800t_night/1.png",
+      "/previews/cine_cinestill_800t_night/2.png",
+      "/previews/cine_cinestill_800t_night/3.png"
+    ]
+  },
+  {
+    "id": "cine_portra_400_editorial",
+    "name": "Kodak Portra 400 Editorial Warmth",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "Editorial Film Stack",
+    "desc": "Authentic sunlit Portra 400 portrait pipeline: creamy Portra LUT + AgX filmic shoulder + warm halation sheen & subtle organic grain.",
+    "guide": {
+      "summary": "Soft, natural editorial warmth designed for portraits, daylight travel vlogs, and magazine interviews without harsh digital contrast.",
+      "layersInfo": "Stacks ecfx.lut-3d-pro (Portra 400) + ecfx.filmic-density + light ecfx.film-halation grain.",
+      "howToUse": "Adjust Portra Warmth %, AgX Filmic Roll-Off %, Subtractive Density %, and Soft Grain.",
+      "proTip": "Great foundation look for any Vox/editorial documentary or aesthetic travel video."
+    },
+    "schema": [
+      {
+        "key": "intensity",
+        "label": "Portra Strength %",
+        "type": "range",
+        "def": 95,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls overall Kodak Portra 400 look blend.",
+        "simpleLabel": "Portra Strength %"
+      },
+      {
+        "key": "rolloff",
+        "label": "Highlight Softness %",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Creamy AgX highlight roll-off protecting bright skies.",
+        "simpleLabel": "Highlight Softness %"
+      },
+      {
+        "key": "density",
+        "label": "Color Richness %",
+        "type": "range",
+        "def": 42,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtractive film dye richness without digital neon clipping.",
+        "simpleLabel": "Color Richness %"
+      },
+      {
+        "key": "skinProtect",
+        "label": "Natural Skin Lock %",
+        "type": "range",
+        "def": 70,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Locks healthy portrait skin tones accurately.",
+        "simpleLabel": "Natural Skin Lock %"
+      },
+      {
+        "key": "grain",
+        "label": "Fine Film Grain",
+        "type": "range",
+        "def": 6,
+        "min": 0,
+        "max": 35,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Gentle analog emulsion grain.",
+        "simpleLabel": "Fine Film Grain"
+      },
+      {
+        "key": "halGlow",
+        "label": "Subtle Highlight Bloom",
+        "type": "range",
+        "def": 45,
+        "min": 0,
+        "max": 150,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Soft warm highlight bloom.",
+        "simpleLabel": "Subtle Highlight Bloom"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_portra_400_editorial/0.png",
+      "/previews/cine_portra_400_editorial/1.png",
+      "/previews/cine_portra_400_editorial/2.png",
+      "/previews/cine_portra_400_editorial/3.png"
+    ]
+  },
+  {
     "id": "vfx_vhs_crt",
     "name": "VHS 90s Camcorder Signal",
     "category": "Trending & VFX",
@@ -12983,6 +13793,798 @@
     ]
   },
   {
+    "id": "vfx_burning_paper_edge",
+    "name": "Burning Paper Charred Edge Burn",
+    "category": "Trending & VFX",
+    "kind": "streak",
+    "role": "Procedural Burn VFX",
+    "desc": "Animates organic fBm fire creeping across photos, title cards, or archival footage with hot orange embers, charred ash & heat shimmer.",
+    "guide": {
+      "summary": "Burns holes or creeping charred edges into any layer procedurally using compiled WebAssembly noise.",
+      "layersInfo": "Applies compiled ecfx.burning-paper WASM shader onto selected clip(s) or keyframes Burn Progress %.",
+      "howToUse": "Dial Burn Progress %, choose Burn Direction (Left -> Right / Center Out / Edge Inward), Ember Width & Glow.",
+      "proTip": "Keyframing Burn Progress from 0% to 45% turns any historical newspaper card into an authentic burning archive piece."
+    },
+    "schema": [
+      {
+        "key": "progress",
+        "label": "Burn Progress %",
+        "type": "range",
+        "def": 34,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls how far the fire front burns through the layer.",
+        "simpleLabel": "Burn Progress %"
+      },
+      {
+        "key": "direction",
+        "label": "Burn Direction",
+        "type": "select",
+        "def": "Edge Inward",
+        "options": [
+          "Left -> Right",
+          "Center Out",
+          "Bottom -> Top",
+          "Edge Inward"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Direction the fire front eats away the layer.",
+        "simpleLabel": "Burn Direction"
+      },
+      {
+        "key": "emberGlow",
+        "label": "Ember Glow %",
+        "type": "range",
+        "def": 175,
+        "min": 0,
+        "max": 300,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Brightness of the glowing orange-white fire edge.",
+        "simpleLabel": "Ember Glow %"
+      },
+      {
+        "key": "charWidth",
+        "label": "Char Rim Width",
+        "type": "range",
+        "def": 20,
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Width of blackened charred ash trailing ahead of embers.",
+        "simpleLabel": "Char Rim Width"
+      },
+      {
+        "key": "noiseScale",
+        "label": "Flame Roughness",
+        "type": "range",
+        "def": 10,
+        "min": 1,
+        "max": 40,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Organic irregularity scale of the burning front.",
+        "simpleLabel": "Flame Roughness"
+      },
+      {
+        "key": "emberWidth",
+        "label": "Ember Width px",
+        "type": "range",
+        "def": 14,
+        "min": 2,
+        "max": 60,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Pixel thickness of glowing ignition edge.",
+        "simpleLabel": "Ember Width px"
+      },
+      {
+        "key": "shimmer",
+        "label": "Heat Shimmer",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Convection heat distortion warping pixels near flame.",
+        "simpleLabel": "Heat Shimmer"
+      },
+      {
+        "key": "seed",
+        "label": "Random Seed",
+        "type": "range",
+        "def": 42,
+        "min": 1,
+        "max": 999,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Changes procedural noise burn shape.",
+        "simpleLabel": "Random Seed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_burning_paper_edge/0.png",
+      "/previews/vfx_burning_paper_edge/1.png",
+      "/previews/vfx_burning_paper_edge/2.png",
+      "/previews/vfx_burning_paper_edge/3.png"
+    ]
+  },
+  {
+    "id": "vfx_fire_explosion_blast",
+    "name": "Volumetric Fireball Explosion Overlay",
+    "category": "Trending & VFX",
+    "kind": "burst",
+    "role": "Explosion VFX",
+    "desc": "Animated procedural turbulent fireball blast exploding from CTI with flying ember sparks, flash burst & optional shockwave ring.",
+    "guide": {
+      "summary": "Adds a zero-stock-footage procedural 4K-ready fireball explosion right at your playhead cut point.",
+      "layersInfo": "Keyframes compiled ecfx.fire-explosion Blast Progress 0->100% from CTI (+ optional ecfx.shockwave-blast ring).",
+      "howToUse": "Move CTI where explosion erupts, tune Blast Scale %, Spark Density, Origin X/Y %, and Explosion Speed x.",
+      "proTip": "Set Composite Mode to 'Fireball Only (Alpha)' when stacking over an isolated foreground character layer."
+    },
+    "schema": [
+      {
+        "key": "blastScale",
+        "label": "Blast Scale %",
+        "type": "range",
+        "def": 95,
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Resizes the exploding fireball cloud radius.",
+        "simpleLabel": "Blast Scale %"
+      },
+      {
+        "key": "sparks",
+        "label": "Spark Density %",
+        "type": "range",
+        "def": 70,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Amount of high-velocity flying fire sparks.",
+        "simpleLabel": "Spark Density %"
+      },
+      {
+        "key": "flash",
+        "label": "Impact Flash %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Bright blast flash illuminating early frames.",
+        "simpleLabel": "Impact Flash %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Explosion Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Playback speed of expanding blast wave.",
+        "simpleLabel": "Explosion Speed x"
+      },
+      {
+        "key": "addShockwave",
+        "label": "Add Shockwave Ring",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adds an expanding pressure shockwave ring right around ignition.",
+        "simpleLabel": "Add Shockwave Ring"
+      },
+      {
+        "key": "originX",
+        "label": "Origin X %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Horizontal epicenter coordinate %.",
+        "simpleLabel": "Origin X %"
+      },
+      {
+        "key": "originY",
+        "label": "Origin Y %",
+        "type": "range",
+        "def": 56,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Vertical epicenter coordinate %.",
+        "simpleLabel": "Origin Y %"
+      },
+      {
+        "key": "turbulence",
+        "label": "Fire Turbulence",
+        "type": "range",
+        "def": 90,
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Fbm curl distortion detail inside flames.",
+        "simpleLabel": "Fire Turbulence"
+      },
+      {
+        "key": "compMode",
+        "label": "Composite Mode",
+        "type": "select",
+        "def": "Screen Over Footage",
+        "options": [
+          "Screen Over Footage",
+          "Fireball Only (Alpha)"
+        ],
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Blend directly over clip or render isolated fireball alpha.",
+        "simpleLabel": "Composite Mode"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_fire_explosion_blast/0.png",
+      "/previews/vfx_fire_explosion_blast/1.png",
+      "/previews/vfx_fire_explosion_blast/2.png",
+      "/previews/vfx_fire_explosion_blast/3.png"
+    ]
+  },
+  {
+    "id": "vfx_lightning_arc_strike",
+    "name": "Branching Electric Lightning Strike",
+    "category": "Trending & VFX",
+    "kind": "neon",
+    "role": "Lightning VFX",
+    "desc": "Animated fractal midpoint-displacement lightning bolts with forked branches or electric contour edge aura crackling at high FPS.",
+    "guide": {
+      "summary": "Draws living high-voltage electric bolts arcing between two points or surging around object/text outlines.",
+      "layersInfo": "Applies compiled ecfx.lightning-arc WASM generator onto selected layer(s).",
+      "howToUse": "Choose Point-to-Point or Edge Aura mode, set Bolt Jitter, Core Width px, Glow Color & Flicker Speed.",
+      "proTip": "Use 'Edge Aura' on masked characters or glowing text logos paired with Electric Lightning Snap SFX."
+    },
+    "schema": [
+      {
+        "key": "arcMode",
+        "label": "Arc Mode",
+        "type": "select",
+        "def": "Point-to-Point",
+        "options": [
+          "Point-to-Point",
+          "Edge Aura"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Arc bolts across screen points or energize bright/cutout contours.",
+        "simpleLabel": "Arc Mode"
+      },
+      {
+        "key": "jitter",
+        "label": "Bolt Jaggedness %",
+        "type": "range",
+        "def": 55,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Fractal midpoint displacement amplitude.",
+        "simpleLabel": "Bolt Jaggedness %"
+      },
+      {
+        "key": "branches",
+        "label": "Fork Branches (0-6)",
+        "type": "range",
+        "def": 3,
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Number of secondary forked lightning branches.",
+        "simpleLabel": "Fork Branches (0-6)"
+      },
+      {
+        "key": "coreWidth",
+        "label": "Bolt Core Width px",
+        "type": "range",
+        "def": 4,
+        "min": 1,
+        "max": 16,
+        "step": 0.5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Thickness of white-hot electric core.",
+        "simpleLabel": "Bolt Core Width px"
+      },
+      {
+        "key": "accentColor",
+        "label": "Electric Corona Color",
+        "type": "color",
+        "def": "#47B8FF",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Outer plasma halo tint around white core.",
+        "simpleLabel": "Electric Corona Color"
+      },
+      {
+        "key": "startX",
+        "label": "Start X %",
+        "type": "range",
+        "def": 18,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Bolt origin horizontal coordinate %.",
+        "simpleLabel": "Start X %"
+      },
+      {
+        "key": "startY",
+        "label": "Start Y %",
+        "type": "range",
+        "def": 24,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Bolt origin vertical coordinate %.",
+        "simpleLabel": "Start Y %"
+      },
+      {
+        "key": "endX",
+        "label": "End X %",
+        "type": "range",
+        "def": 82,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Bolt target horizontal coordinate %.",
+        "simpleLabel": "End X %"
+      },
+      {
+        "key": "endY",
+        "label": "End Y %",
+        "type": "range",
+        "def": 76,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Bolt target vertical coordinate %.",
+        "simpleLabel": "End Y %"
+      },
+      {
+        "key": "flicker",
+        "label": "Flicker Speed Hz",
+        "type": "range",
+        "def": 18,
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "How rapidly fractal shapes re-seed per second.",
+        "simpleLabel": "Flicker Speed Hz"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_lightning_arc_strike/0.png",
+      "/previews/vfx_lightning_arc_strike/1.png",
+      "/previews/vfx_lightning_arc_strike/2.png",
+      "/previews/vfx_lightning_arc_strike/3.png"
+    ]
+  },
+  {
+    "id": "vfx_smoke_mist_atmosphere",
+    "name": "Volumetric Smoke & Cinematic Ground Fog",
+    "category": "Trending & VFX",
+    "kind": "cine",
+    "role": "Atmospheric VFX",
+    "desc": "Curl-noise billowing smoke plumes, pooling floor mist, or drifting atmospheric haze with scene highlight light-wrap.",
+    "guide": {
+      "summary": "Adds volumetric drifting mist, low floor fog, or smoke plumes blended seamlessly with scene highlights.",
+      "layersInfo": "Applies compiled ecfx.smoke-mist WASM shader directly on selected clip or overlay solid.",
+      "howToUse": "Choose Plume, Ground Fog, or Ambient Haze, adjust Density %, Wind Speed, Tint & Highlight Wrap %.",
+      "proTip": "Set Smoke Mode to 'Ground Fog' with a warm sunset tint over landscapes for instant theatrical depth."
+    },
+    "schema": [
+      {
+        "key": "smokeMode",
+        "label": "Smoke Mode",
+        "type": "select",
+        "def": "Ground Fog",
+        "options": [
+          "Plume",
+          "Ground Fog",
+          "Ambient Haze"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Switch between rising smoke plume, lower floor fog, or full atmospheric mist.",
+        "simpleLabel": "Smoke Mode"
+      },
+      {
+        "key": "density",
+        "label": "Smoke Density %",
+        "type": "range",
+        "def": 72,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Thickness of volumetric smoke wisps.",
+        "simpleLabel": "Smoke Density %"
+      },
+      {
+        "key": "driftSpeed",
+        "label": "Wind Drift Speed",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Animation speed of curl-noise billowing drift.",
+        "simpleLabel": "Wind Drift Speed"
+      },
+      {
+        "key": "smokeTint",
+        "label": "Smoke Tint",
+        "type": "color",
+        "def": "#D1DEEF",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Ambient scatter color of fog or smoke.",
+        "simpleLabel": "Smoke Tint"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall mist blend strength.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "smokeScale",
+        "label": "Plume Scale %",
+        "type": "range",
+        "def": 70,
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Noise scale size of cloud billows.",
+        "simpleLabel": "Plume Scale %"
+      },
+      {
+        "key": "windAngle",
+        "label": "Wind Direction deg",
+        "type": "range",
+        "def": 15,
+        "min": -180,
+        "max": 180,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Directional drift angle.",
+        "simpleLabel": "Wind Direction deg"
+      },
+      {
+        "key": "hlWrap",
+        "label": "Highlight Wrap %",
+        "type": "range",
+        "def": 40,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Allows bright scene lights to shine through mist wisps.",
+        "simpleLabel": "Highlight Wrap %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_smoke_mist_atmosphere/0.png",
+      "/previews/vfx_smoke_mist_atmosphere/1.png",
+      "/previews/vfx_smoke_mist_atmosphere/2.png",
+      "/previews/vfx_smoke_mist_atmosphere/3.png"
+    ]
+  },
+  {
+    "id": "vfx_particles_weather_pro",
+    "name": "Cinematic Rain, Fire Sparks & Dust Motes",
+    "category": "Trending & VFX",
+    "kind": "cine",
+    "role": "Weather & Particles",
+    "desc": "3-plane parallax procedural particles (Rain streaks, rising Fire Sparks, soft Snowfall, or glowing bokeh Dust Motes) zero-stock required.",
+    "guide": {
+      "summary": "Generates multi-depth parallax weather & cinematic particles with foreground bokeh lens blur.",
+      "layersInfo": "Applies compiled ecfx.particles-pro WASM particle engine onto selected layer(s).",
+      "howToUse": "Choose Rain, Fire Sparks, Snow, or Dust Motes, adjust Density %, Speed, Streak Length & Foreground Bokeh %.",
+      "proTip": "Dust Motes at Density 45% + Depth Bokeh 65% gives moody indoor documentary rooms effortless floating dust depth."
+    },
+    "schema": [
+      {
+        "key": "preset",
+        "label": "Particle Preset",
+        "type": "select",
+        "def": "Rain",
+        "options": [
+          "Rain",
+          "Fire Sparks",
+          "Snow",
+          "Dust Motes"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Choose weather/particle physics profile.",
+        "simpleLabel": "Particle Preset"
+      },
+      {
+        "key": "density",
+        "label": "Particle Density %",
+        "type": "range",
+        "def": 68,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Amount of spawned particles across depth layers.",
+        "simpleLabel": "Particle Density %"
+      },
+      {
+        "key": "speed",
+        "label": "Velocity Speed %",
+        "type": "range",
+        "def": 75,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Particle fall, rise, or floating drift speed.",
+        "simpleLabel": "Velocity Speed %"
+      },
+      {
+        "key": "bokeh",
+        "label": "Foreground Bokeh %",
+        "type": "range",
+        "def": 35,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Soft lens defocus applied to closest foreground particles.",
+        "simpleLabel": "Foreground Bokeh %"
+      },
+      {
+        "key": "tintCol",
+        "label": "Particle Tint",
+        "type": "color",
+        "def": "#D9EBFF",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Particle glow hue (sparks automatically keep fiery orange-gold bias).",
+        "simpleLabel": "Particle Tint"
+      },
+      {
+        "key": "windAngle",
+        "label": "Wind Angle deg",
+        "type": "range",
+        "def": 12,
+        "min": -80,
+        "max": 80,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Diagonal wind lean angle.",
+        "simpleLabel": "Wind Angle deg"
+      },
+      {
+        "key": "streak",
+        "label": "Motion Streak %",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Directional motion-blur streak tail length.",
+        "simpleLabel": "Motion Streak %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Overall composite intensity.",
+        "simpleLabel": "Mix %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_particles_weather_pro/0.png",
+      "/previews/vfx_particles_weather_pro/1.png",
+      "/previews/vfx_particles_weather_pro/2.png",
+      "/previews/vfx_particles_weather_pro/3.png"
+    ]
+  },
+  {
+    "id": "vfx_shockwave_beat_drop",
+    "name": "Shockwave Beat-Drop Distortion Ring (CTI)",
+    "category": "Trending & VFX",
+    "kind": "zoom",
+    "role": "Beat Impact VFX",
+    "desc": "Keyframes an expanding physical refraction shockwave ring with RGB chromatic aberration split right on your beat drop CTI.",
+    "guide": {
+      "summary": "Adds an energetic expanding glass pressure wave warping your clip outward at CTI on every bass hit.",
+      "layersInfo": "Applies compiled ecfx.shockwave-blast WASM effect and keyframes Wave Progress 0->100% starting at CTI.",
+      "howToUse": "Place CTI on a bass/kick drop, adjust Refraction Strength, Ring Width %, Chroma Split % & Speed x.",
+      "proTip": "Auto-SFX automatically stacks Pressurized Shockwave Bass Ring directly at your playhead drop!"
+    },
+    "schema": [
+      {
+        "key": "refraction",
+        "label": "Refraction Strength",
+        "type": "range",
+        "def": 80,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Intensity of radial pressure lens displacement.",
+        "simpleLabel": "Refraction Strength"
+      },
+      {
+        "key": "ringWidth",
+        "label": "Ring Width %",
+        "type": "range",
+        "def": 16,
+        "min": 2,
+        "max": 50,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Thickness of the traveling shockwave ripple.",
+        "simpleLabel": "Ring Width %"
+      },
+      {
+        "key": "chromaSplit",
+        "label": "RGB Split %",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Chromatic prism separation across shockwave edge.",
+        "simpleLabel": "RGB Split %"
+      },
+      {
+        "key": "edgeGlow",
+        "label": "Edge Sheen %",
+        "type": "range",
+        "def": 45,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Optical pressure sheen gleaming around wave crest.",
+        "simpleLabel": "Edge Sheen %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Wave Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Controls how fast the ring expands edge-to-edge.",
+        "simpleLabel": "Wave Speed x"
+      },
+      {
+        "key": "originX",
+        "label": "Origin X %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Ring center X %.",
+        "simpleLabel": "Origin X %"
+      },
+      {
+        "key": "originY",
+        "label": "Origin Y %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Ring center Y %.",
+        "simpleLabel": "Origin Y %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_shockwave_beat_drop/0.png",
+      "/previews/vfx_shockwave_beat_drop/1.png",
+      "/previews/vfx_shockwave_beat_drop/2.png",
+      "/previews/vfx_shockwave_beat_drop/3.png"
+    ]
+  },
+  {
     "id": "trn_whip_zoom",
     "name": "Whip Zoom Cut (CTI)",
     "category": "Transitions",
@@ -14778,6 +16380,341 @@
       "/previews/trn_arc_motion_blur_cut/1.png",
       "/previews/trn_arc_motion_blur_cut/2.png",
       "/previews/trn_arc_motion_blur_cut/3.png"
+    ]
+  },
+  {
+    "id": "trn_burning_paper_cut",
+    "name": "Burning Paper Ember Cut (CTI)",
+    "category": "Transitions",
+    "kind": "streak",
+    "role": "Fire Burn Cut",
+    "desc": "Keyframes ecfx.burning-paper cleanly 0->100% across your CTI cut with glowing orange ember line, charred ash rim & convection shimmer.",
+    "guide": {
+      "summary": "Organic documentary / editorial paper burn wipe transitioning cleanly across your edit point (CTI) so the lower track reveals underneath.",
+      "layersInfo": "Applies compiled ecfx.burning-paper WASM transition keyframes across CTI.",
+      "howToUse": "Place CTI over the clip cut on top track, pick Burn Direction, Ember Glow %, and Transition Speed x.",
+      "proTip": "Put your next scene right beneath the top clip so glowing ash reveals the incoming shot natively!"
+    },
+    "schema": [
+      {
+        "key": "direction",
+        "label": "Burn Direction",
+        "type": "select",
+        "def": "Center Out",
+        "options": [
+          "Left -> Right",
+          "Center Out",
+          "Bottom -> Top",
+          "Edge Inward"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Direction the fire wipe spreads across screen.",
+        "simpleLabel": "Burn Direction"
+      },
+      {
+        "key": "emberGlow",
+        "label": "Ember Glow %",
+        "type": "range",
+        "def": 180,
+        "min": 0,
+        "max": 300,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Intensity of burning incandescent ember line.",
+        "simpleLabel": "Ember Glow %"
+      },
+      {
+        "key": "charWidth",
+        "label": "Char Ash Width",
+        "type": "range",
+        "def": 18,
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blackened paper char ahead of ember front.",
+        "simpleLabel": "Char Ash Width"
+      },
+      {
+        "key": "noiseScale",
+        "label": "Noise Scale",
+        "type": "range",
+        "def": 9,
+        "min": 1,
+        "max": 40,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Flame pattern scale complexity.",
+        "simpleLabel": "Noise Scale"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Burn Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Controls burn transition duration across CTI.",
+        "simpleLabel": "Burn Speed x"
+      },
+      {
+        "key": "emberWidth",
+        "label": "Ember Width px",
+        "type": "range",
+        "def": 14,
+        "min": 2,
+        "max": 60,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Pixel width of glowing fire line.",
+        "simpleLabel": "Ember Width px"
+      },
+      {
+        "key": "shimmer",
+        "label": "Heat Shimmer",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Upward heat distortion waves.",
+        "simpleLabel": "Heat Shimmer"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_burning_paper_cut/0.png",
+      "/previews/trn_burning_paper_cut/1.png",
+      "/previews/trn_burning_paper_cut/2.png",
+      "/previews/trn_burning_paper_cut/3.png"
+    ]
+  },
+  {
+    "id": "trn_shatter_glass_cut",
+    "name": "Voronoi Glass Shatter Cut (CTI)",
+    "category": "Transitions",
+    "kind": "mosaic",
+    "role": "Glass Shatter Cut",
+    "desc": "Shatters the outgoing layer into spinning Voronoi glass shards with gravity drop & bright rim glints across CTI.",
+    "guide": {
+      "summary": "High-impact transition that cracks & blasts the outgoing footage away as falling glass shards to reveal the shot below.",
+      "layersInfo": "Applies compiled ecfx.shatter-glass WASM effect keyframed across CTI.",
+      "howToUse": "Place CTI at outgoing clip cut, tune Shard Count, Explosion Force, Gravity & Edge Glint %.",
+      "proTip": "Pairs automatically with Crystal Glass Shatter SFX synced cleanly at CTI."
+    },
+    "schema": [
+      {
+        "key": "shards",
+        "label": "Shard Grid Density",
+        "type": "range",
+        "def": 14,
+        "min": 4,
+        "max": 32,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls glass fragment size (higher = smaller shards).",
+        "simpleLabel": "Shard Grid Density"
+      },
+      {
+        "key": "force",
+        "label": "Blast Force %",
+        "type": "range",
+        "def": 115,
+        "min": 0,
+        "max": 250,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Outward velocity pushing fractured glass apart.",
+        "simpleLabel": "Blast Force %"
+      },
+      {
+        "key": "gravity",
+        "label": "Gravity Drop %",
+        "type": "range",
+        "def": 70,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Downward gravity acceleration on flying shards.",
+        "simpleLabel": "Gravity Drop %"
+      },
+      {
+        "key": "glint",
+        "label": "Glass Edge Glint %",
+        "type": "range",
+        "def": 90,
+        "min": 0,
+        "max": 150,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Bright specular highlight along fractured edges.",
+        "simpleLabel": "Glass Edge Glint %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Shatter Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Duration of shatter transition across CTI.",
+        "simpleLabel": "Shatter Speed x"
+      },
+      {
+        "key": "impactX",
+        "label": "Impact Origin X %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Horizontal fracture center %.",
+        "simpleLabel": "Impact Origin X %"
+      },
+      {
+        "key": "impactY",
+        "label": "Impact Origin Y %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Vertical fracture center %.",
+        "simpleLabel": "Impact Origin Y %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_shatter_glass_cut/0.png",
+      "/previews/trn_shatter_glass_cut/1.png",
+      "/previews/trn_shatter_glass_cut/2.png",
+      "/previews/trn_shatter_glass_cut/3.png"
+    ]
+  },
+  {
+    "id": "trn_explosion_shockwave_cut",
+    "name": "Fireball Explosion & Shockwave Cut (CTI)",
+    "category": "Transitions",
+    "kind": "burst",
+    "role": "Blast Cut",
+    "desc": "High-energy action cut stacking volumetric fireball flash, expanding shockwave distortion ring, & camera impact shake across CTI.",
+    "guide": {
+      "summary": "Action-trailer whip cut using a procedural fireball flash & pressure ring to mask any hard edit cut cleanly.",
+      "layersInfo": "Stacks ecfx.fire-explosion + ecfx.shockwave-blast + keyframed impact scale punch across CTI.",
+      "howToUse": "Move CTI to your cut frame, tune Blast Scale %, Shockwave Refraction, Flash Boost % & Speed x.",
+      "proTip": "Put this on an Adjustment Layer over two abutting clips for instant trailer-level impact."
+    },
+    "schema": [
+      {
+        "key": "blastScale",
+        "label": "Blast Scale %",
+        "type": "range",
+        "def": 110,
+        "min": 20,
+        "max": 200,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Scale of fireball burst covering the cut frame.",
+        "simpleLabel": "Blast Scale %"
+      },
+      {
+        "key": "refraction",
+        "label": "Shockwave Warp %",
+        "type": "range",
+        "def": 78,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Radial shockwave lens distortion around cut.",
+        "simpleLabel": "Shockwave Warp %"
+      },
+      {
+        "key": "flash",
+        "label": "Blast Flash %",
+        "type": "range",
+        "def": 120,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "White-orange transition flash bridging the edit.",
+        "simpleLabel": "Blast Flash %"
+      },
+      {
+        "key": "sparks",
+        "label": "Spark Density %",
+        "type": "range",
+        "def": 75,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Density of streaking transition embers.",
+        "simpleLabel": "Spark Density %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Cut Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Duration of blast transition across CTI.",
+        "simpleLabel": "Cut Speed x"
+      },
+      {
+        "key": "shakePx",
+        "label": "Impact Camera Punch %",
+        "type": "range",
+        "def": 10,
+        "min": 0,
+        "max": 25,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Subtle impact scale thump at explosion peak.",
+        "simpleLabel": "Impact Camera Punch %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_explosion_shockwave_cut/0.png",
+      "/previews/trn_explosion_shockwave_cut/1.png",
+      "/previews/trn_explosion_shockwave_cut/2.png",
+      "/previews/trn_explosion_shockwave_cut/3.png"
     ]
   },
   {

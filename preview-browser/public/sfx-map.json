@@ -75,7 +75,16 @@
     "tpl_depth_photo_pop": "sfx_whoosh_deep.wav",
     "tpl_physics_word_drop": "sfx_meme_boing_spring.wav",
     "tpl_3d_device_hero": "sfx_vfx_magic_shimmer.wav",
-    "tpl_avatar_commentary": "sfx_ui_pop.wav"
+    "tpl_avatar_commentary": "sfx_ui_pop.wav",
+    "trn_burning_paper_cut": "sfx_vfx_burning_paper.wav",
+    "vfx_burning_paper_edge": "sfx_vfx_burning_paper.wav",
+    "trn_shatter_glass_cut": "sfx_vfx_glass_shatter.wav",
+    "trn_explosion_shockwave_cut": "sfx_vfx_fire_explosion.wav",
+    "vfx_fire_explosion_blast": "sfx_vfx_fire_explosion.wav",
+    "vfx_lightning_arc_strike": "sfx_vfx_lightning_crack.wav",
+    "vfx_smoke_mist_atmosphere": "sfx_whoosh_deep.wav",
+    "vfx_particles_weather_pro": "sfx_vfx_rain_ambience.wav",
+    "vfx_shockwave_beat_drop": "sfx_vfx_shockwave_boom.wav"
   },
   "categories": {
     "Transitions": "sfx_whoosh_fast.wav",

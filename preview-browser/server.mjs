@@ -6,6 +6,7 @@ import {
   ROOT,
   PUBLIC_DIR,
   STARTER_DIR,
+  TEXTURE_DIR,
   SFX_DIR,
   EXPORTS_DIR,
   GENERATED_DIR,
@@ -43,6 +44,7 @@ import {
 const HUB_PATH = path.join(ROOT, "src", "scriptui", "EffectCraft Studio Hub.jsx");
 const DIST_PLUGINS = path.join(ROOT, "dist", "Plug-ins").replace(/\\/g, "/");
 const MEDIA_ROOT = path.join(ROOT, "assets", "media");
+const TEXTURES_ROOT = path.join(ROOT, "assets", "textures");
 const SAVED_DIR = path.join(MEDIA_ROOT, "saved");
 const FOLDERS_CONFIG = path.join(MEDIA_ROOT, "user-folders.json");
 const SFX_SAVED_DIR = path.join(SFX_DIR, "saved");
@@ -105,7 +107,7 @@ function isAllowedMediaFile(filePath) {
   const resolved = path.resolve(filePath);
   const ext = path.extname(resolved).toLowerCase();
   if (!mediaTypeForExt(ext) || !fs.existsSync(resolved)) return false;
-  const roots = [MEDIA_ROOT, ...readUserFolders()].map((r) => path.resolve(r).toLowerCase());
+  const roots = [MEDIA_ROOT, TEXTURES_ROOT, ...readUserFolders()].map((r) => path.resolve(r).toLowerCase());
   const target = resolved.toLowerCase();
   return roots.some((r) => target === r || target.startsWith(r + path.sep));
 }
@@ -134,37 +136,71 @@ function listLocalMedia() {
     } catch {}
   }
 
-  function scanDir(dir, groupName, licenseLabel, sourceLabel) {
-    if (!fs.existsSync(dir)) return;
-    let entries = [];
+  const texManifestPath = path.join(TEXTURE_DIR, "manifest.json");
+  if (fs.existsSync(texManifestPath)) {
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const ent of entries) {
-      if (!ent.isFile()) continue;
-      const ext = path.extname(ent.name).toLowerCase();
-      const mtype = mediaTypeForExt(ext);
-      if (!mtype) continue;
-      const abs = path.join(dir, ent.name);
-      items.push({
-        id: `${groupName}_${ent.name}`,
-        title: ent.name,
-        type: mtype,
-        license: licenseLabel,
-        source: sourceLabel,
-        tags: [groupName, mtype],
-        localPath: abs.replace(/\\/g, "/"),
-        previewUrl: `/api/media/file?path=${encodeURIComponent(abs)}`,
-        group: groupName
-      });
-    }
+      const tm = JSON.parse(fs.readFileSync(texManifestPath, "utf8"));
+      for (const entry of tm) {
+        const abs = path.join(TEXTURE_DIR, entry.file);
+        if (!fs.existsSync(abs)) continue;
+        items.push({
+          id: entry.id,
+          title: entry.name,
+          type: entry.type || "image",
+          license: entry.license || "CC0 Tactile",
+          source: "Editorial Textures",
+          tags: ["texture", "editorial", "tactile"],
+          localPath: abs.replace(/\\/g, "/"),
+          previewUrl: `/api/media/file?path=${encodeURIComponent(abs)}`,
+          group: "textures"
+        });
+      }
+    } catch {}
   }
 
-  scanDir(SAVED_DIR, "saved", "CC0 / Downloaded", "Downloaded CC0");
+  function scanDir(dir, groupName, licenseLabel, sourceLabel, recursive = false, maxItems = 400) {
+    if (!fs.existsSync(dir)) return;
+    let added = 0;
+    function walk(curDir, depth) {
+      if (added >= maxItems || depth > 3) return;
+      let entries = [];
+      try {
+        entries = fs.readdirSync(curDir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const ent of entries) {
+        if (added >= maxItems) return;
+        const abs = path.join(curDir, ent.name);
+        if (ent.isDirectory()) {
+          if (recursive && !ent.name.startsWith(".")) walk(abs, depth + 1);
+          continue;
+        }
+        if (!ent.isFile()) continue;
+        const ext = path.extname(ent.name).toLowerCase();
+        const mtype = mediaTypeForExt(ext);
+        if (!mtype) continue;
+        added++;
+        items.push({
+          id: `${groupName}_${added}_${ent.name}`,
+          title: ent.name,
+          type: mtype,
+          license: licenseLabel,
+          source: sourceLabel,
+          folderRoot: path.resolve(dir).replace(/\\/g, "/"),
+          tags: [groupName, mtype],
+          localPath: abs.replace(/\\/g, "/"),
+          previewUrl: `/api/media/file?path=${encodeURIComponent(abs)}`,
+          group: groupName
+        });
+      }
+    }
+    walk(dir, 0);
+  }
+
+  scanDir(SAVED_DIR, "saved", "CC0 / Downloaded", "Downloaded CC0", false, 200);
   for (const uf of readUserFolders()) {
-    scanDir(uf, "local", "Local Folder", path.basename(uf));
+    scanDir(uf, "local", "Local Moodboard", path.basename(uf), true, 400);
   }
   return { items, userFolders: readUserFolders() };
 }
@@ -647,7 +683,7 @@ export function createServer() {
         return fs.createReadStream(resolved).pipe(res);
       }
 
-      if (req.method === "POST" && urlPath === "/api/media/folder") {
+      if (req.method === "POST" && (urlPath === "/api/media/folder" || urlPath === "/api/media/local-folder")) {
         const { folderPath } = await readJsonBody(req);
         const clean = String(folderPath || "").trim().replace(/^"|"$/g, "");
         if (!clean || !fs.existsSync(clean) || !fs.statSync(clean).isDirectory()) {
@@ -659,6 +695,15 @@ export function createServer() {
           existing.push(abs);
           fs.writeFileSync(FOLDERS_CONFIG, JSON.stringify(existing, null, 2));
         }
+        return sendJson(res, 200, { ok: true, ...listLocalMedia() });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/media/folder/remove") {
+        const { folderPath } = await readJsonBody(req);
+        const clean = String(folderPath || "").trim().replace(/^"|"$/g, "");
+        const abs = clean ? path.resolve(clean).toLowerCase() : "";
+        const next = readUserFolders().filter((f) => path.resolve(f).toLowerCase() !== abs);
+        fs.writeFileSync(FOLDERS_CONFIG, JSON.stringify(next, null, 2));
         return sendJson(res, 200, { ok: true, ...listLocalMedia() });
       }
 

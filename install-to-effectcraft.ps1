@@ -78,12 +78,36 @@ if ($EnableAbi2 -or $Target -eq "canary") {
   }
 }
 
+$MediaDest = Join-Path $AppDataEC "Media"
+$TexSrc = Join-Path $RepoRoot "assets\textures\editorial"
+if (Test-Path $TexSrc) {
+  $TexDest = Join-Path $MediaDest "textures\editorial"
+  New-Item -ItemType Directory -Force -Path $TexDest | Out-Null
+  Copy-Item -Force "$TexSrc\*" $TexDest
+  Write-Host "Installed CC0 editorial textures -> $TexDest"
+}
+$LutsSrc = Join-Path $RepoRoot "assets\luts"
+if (Test-Path $LutsSrc) {
+  $LutsDest = Join-Path $MediaDest "luts"
+  New-Item -ItemType Directory -Force -Path $LutsDest | Out-Null
+  Copy-Item -Force "$LutsSrc\*" $LutsDest
+  Write-Host "Installed Rec.709 LUT pack -> $LutsDest"
+}
+
 $PanelSrc = Join-Path $RepoRoot "dist\Scripts\ScriptUI Panels\EffectCraft Studio Hub.jsx"
 $PanelDest = Join-Path $PanelsDest "EffectCraft Studio Hub.jsx"
 $InstalledPlugInsUnix = $PlugInsDest.Replace("\", "/")
+$InstalledTexUnix = (Join-Path $MediaDest "textures\editorial").Replace("\", "/")
+$InstalledLutsUnix = (Join-Path $MediaDest "luts").Replace("\", "/")
 $PanelText = [System.IO.File]::ReadAllText($PanelSrc).Replace(
   'var DEFAULT_PLUGINS_HINT = "E:/after effects plugins/dist/Plug-ins";',
   "var DEFAULT_PLUGINS_HINT = `"$InstalledPlugInsUnix`";"
+).Replace(
+  'var DEFAULT_TEXTURE_HINT = "E:/after effects plugins/assets/textures/editorial";',
+  "var DEFAULT_TEXTURE_HINT = `"$InstalledTexUnix`";"
+).Replace(
+  'var DEFAULT_LUTS_HINT = "E:/after effects plugins/assets/luts";',
+  "var DEFAULT_LUTS_HINT = `"$InstalledLutsUnix`";"
 )
 [System.IO.File]::WriteAllText($PanelDest, $PanelText, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Installed ScriptUI Panel: EffectCraft Studio Hub.jsx (bound to $InstalledPlugInsUnix)"

@@ -1427,4 +1427,57 @@ body {
   border-color: rgba(56, 189, 248, 0.45);
   color: #bae6fd;
 }
+.folder-bar-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.folder-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.folder-bar-row input {
+  flex: 1;
+  min-width: 220px;
+}
+.moodboard-bookmarks-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.moodboard-bookmark-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--text);
+}
+.moodboard-bookmark-chip button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 2px;
+}
+.moodboard-bookmark-chip button:hover {
+  color: var(--accent);
+}
+.media-empty-note {
+  color: var(--muted);
+  padding: 20px;
+  font-size: 13px;
+}
+.insp-fill-moodboard-btn {
+  width: 100%;
+  margin-top: 6px;
+}
+
 

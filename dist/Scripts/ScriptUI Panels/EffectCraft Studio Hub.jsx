@@ -7,6 +7,8 @@
   var APP_KEY = "EffectCraftStudioHub";
   var DEFAULT_PLUGINS_HINT = "E:/after effects plugins/dist/Plug-ins";
   var DEFAULT_MEDIA_HINT = "E:/after effects plugins/assets/media/starter";
+  var DEFAULT_TEXTURE_HINT = "E:/after effects plugins/assets/textures/editorial";
+  var DEFAULT_LUTS_HINT = "E:/after effects plugins/assets/luts";
   var DEFAULT_SFX_HINT = "E:/after effects plugins/assets/sfx";
 
   var C = {
@@ -264,6 +266,73 @@
   function resolveSfxPath(fileName) {
     var base = studioVar("sfxDir", DEFAULT_SFX_HINT).replace(/\\/g, "/");
     return base.replace(/\/+$/, "") + "/" + fileName;
+  }
+
+  function resolveEditorialTexture(texFile) {
+    var base = studioVar("textureDir", "");
+    if (!base) base = DEFAULT_TEXTURE_HINT;
+    var p = normalizeMediaPath(base).replace(/\/+$/, "") + "/" + texFile;
+    if (typeof File === "function") {
+      try {
+        if (!new File(p).exists) {
+          var mediaBase = studioVar("mediaDir", DEFAULT_MEDIA_HINT).replace(/\\/g, "/").replace(/\/starter\/?$/, "");
+          var alt = mediaBase.replace(/\/+$/, "") + "/textures/editorial/" + texFile;
+          if (new File(alt).exists) p = alt;
+        }
+      } catch (ignore) {}
+    }
+    return p;
+  }
+
+  function addEditorialTextureOverlay(c, texFile, name, blendMode, opacityPct, parentLayer, fitW, fitH) {
+    var texPath = resolveEditorialTexture(texFile);
+    var layer = importMediaToComp(c, texPath, false);
+    if (!layer) return null;
+    if (name) layer.name = name;
+    if (parentLayer) {
+      layer.parent = parentLayer;
+      try { layer.transform.position.setValue([0, 0]); } catch (ignore) {}
+      if (fitW && fitH) fitBox(layer, fitW, fitH);
+    } else {
+      fitCover(c, layer, 0);
+    }
+    if (blendMode) {
+      try { app.run("layer.setBlendMode", { layers: [layer.id], mode: blendMode }); } catch (ignore) {}
+    }
+    if (opacityPct !== undefined) {
+      try { layer.transform.opacity.setValue(opacityPct); } catch (ignore) {}
+    }
+    return layer;
+  }
+
+  function setTextTracking(layer, trackingVal) {
+    if (!layer) return;
+    try {
+      var tp = layer.property("ADBE Text Properties");
+      if (!tp) return;
+      var doc = tp.property("ADBE Text Document");
+      var td = doc.value;
+      td.tracking = trackingVal;
+      doc.setValue(td);
+    } catch (ignore) {}
+  }
+
+  function applyEditorialPolish(c, layer, opts) {
+    opts = opts || {};
+    if (!layer) return;
+    var maxW = Math.round(c.width * (c.width < c.height ? 0.92 : 0.88));
+    if (opts.cardW && opts.cardW > maxW) {
+      var fitPct = Math.max(55, Math.min(100, Math.round((maxW / opts.cardW) * 100)));
+      safeSetValue(c, layer.transform.scale, layer.threeDLayer ? [fitPct, fitPct, 100] : [fitPct, fitPct]);
+    }
+    if (opts.padY && c.height > c.width) {
+      try {
+        var curP = layer.transform.position.value;
+        var safeY = Math.max(Math.round(c.height * 0.14), Math.min(Math.round(c.height * 0.86), curP[1]));
+        if (curP.length >= 3) safeSetValue(c, layer.transform.position, [curP[0], safeY, curP[2]]);
+        else safeSetValue(c, layer.transform.position, [curP[0], safeY]);
+      } catch (ignore) {}
+    }
   }
 
   function importSfxToComp(comp, wavPathOrName, startAtSec, gainDb) {
@@ -8318,14 +8387,17 @@
         var fs = Math.max(12, Math.round(w * 0.068 * fontScaleFactor()));
         var gridOp = vNum("gridOpacity", 24, 0, 80);
 
-        var bg = ensurePlateMedia(c, "02_leica_camera.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 4, defDark: 42 });
-        safeAddEffect(bg, "ecfx.cine-grade", { 1: 4, 2: 28, 3: 24, 6: 48 });
+        var bg = ensurePlateMedia(c, "02_leica_camera.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 4, defDark: 46 });
+        safeAddEffect(bg, "ecfx.cine-grade", { 1: 4, 2: 26, 3: 24, 6: 46 });
         if (gridOp > 1) {
-          var gridLayer = c.layers.addSolid([0, 0, 0], "Editorial Grid Overlay", c.width, c.height, 1, c.duration);
-          var gr = gridLayer.effect.addProperty("ec.generate.grid");
-          try { gr.property(9).setValue([0.45, 0.55, 0.70, 1]); } catch (ignore) {}
-          try { app.run("layer.setBlendMode", { layers: [gridLayer.id], mode: "Screen" }); } catch (ignore) {}
-          gridLayer.transform.opacity.setValue(gridOp);
+          var dotGrid = addEditorialTextureOverlay(c, "tex_editorial_grid_dot.png", "Editorial Swiss Dot Grid", "Screen", Math.min(85, gridOp * 1.4), null);
+          if (!dotGrid) {
+            var gridLayer = c.layers.addSolid([0, 0, 0], "Editorial Grid Overlay", c.width, c.height, 1, c.duration);
+            var gr = gridLayer.effect.addProperty("ec.generate.grid");
+            try { gr.property(9).setValue([0.45, 0.55, 0.70, 1]); } catch (ignore) {}
+            try { app.run("layer.setBlendMode", { layers: [gridLayer.id], mode: "Screen" }); } catch (ignore) {}
+            gridLayer.transform.opacity.setValue(gridOp);
+          }
         }
 
         var rig = addNullRig(c, cx, cy, "Vox Card Rig");
@@ -8334,22 +8406,25 @@
           kind: "rounded",
           name: "Vox Paper Card",
           size: [w, h],
-          fill: vColHex("cardColor", "#F4EFE6")
+          fill: vColHex("cardColor", "#F4F1EA"),
+          stroke: "#D6CFC2",
+          strokeWidth: 2
         });
         card.parent = rig;
         card.transform.position.setValue([0, 0]);
         maybeDropShadow(card, true);
         card.effect.addProperty("ec.stylize.roughenedges");
-        safeAddEffect(card, "ecfx.paper-collage", { 1: 48, 2: 18, 3: 42, 4: 18, 5: 12 });
+        safeAddEffect(card, "ecfx.paper-collage", { 1: 44, 2: 16, 3: 38, 4: 18, 5: 12 });
         var pt = card.effect.addProperty("ec.time.posterizetime");
         pt.property(1).setValue(12);
+        addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Vox Newsprint Tooth", "Multiply", 34, card, w - 4, h - 4);
 
         var hlW = Math.round(w * 0.82);
         var hl = addShapeLayer(c, {
           kind: "rect",
           name: "Vox Highlighter",
           size: [hlW, Math.round(fs * 1.38)],
-          fill: vColHex("accentColor", "#FACC15")
+          fill: vColHex("accentColor", "#EAB308")
         });
         hl.parent = rig;
         hl.transform.anchorPoint.setValue([-hlW * 0.5, 0]);
@@ -8361,28 +8436,31 @@
         var kicker = addTextLayer(c, {
           text: vStr("tag", "FIG. 01 · ARCHIVE EVIDENCE"),
           name: "Vox Kicker",
-          size: Math.max(8, Math.round(fs * 0.44)),
-          fill: "#64748B",
+          size: Math.max(8, Math.round(fs * 0.42)),
+          fill: "#57534E",
           justify: "center"
         });
         kicker.parent = rig;
-        kicker.transform.position.setValue([0, -Math.round(h * 0.22)]);
+        kicker.transform.position.setValue([0, -Math.round(h * 0.23)]);
+        setTextTracking(kicker, 140);
 
         var head = addTextLayer(c, {
           text: vStr("headline", "THE HIDDEN TRUTH"),
           name: "Vox Headline",
           size: fs,
-          fill: vColHex("textColor", "#0F172A"),
+          fill: vColHex("textColor", "#141413"),
           justify: "center"
         });
         head.parent = rig;
         head.transform.position.setValue([0, Math.round(h * 0.14)]);
+        setTextTracking(head, -20);
         head.transform.opacity.setValueAtTime(t0, 0);
         head.transform.opacity.setValueAtTime(t0 + speedDur(0.25), 100);
 
         rig.transform.rotation.setValue(vNum("rotation", -1.5, -20, 20));
         rig.transform.scale.setValueAtTime(t0, [86, 86]);
-        rig.transform.scale.setValueAtTime(t0 + speedDur(0.32), [100, 100]);
+        var endSc = c.width < c.height && w > c.width * 0.90 ? Math.max(68, Math.round((c.width * 0.88 / w) * 100)) : 100;
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.32), [endSc, endSc]);
         easeAll(rig.transform.scale, 84, 75);
         rig.transform.position.expression = "wiggle(1.5, " + Math.max(2, Math.round(u * 0.008)) + ");";
 
@@ -8539,31 +8617,32 @@
           kind: "rounded",
           name: "Glass Card BG",
           size: [w, h],
-          fill: vColHex("cardColor", "#0B1120"),
+          fill: vColHex("cardColor", "#0F141F"),
           stroke: rimHex,
-          strokeWidth: Math.max(2, Math.round(u * 0.005))
+          strokeWidth: Math.max(1, Math.round(u * 0.003))
         });
         card.parent = rig;
         card.transform.position.setValue([0, 0]);
         card.transform.opacity.setValue(vNum("cardOpacity", 86, 30, 100));
         maybeDropShadow(card, true);
         maybeOuterGlow(card, true);
+        addEditorialTextureOverlay(c, "tex_glass_frosted_noise.png", "Glass Frosted Acrylic Grain", "Screen", 20, card, w - 4, h - 4);
 
         var topSheen = addShapeLayer(c, {
           kind: "rect",
           name: "Glass Top Specular Rim",
-          size: [Math.round(w * 0.76), Math.max(2, Math.round(u * 0.004))],
+          size: [Math.round(w * 0.78), Math.max(1, Math.round(u * 0.003))],
           fill: "#E0F2FE"
         });
         topSheen.parent = rig;
         topSheen.transform.position.setValue([0, -h * 0.5 + 3]);
-        topSheen.transform.opacity.setValue(65);
+        topSheen.transform.opacity.setValue(48);
 
         var dot = addShapeLayer(c, {
           kind: "ellipse",
           name: "Glass Live Dot",
-          size: [Math.round(fs * 0.55), Math.round(fs * 0.55)],
-          fill: vColHex("dotColor", "#34D399")
+          size: [Math.round(fs * 0.50), Math.round(fs * 0.50)],
+          fill: vColHex("dotColor", "#10B981")
         });
         dot.parent = rig;
         dot.transform.position.setValue([-w * 0.39, -h * 0.14]);
@@ -8573,10 +8652,11 @@
           text: vStr("headline", "KEY INSIGHT"),
           name: "Glass Headline",
           size: fs,
-          fill: vColHex("textColor", "#F8FAFC"),
+          fill: vColHex("textColor", "#F4F1EA"),
           justify: "left"
         });
         title.parent = rig;
+        setTextTracking(title, -18);
         title.transform.position.setValueAtTime(t0, [-w * 0.30, -h * 0.04 + 14]);
         title.transform.position.setValueAtTime(t0 + speedDur(0.28), [-w * 0.30, -h * 0.04]);
         easeAll(title.transform.position, 86, 80);
@@ -8891,24 +8971,28 @@
         var grain = vNum("paperGrain", 36, 0, 100);
         var tapeHex = vColHex("accentColor", "#FDE047");
 
-        var bg = importMediaToComp(c, resolveMediaSlot("mediaPath2", "08_paper_parchment.jpg"), true);
+        var bg = importMediaToComp(c, resolveMediaSlot("mediaPath2", resolveEditorialTexture("tex_kraft_paper_wrinkled.jpg")), true);
         if (bg) {
           fitCover(c, bg, 20);
           safeAddEffect(bg, "ecfx.paper-collage", { 1: Math.min(100, grain + 8), 2: 18, 3: 35, 4: 24, 5: 12 });
         } else {
           bg = c.layers.addSolid([0.14, 0.12, 0.11], "Collage Paper BG", c.width, c.height, 1, c.duration);
         }
+        addEditorialTextureOverlay(c, "tex_dust_scratches_overlay.png", "Collage Film Dust Overlay", "Screen", 28, null);
 
         var mat = addShapeLayer(c, {
           kind: "rect",
           name: "Collage Torn Mat",
           size: [frameW + 26, frameH + 68],
-          fill: vColHex("cardColor", "#F4EFE6"),
+          fill: vColHex("cardColor", "#F4F1EA"),
+          stroke: "#D8D2C5",
+          strokeWidth: 2,
           position: [cx, cy]
         });
         mat.transform.rotation.setValue(rotDeg);
         mat.effect.addProperty("ec.stylize.roughenedges");
         maybeDropShadow(mat, true);
+        addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Mat Archival Tooth", "Multiply", 32, mat, frameW + 24, frameH + 66);
 
         var subject = ensurePlateMedia(c, "02_leica_camera.jpg", { forceStarter: !studioVar("mediaPath", "") && c.numLayers <= 2, noCover: true, ignoreLayer: mat });
         if (subject && subject !== mat) {
@@ -8919,40 +9003,38 @@
           safeAddEffect(subject, "ecfx.paper-collage", { 1: grain, 2: 16, 3: 28, 4: 14, 5: 12 });
         }
 
-        var tapeL = addShapeLayer(c, {
-          kind: "rect",
-          name: "Masking Tape TL",
-          size: [Math.round(frameW * 0.34), Math.max(12, Math.round(u * 0.055))],
-          fill: tapeHex
-        });
-        tapeL.parent = mat;
+        var tapeL = addEditorialTextureOverlay(c, "tex_masking_tape_strip.png", "Masking Tape TL", null, 90, mat, Math.round(frameW * 0.36), Math.max(18, Math.round(u * 0.068)));
+        if (!tapeL) {
+          tapeL = addShapeLayer(c, { kind: "rect", name: "Masking Tape TL", size: [Math.round(frameW * 0.34), Math.max(12, Math.round(u * 0.055))], fill: tapeHex });
+          tapeL.parent = mat;
+          tapeL.transform.opacity.setValue(84);
+        }
         tapeL.transform.position.setValue([-frameW * 0.38, -frameH * 0.49 - 14]);
-        tapeL.transform.rotation.setValue(-30);
-        tapeL.transform.opacity.setValue(84);
+        tapeL.transform.rotation.setValue(-28);
 
-        var tapeR = addShapeLayer(c, {
-          kind: "rect",
-          name: "Masking Tape BR",
-          size: [Math.round(frameW * 0.30), Math.max(12, Math.round(u * 0.052))],
-          fill: tapeHex
-        });
-        tapeR.parent = mat;
+        var tapeR = addEditorialTextureOverlay(c, "tex_masking_tape_strip.png", "Masking Tape BR", null, 88, mat, Math.round(frameW * 0.32), Math.max(16, Math.round(u * 0.064)));
+        if (!tapeR) {
+          tapeR = addShapeLayer(c, { kind: "rect", name: "Masking Tape BR", size: [Math.round(frameW * 0.30), Math.max(12, Math.round(u * 0.052))], fill: tapeHex });
+          tapeR.parent = mat;
+          tapeR.transform.opacity.setValue(82);
+        }
         tapeR.transform.position.setValue([frameW * 0.40, frameH * 0.38]);
         tapeR.transform.rotation.setValue(-24);
-        tapeR.transform.opacity.setValue(82);
 
         var note = addTextLayer(c, {
           text: vStr("headline", "SCRAPBOOK · VOL 04"),
           name: "Collage Caption",
           size: Math.max(9, Math.round(u * 0.038)),
-          fill: vColHex("textColor", "#1F2937"),
+          fill: vColHex("textColor", "#141413"),
           justify: "center"
         });
         note.parent = mat;
         note.transform.position.setValue([0, frameH * 0.5 - 6]);
+        setTextTracking(note, 85);
 
         mat.transform.scale.setValueAtTime(t0, [82, 82]);
-        mat.transform.scale.setValueAtTime(t0 + speedDur(0.32), [100, 100]);
+        var maxFit = c.width < c.height && (frameW + 26) > c.width * 0.88 ? Math.max(66, Math.round((c.width * 0.86 / (frameW + 26)) * 100)) : 100;
+        mat.transform.scale.setValueAtTime(t0 + speedDur(0.32), [maxFit, maxFit]);
         easeAll(mat.transform.scale, 85, 76);
         mat.transform.rotation.expression = "posterizeTime(12); " + rotDeg.toFixed(1) + " + wiggle(2, 1.4);";
 
@@ -9102,8 +9184,9 @@
         var scF = cardScaleFactor();
         var paperHex = vColHex("cardColor", "#FAF8F2");
 
-        var bg = ensurePlateMedia(c, "03_mountain_golden.jpg", { pad: 20, forceStarter: true, applyBackdropOptics: true, defBlur: 18, defDark: 22 });
+        var bg = ensurePlateMedia(c, "03_mountain_golden.jpg", { pad: 20, forceStarter: true, applyBackdropOptics: true, defBlur: 18, defDark: 24 });
         safeAddEffect(bg, "ecfx.cine-grade", { 1: 2, 2: 20, 3: 18, 6: 42 });
+        addEditorialTextureOverlay(c, "tex_dust_scratches_overlay.png", "Polaroid Film Grain", "Screen", 26, null);
 
         var imgs = [
           resolveMediaSlot("mediaPath", "07_tokyo_dusk.jpg"),
@@ -9115,6 +9198,7 @@
         var dy = [-u * 0.03 * scF, u * 0.04 * scF, 0];
         var fw = Math.round(u * 0.54 * scF);
         var fh = Math.round(u * 0.56 * scF);
+        var polPaper = vColHex("cardColor", "#F5F2EB");
 
         for (var i = 0; i < 3; i++) {
           var delay = speedDur(i * 0.14);
@@ -9122,7 +9206,9 @@
             kind: "rect",
             name: "Polaroid Card " + (i + 1),
             size: [fw + 22, fh + Math.round(u * 0.13)],
-            fill: paperHex
+            fill: polPaper,
+            stroke: "#DCD6CA",
+            strokeWidth: 1
           });
           pol.transform.position.setValueAtTime(t0 + delay, [cx + dx[i], cy + dy[i] - u * 0.25]);
           pol.transform.position.setValueAtTime(t0 + delay + speedDur(0.36), [cx + dx[i], cy + dy[i]]);
@@ -9141,15 +9227,21 @@
           }
 
           if (i === 2) {
+            var polTape = addEditorialTextureOverlay(c, "tex_masking_tape_strip.png", "Polaroid Corner Tape", null, 86, pol, Math.round(fw * 0.34), Math.max(14, Math.round(u * 0.055)));
+            if (polTape) {
+              polTape.transform.position.setValue([Math.round(fw * 0.26), -Math.round(fh * 0.50)]);
+              polTape.transform.rotation.setValue(18);
+            }
             var cap = addTextLayer(c, {
               text: vStr("headline", "MEMORIES · ROLL 01"),
               name: "Polaroid Handwritten",
               size: Math.max(9, Math.round(u * 0.040)),
-              fill: vColHex("textColor", "#1E293B"),
+              fill: vColHex("textColor", "#141413"),
               justify: "center"
             });
             cap.parent = pol;
             cap.transform.position.setValue([0, fh * 0.5 + Math.round(u * 0.015)]);
+            setTextTracking(cap, 65);
           }
         }
         return "Created 3-Card Polaroid Photo Stack.";
@@ -9394,12 +9486,15 @@
         var bg = ensurePlateMedia(c, "07_tokyo_dusk.jpg", { pad: 24 });
         safeAddEffect(bg, "ecfx.cine-grade", { 1: 4, 2: 24, 3: 24, 6: 36 });
         if (hal > 0) safeAddEffect(bg, "ecfx.film-halation", { 1: 72, 2: 20, 3: 35, 4: hal, 5: 8 });
+        addEditorialTextureOverlay(c, "tex_dust_scratches_overlay.png", "Magazine 35mm Grain", "Screen", 28, null);
+        addEditorialTextureOverlay(c, "tex_35mm_film_gate_frame.png", "Magazine Film Gate Border", null, 45, null);
 
+        var textHexEd = vColHex("textColor", "#F4F1EA");
         var topScrim = addShapeLayer(c, {
           kind: "rect",
           name: "Magazine Header Scrim",
           size: [c.width, Math.round(c.height * 0.28)],
-          fill: "#09090B",
+          fill: "#111110",
           position: [cx, Math.round(c.height * 0.14)]
         });
         topScrim.transform.opacity.setValue(scrimOp);
@@ -9408,7 +9503,7 @@
           kind: "rect",
           name: "Magazine Footer Scrim",
           size: [c.width, Math.round(c.height * 0.16)],
-          fill: "#09090B",
+          fill: "#111110",
           position: [cx, Math.round(c.height * 0.90)]
         });
         botScrim.transform.opacity.setValue(scrimOp);
@@ -9418,11 +9513,11 @@
           name: "Magazine Cover Margin",
           size: [Math.round(c.width * 0.88), Math.round(c.height * 0.88)],
           fill: false,
-          stroke: textHex,
-          strokeWidth: Math.max(2, Math.round(u * 0.008)),
+          stroke: textHexEd,
+          strokeWidth: Math.max(1, Math.round(u * 0.004)),
           position: [cx, cy]
         });
-        border.transform.opacity.setValue(85);
+        border.transform.opacity.setValue(78);
 
         var mastFs = Math.max(18, Math.round(u * 0.155 * fontScaleFactor()));
         var mast = addTextLayer(c, {
@@ -9430,9 +9525,10 @@
           name: "Magazine Masthead",
           position: [cx, Math.round(c.height * 0.21)],
           size: mastFs,
-          fill: textHex,
+          fill: textHexEd,
           justify: "center"
         });
+        setTextTracking(mast, -30);
         maybeDropShadow(mast, true);
         mast.transform.opacity.setValueAtTime(t0, 0);
         mast.transform.opacity.setValueAtTime(t0 + speedDur(0.35), 100);
@@ -9441,10 +9537,11 @@
           text: vStr("subtitle", "ISSUE NO. 09 · WINTER EDITION"),
           name: "Magazine Issue Tag",
           position: [cx, Math.round(c.height * 0.84)],
-          size: Math.max(9, Math.round(u * 0.036)),
-          fill: vColHex("accentColor", "#FACC15"),
+          size: Math.max(9, Math.round(u * 0.034)),
+          fill: vColHex("accentColor", "#D97706"),
           justify: "center"
         });
+        setTextTracking(issue, 160);
         maybeDropShadow(issue, true);
 
         return "Created Editorial Magazine Cover.";
@@ -10001,9 +10098,9 @@
           kind: "rounded",
           name: "Liquid Glass Panel",
           size: [w, h],
-          fill: vColHex("cardColor", "#0F172A"),
-          stroke: vColHex("borderColor", "#7DD3FC"),
-          strokeWidth: 2,
+          fill: vColHex("cardColor", "#0F1624"),
+          stroke: vColHex("borderColor", "#93C5FD"),
+          strokeWidth: 1,
           position: [cx, cy]
         });
         card.transform.opacity.setValue(vNum("cardOpacity", 84, 35, 100));
@@ -10011,6 +10108,8 @@
           app.run("layer.style.add", { style: "dropShadow", layers: [card.id] });
           app.run("layer.style.add", { style: "bevelEmboss", layers: [card.id] });
         }
+        addEditorialTextureOverlay(c, "tex_glass_frosted_noise.png", "Liquid Glass Frosted Grain", "Screen", 22, card, w - 4, h - 4);
+        applyEditorialPolish(c, card, { cardW: w });
 
         var ringR = Math.round(h * 0.30);
         var pts = [];
@@ -10075,11 +10174,12 @@
         var scF = cardScaleFactor();
         var w = Math.round(u * 0.82 * scF);
         var h = Math.round(u * 0.44 * scF);
-        var stampHex = vColHex("accentColor", "#DC2626");
+        var stampHex = vColHex("accentColor", "#B91C1C");
         var grain = vNum("paperGrain", 52, 0, 100);
 
         var bg = ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 20 });
         safeAddEffect(bg, "ecfx.cine-grade", { 1: 4, 2: 35, 3: 30, 6: 48 });
+        addEditorialTextureOverlay(c, "tex_editorial_grid_dot.png", "Newsprint Dot Backdrop", "Screen", 16, null);
 
         var rig = addNullRig(c, cx, cy, "Newsprint Rig");
 
@@ -10087,13 +10187,16 @@
           kind: "rect",
           name: "Newsprint Sheet",
           size: [w, h],
-          fill: vColHex("cardColor", "#EFE8D8")
+          fill: vColHex("cardColor", "#EFEAD8"),
+          stroke: "#C8BFAA",
+          strokeWidth: 2
         });
         paper.parent = rig;
         paper.transform.position.setValue([0, 0]);
         paper.effect.addProperty("ec.stylize.roughenedges");
         safeAddEffect(paper, "ecfx.paper-collage", { 1: grain, 2: 14, 3: 48, 4: 18, 5: 10 });
         maybeDropShadow(paper, true);
+        addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Aged Newsprint Paper Tooth", "Multiply", 42, paper, w - 4, h - 4);
 
         var badge = addShapeLayer(c, {
           kind: "rect",
@@ -10107,22 +10210,24 @@
         var bTxt = addTextLayer(c, {
           text: vStr("tag", "EXCLUSIVE REPORT"),
           name: "News Badge",
-          size: Math.max(8, Math.round(u * 0.028 * scF)),
-          fill: "#FFFFFF",
+          size: Math.max(8, Math.round(u * 0.026 * scF)),
+          fill: "#F4F1EA",
           justify: "center"
         });
         bTxt.parent = rig;
         bTxt.transform.position.setValue([-w * 0.23, -h * 0.25]);
+        setTextTracking(bTxt, 110);
 
         var head = addTextLayer(c, {
           text: vStr("headline", "THE REAL STORY"),
           name: "News Headline",
           size: Math.max(12, Math.round(u * 0.068 * scF)),
-          fill: vColHex("textColor", "#0F172A"),
+          fill: vColHex("textColor", "#141413"),
           justify: "left"
         });
         head.parent = rig;
         head.transform.position.setValue([-w * 0.42, h * 0.06]);
+        setTextTracking(head, -18);
 
         var underW = Math.round(w * 0.78);
         var under = addShapeLayer(c, {
@@ -14260,23 +14365,25 @@
         var cy = c.height * 0.52;
         var cw = Math.round(u * 0.86 * scF);
         var ch = Math.round(u * 0.56 * scF);
-        var accHex = vColHex("accentColor", "#FACC15");
-        var paperHex = vColHex("bgColor", "#F8FAFC");
-        var inkHex = vColHex("textColor", "#0F172A");
-        var subInkHex = vColHex("primaryColor", "#1E293B");
+        var accHex = vColHex("accentColor", "#EAB308");
+        var paperHex = vColHex("bgColor", "#F6F4EF");
+        var inkHex = vColHex("textColor", "#141413");
+        var subInkHex = vColHex("primaryColor", "#292524");
 
-        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 14, defDark: 58 });
+        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 14, defDark: 60 });
+        addEditorialTextureOverlay(c, "tex_editorial_grid_dot.png", "Wiki Subtle Dot Grid", "Screen", 18, null);
 
         var rig = addNullRig(c, cx, cy, "Wiki Article 3D Rig");
         rig.threeDLayer = true;
 
-        var sheet = addShapeLayer(c, { kind: "rounded", name: "Wiki Article Page", size: [cw, ch], fill: paperHex, stroke: "#CBD5E1", strokeWidth: 2 });
+        var sheet = addShapeLayer(c, { kind: "rounded", name: "Wiki Article Page", size: [cw, ch], fill: paperHex, stroke: "#D4D0C8", strokeWidth: 2 });
         sheet.parent = rig;
         sheet.threeDLayer = true;
         sheet.transform.position.setValue([0, 0, 0]);
         maybeDropShadow(sheet, true);
+        addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Wiki Archival Paper Tooth", "Multiply", 26, sheet, cw - 4, ch - 4);
 
-        var urlBar = addShapeLayer(c, { kind: "rounded", name: "Wiki URL Strip", size: [Math.round(cw * 0.90), Math.max(18, Math.round(ch * 0.11))], fill: "#E2E8F0" });
+        var urlBar = addShapeLayer(c, { kind: "rounded", name: "Wiki URL Strip", size: [Math.round(cw * 0.90), Math.max(18, Math.round(ch * 0.11))], fill: "#EAE6DC" });
         urlBar.parent = rig;
         urlBar.threeDLayer = true;
         urlBar.transform.position.setValue([0, -Math.round(ch * 0.38), -2]);
@@ -14363,27 +14470,30 @@
         var cy = c.height * 0.52;
         var w = Math.round(u * 0.84);
         var h = Math.round(u * 0.62);
-        var accHex = vColHex("accentColor", "#DC2626");
-        var paperHex = vColHex("bgColor", "#EFE6D2");
-        var inkHex = vColHex("textColor", vColHex("primaryColor", "#111827"));
+        var accHex = vColHex("accentColor", "#B91C1C");
+        var paperHex = vColHex("bgColor", "#F4F1EA");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#141413"));
         var warmth = vNum("paperWarmth", 38, 0, 100);
         var unredact = vSelIndex("revealMode", ["Unredact (Slide Off)", "Stay Redacted"], 0) === 0;
 
         ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 12, defDark: 74 });
+        addEditorialTextureOverlay(c, "tex_dust_scratches_overlay.png", "Redacted Archival Film Grain", "Screen", 22, null);
 
         var rig = addNullRig(c, cx, cy, "Redacted File Rig");
-        var sheet = addShapeLayer(c, { kind: "rect", name: "Declassified Parchment", size: [w, h], fill: paperHex, stroke: "#B4A387", strokeWidth: 2 });
+        var sheet = addShapeLayer(c, { kind: "rect", name: "Declassified Parchment", size: [w, h], fill: paperHex, stroke: "#B8AA92", strokeWidth: 2 });
         sheet.parent = rig;
         sheet.transform.position.setValue([0, 0]);
         maybeDropShadow(sheet, true);
+        addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Classified File Paper Tooth", "Multiply", 36, sheet, w - 4, h - 4);
         if (hasPluginLoaded("ecfx.paper-collage")) {
           try { safeAddEffect(sheet, "ecfx.paper-collage", { 1: Math.round(35 + warmth * 0.5), 2: 20, 3: warmth, 4: 22, 5: 12 }); } catch (ignore) {}
         }
         try { var pt = sheet.effect.addProperty("ec.time.posterizetime"); pt.property(1).setValue(12); } catch (ignore) {}
 
-        var stamp = addTextLayer(c, { text: vStr("headline", "TOP SECRET // DECLASSIFIED"), name: "Classified Header", size: Math.max(12, Math.round(w * 0.048)), fill: accHex, justify: "left" });
+        var stamp = addTextLayer(c, { text: vStr("headline", "TOP SECRET // DECLASSIFIED"), name: "Classified Header", size: Math.max(12, Math.round(w * 0.046)), fill: accHex, justify: "left" });
         stamp.parent = rig;
         stamp.transform.position.setValue([-Math.round(w * 0.42), -Math.round(h * 0.30)]);
+        setTextTracking(stamp, 80);
 
         var lines = [
           vStr("line1", "SUBJECT: OPERATION AURORA"),
@@ -14399,7 +14509,7 @@
           tx.parent = rig;
           tx.transform.position.setValue([-Math.round(w * 0.40), ly + Math.round(barH * 0.24)]);
 
-          var bar = addShapeLayer(c, { kind: "rect", name: "Redaction Bar " + (i + 1), size: [barW, barH], fill: "#09090B" });
+          var bar = addShapeLayer(c, { kind: "rect", name: "Redaction Bar " + (i + 1), size: [barW, barH], fill: "#18181B" });
           bar.parent = rig;
           bar.transform.anchorPoint.setValue([barW * 0.5, 0]);
           bar.transform.position.setValue([Math.round(barW * 0.5 - w * 0.41), ly]);
@@ -14455,28 +14565,30 @@
         var cy = c.height * 0.52;
         var w = Math.round(u * 0.84 * scF);
         var h = Math.round(u * 0.58 * scF);
-        var manilaHex = vColHex("bgColor", "#D6C29F");
-        var inkHex = vColHex("textColor", vColHex("primaryColor", "#1F2937"));
-        var accHex = vColHex("accentColor", "#EF4444");
+        var manilaHex = vColHex("bgColor", "#D8C7A8");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#141413"));
+        var accHex = vColHex("accentColor", "#B91C1C");
 
-        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 10, defDark: 62 });
+        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 10, defDark: 64 });
+        addEditorialTextureOverlay(c, "tex_editorial_grid_dot.png", "Dossier Blueprint Grid", "Screen", 14, null);
 
         var rig = addNullRig(c, cx, cy, "Dossier Folder Rig");
         var tabW = Math.round(w * 0.34);
-        var tab = addShapeLayer(c, { kind: "rounded", name: "Dossier Tab", size: [tabW, Math.round(h * 0.16)], fill: manilaHex });
+        var tab = addShapeLayer(c, { kind: "rounded", name: "Dossier Tab", size: [tabW, Math.round(h * 0.16)], fill: manilaHex, stroke: "#8C7654", strokeWidth: 1 });
         tab.parent = rig;
         tab.transform.position.setValue([-Math.round(w * 0.31), -Math.round(h * 0.48)]);
 
-        var folder = addShapeLayer(c, { kind: "rounded", name: "Dossier Card", size: [w, h], fill: manilaHex, stroke: "#9C8460", strokeWidth: 2 });
+        var folder = addShapeLayer(c, { kind: "rounded", name: "Dossier Card", size: [w, h], fill: manilaHex, stroke: "#8C7654", strokeWidth: 2 });
         folder.parent = rig;
         folder.transform.position.setValue([0, 0]);
         maybeDropShadow(folder, true);
+        addEditorialTextureOverlay(c, "tex_kraft_paper_wrinkled.jpg", "Dossier Cardstock Fiber", "Multiply", 30, folder, w - 4, h - 4);
 
         var pw = Math.round(w * 0.32);
         var ph = Math.round(h * 0.62);
         var px = -Math.round(w * 0.27);
         var py = -Math.round(h * 0.04);
-        var frameBg = addShapeLayer(c, { kind: "rect", name: "Evidence Photo Backing", size: [pw + 12, ph + 12], fill: "#F8FAFC" });
+        var frameBg = addShapeLayer(c, { kind: "rect", name: "Evidence Photo Backing", size: [pw + 12, ph + 12], fill: "#F4F1EA", stroke: "#CBC3B4", strokeWidth: 1 });
         frameBg.parent = rig;
         frameBg.transform.position.setValue([px, py]);
         frameBg.transform.rotation.setValue(-3);
@@ -14487,6 +14599,11 @@
           phLayer.parent = frameBg;
           phLayer.transform.position.setValue([0, 0]);
           fitBox(phLayer, pw, ph);
+        }
+        var evTape = addEditorialTextureOverlay(c, "tex_masking_tape_strip.png", "Evidence Corner Tape", null, 88, frameBg, Math.round(pw * 0.56), Math.max(12, Math.round(ph * 0.16)));
+        if (evTape) {
+          evTape.transform.position.setValue([0, -Math.round(ph * 0.48)]);
+          evTape.transform.rotation.setValue(4);
         }
 
         var nameTxt = addTextLayer(c, { text: vStr("headline", "AGENT V. MERCER"), name: "Dossier Subject Name", size: Math.max(12, Math.round(w * 0.048)), fill: inkHex, justify: "left" });
@@ -14655,19 +14772,22 @@
         var w = Math.round(u * 0.84 * scF);
         var h = Math.round(u * 0.44 * scF);
         var isLight = vSelIndex("themeMode", ["Dark", "Light"], 0) === 1;
-        var accHex = vColHex("accentColor", "#FF4500");
-        var cardHex = isLight ? "#F8FAFC" : vColHex("bgColor", "#11131A");
-        var inkHex = isLight ? "#0F172A" : vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+        var accHex = vColHex("accentColor", "#EA580C");
+        var cardHex = isLight ? "#F4F1EA" : vColHex("bgColor", "#12161F");
+        var inkHex = isLight ? "#141413" : vColHex("textColor", vColHex("primaryColor", "#F1F5F9"));
 
-        ensurePlateMedia(c, "09_urban_clouds_loop.mp4", { pad: 20, applyBackdropOptics: true, defBlur: 18, defDark: 55 });
+        ensurePlateMedia(c, "09_urban_clouds_loop.mp4", { pad: 20, applyBackdropOptics: true, defBlur: 18, defDark: 58 });
 
         var rig = addNullRig(c, cx, cy, "Reddit Story Rig");
-        var card = addShapeLayer(c, { kind: "rounded", name: "Forum Story Card", size: [w, h], fill: cardHex, stroke: isLight ? "#CBD5E1" : "#27272A", strokeWidth: 2 });
+        var card = addShapeLayer(c, { kind: "rounded", name: "Forum Story Card", size: [w, h], fill: cardHex, stroke: isLight ? "#D4CFC2" : "#283040", strokeWidth: 2 });
         card.parent = rig;
         card.transform.position.setValue([0, 0]);
         maybeDropShadow(card, true);
+        if (isLight) {
+          addEditorialTextureOverlay(c, "tex_archival_newsprint.jpg", "Forum Light Paper Tooth", "Multiply", 24, card, w - 4, h - 4);
+        }
 
-        var voteBg = addShapeLayer(c, { kind: "rounded", name: "Upvote Strip", size: [Math.round(w * 0.13), Math.round(h * 0.78)], fill: isLight ? "#E2E8F0" : "#181B24" });
+        var voteBg = addShapeLayer(c, { kind: "rounded", name: "Upvote Strip", size: [Math.round(w * 0.13), Math.round(h * 0.78)], fill: isLight ? "#E6E2D8" : "#1A202E" });
         voteBg.parent = rig;
         voteBg.transform.position.setValue([-Math.round(w * 0.39), 0]);
 
@@ -15038,10 +15158,11 @@
         var bh = Math.round(u * 0.72 * scF);
         var gap = Math.max(8, Math.round(u * 0.022));
         var accHex = vColHex("accentColor", "#38BDF8");
-        var tileHex = vColHex("bgColor", "#0F172A");
-        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+        var tileHex = vColHex("bgColor", "#111622");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F4F1EA"));
 
         ensurePlateMedia(c, "07_tokyo_dusk.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 24, defDark: 78 });
+        addEditorialTextureOverlay(c, "tex_glass_frosted_noise.png", "Keynote Bento Acrylic Sheen", "Screen", 16, null);
 
         var rig = addNullRig(c, cx, cy, "Bento Grid Rig");
         var leftW = Math.round((bw - gap) * 0.46);
@@ -15128,22 +15249,23 @@
         var colW = Math.round(u * 0.41 * scF);
         var colH = Math.round(u * 0.62 * scF);
         var gap = Math.round(u * 0.04 * scF);
-        var accHex = vColHex("accentColor", "#22C55E");
-        var pHex = vColHex("primaryColor", vColHex("textColor", "#F8FAFC"));
-        var cardHex = vColHex("bgColor", "#0B101B");
+        var accHex = vColHex("accentColor", "#16A34A");
+        var pHex = vColHex("primaryColor", vColHex("textColor", "#F4F1EA"));
+        var cardHex = vColHex("bgColor", "#12161E");
 
-        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 76 });
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 78 });
+        addEditorialTextureOverlay(c, "tex_editorial_grid_dot.png", "Comparison Table Blueprint Grid", "Screen", 14, null);
 
         var rig = addNullRig(c, cx, cy, "Us vs Them Rig");
         var lx = -Math.round(colW * 0.5 + gap * 0.5);
         var rx = Math.round(colW * 0.5 + gap * 0.5);
 
-        var usCard = addShapeLayer(c, { kind: "rounded", name: "Us Highlight Column", size: [colW, colH], fill: cardHex, stroke: accHex, strokeWidth: 3 });
+        var usCard = addShapeLayer(c, { kind: "rounded", name: "Us Highlight Column", size: [colW, colH], fill: cardHex, stroke: accHex, strokeWidth: 2 });
         usCard.parent = rig;
         usCard.transform.position.setValue([lx, 0]);
         maybeDropShadow(usCard, true);
 
-        var themCard = addShapeLayer(c, { kind: "rounded", name: "Them Muted Column", size: [colW, Math.round(colH * 0.94)], fill: cardHex, stroke: "#334155", strokeWidth: 2 });
+        var themCard = addShapeLayer(c, { kind: "rounded", name: "Them Muted Column", size: [colW, Math.round(colH * 0.94)], fill: "#181C26", stroke: "#334155", strokeWidth: 1 });
         themCard.parent = rig;
         themCard.transform.position.setValue([rx, 0]);
         themCard.transform.opacity.setValue(85);

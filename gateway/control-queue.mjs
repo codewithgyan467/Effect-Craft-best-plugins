@@ -6,6 +6,8 @@ export const ROOT = path.resolve(import.meta.dirname, "..");
 export const PUBLIC_DIR = path.join(ROOT, "preview-browser", "public");
 export const HUB_PATH = path.join(ROOT, "src", "scriptui", "EffectCraft Studio Hub.jsx");
 export const STARTER_DIR = path.join(ROOT, "assets", "media", "starter");
+export const TEXTURE_DIR = path.join(ROOT, "assets", "textures", "editorial");
+export const LUTS_DIR = path.join(ROOT, "assets", "luts");
 export const SFX_DIR = path.join(ROOT, "assets", "sfx");
 export const SFX_MAP_PATH = path.join(PUBLIC_DIR, "sfx-map.json");
 export const EXPORTS_DIR = path.join(ROOT, "exports");
@@ -225,9 +227,14 @@ export function resolveAutoSfxServer(presetId, category, customFile) {
 export function buildItemJsx(itemId, isPreview, vars = {}, autoSfx = null, customApplyCode = "") {
   const safeId = JSON.stringify(itemId);
   const label = JSON.stringify(isPreview ? `LivePreview · ${itemId}` : `StudioBrowser · ${itemId}`);
-  const cleanVars = { mediaDir: STARTER_DIR.replace(/\\/g, "/"), sfxDir: SFX_DIR.replace(/\\/g, "/") };
+  const cleanVars = {
+    mediaDir: STARTER_DIR.replace(/\\/g, "/"),
+    textureDir: TEXTURE_DIR.replace(/\\/g, "/"),
+    lutDir: LUTS_DIR.replace(/\\/g, "/"),
+    sfxDir: SFX_DIR.replace(/\\/g, "/")
+  };
   for (const [k, rawVal] of Object.entries(vars || {})) {
-    if (!/^[a-zA-Z0-9_]{1,40}$/.test(k) || k === "mediaDir") continue;
+    if (!/^[a-zA-Z0-9_]{1,40}$/.test(k) || k === "mediaDir" || k === "textureDir" || k === "lutDir" || k === "sfxDir") continue;
     if (typeof rawVal === "boolean" || (typeof rawVal === "number" && Number.isFinite(rawVal))) {
       cleanVars[k] = rawVal;
     } else if (typeof rawVal === "string") {
@@ -279,7 +286,12 @@ ${applyBody}
 
 export function buildToolJsx(undoTitle, toolCallJs) {
   return `
-var __STUDIO_VARS = { mediaDir: ${JSON.stringify(STARTER_DIR.replace(/\\/g, "/"))}, sfxDir: ${JSON.stringify(SFX_DIR.replace(/\\/g, "/"))} };
+var __STUDIO_VARS = {
+  mediaDir: ${JSON.stringify(STARTER_DIR.replace(/\\/g, "/"))},
+  textureDir: ${JSON.stringify(TEXTURE_DIR.replace(/\\/g, "/"))},
+  lutDir: ${JSON.stringify(LUTS_DIR.replace(/\\/g, "/"))},
+  sfxDir: ${JSON.stringify(SFX_DIR.replace(/\\/g, "/"))}
+};
 ${loadStudioCore()}
 app.beginUndoGroup(${JSON.stringify(undoTitle)});
 try {

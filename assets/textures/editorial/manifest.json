@@ -1,0 +1,74 @@
+[
+  {
+    "id": "tex_kraft_paper_wrinkled",
+    "file": "tex_kraft_paper_wrinkled.jpg",
+    "name": "Wrinkled Kraft Paper Backdrop",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "tex_archival_newsprint",
+    "file": "tex_archival_newsprint.jpg",
+    "name": "Aged Archival Newsprint Sheet",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "tex_torn_paper_edge_mask",
+    "file": "tex_torn_paper_edge_mask.png",
+    "name": "Organic Torn Paper Strip",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 480
+  },
+  {
+    "id": "tex_masking_tape_strip",
+    "file": "tex_masking_tape_strip.png",
+    "name": "Semi-Translucent Masking Tape",
+    "type": "image",
+    "license": "CC0",
+    "width": 640,
+    "height": 180
+  },
+  {
+    "id": "tex_35mm_film_gate_frame",
+    "file": "tex_35mm_film_gate_frame.png",
+    "name": "35mm Sprocket Film Gate Frame",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "tex_dust_scratches_overlay",
+    "file": "tex_dust_scratches_overlay.png",
+    "name": "Analog Dust & Scratches Overlay",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "tex_editorial_grid_dot",
+    "file": "tex_editorial_grid_dot.png",
+    "name": "Minimalist Swiss Dot Blueprint Grid",
+    "type": "image",
+    "license": "CC0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "tex_glass_frosted_noise",
+    "file": "tex_glass_frosted_noise.png",
+    "name": "Micro-Frosted Glass Acrylic Grain",
+    "type": "image",
+    "license": "CC0",
+    "width": 1024,
+    "height": 1024
+  }
+]

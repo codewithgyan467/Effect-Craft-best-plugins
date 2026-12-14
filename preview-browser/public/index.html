@@ -197,6 +197,7 @@
     <section class="controls media-controls">
       <div class="tabs">
         <button class="tab media-tab active" data-source="starter" type="button">Starter CC0 Pack (Offline)</button>
+        <button class="tab media-tab" data-source="textures" type="button">Editorial Textures (CC0)</button>
         <button class="tab media-tab" data-source="images" type="button">Search Openverse CC0 Photos</button>
         <button class="tab media-tab" data-source="videos" type="button">Search Public Domain Videos</button>
         <button class="tab media-tab" data-source="folder" type="button">My Local / Pinterest Folder</button>
@@ -207,10 +208,15 @@
       </div>
     </section>
 
-    <div id="folderBar" class="folder-bar hidden">
-      <span>Add any local folder (e.g., downloaded Pinterest board images &amp; MP4 clips):</span>
-      <input id="folderPathInput" type="text" placeholder="Paste full folder path, e.g. C:\Users\You\Pictures\Aesthetic" aria-label="Local media folder path" />
-      <button id="addFolderBtn" class="btn primary" type="button">Load Folder</button>
+    <div id="folderBar" class="folder-bar folder-bar-col hidden">
+      <div class="folder-bar-row">
+        <span>Add any local folder (scans subfolders recursively for JPG, PNG, WebP, MP4, WebM):</span>
+        <input id="folderPathInput" type="text" placeholder="Paste full folder path, e.g. C:\Users\You\Pictures\PinterestBoard" aria-label="Local media folder path" />
+        <button id="addFolderBtn" class="btn primary" type="button">Load Folder</button>
+        <button id="rescanMoodboardBtn" class="btn secondary" type="button">Rescan</button>
+        <button id="fillMoodboardSlotsBtn" class="btn primary-outline" type="button" title="Populate every media slot in the active template from your loaded moodboard images">Fill All Template Slots from Moodboard</button>
+      </div>
+      <div id="moodboardBookmarksRow" class="moodboard-bookmarks-row hidden"></div>
     </div>
 
     <div class="media-license-note">

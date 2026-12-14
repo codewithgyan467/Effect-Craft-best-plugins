@@ -1,6 +1,7 @@
 const CATEGORIES = ["All", "Templates", "Creator Styles", "Typography", "Motion & Rig", "Cinematography", "Trending & VFX", "Transitions"];
 const FAV_STORAGE_KEY = "ec_studio_favorites_v1";
 const RECENT_STORAGE_KEY = "ec_studio_recent_v1";
+const MOODBOARD_FOLDERS_KEY = "ec_studio_moodboard_folders_v1";
 const MAX_RECENT_ITEMS = 12;
 const PRO_SHOWCASE_HOOKS = {
   tpl_depth_photo_pop: { modId: "ai-sidecar", label: "Open in Local AI Sidecar (Depth Map)" },
@@ -28,6 +29,7 @@ const state = {
   touchedById: {},
   mediaSource: "starter",
   localMedia: [],
+  userFolders: [],
   remoteMedia: [],
   sfxItems: [],
   sfxOnline: [],
@@ -475,6 +477,18 @@ function renderCustomForm(item) {
       renderCustomForm(item);
     };
     el.customDynamicFields.appendChild(moreBtn);
+  }
+
+  const hasMediaSlots = fieldsToRender.some((f) => f.type === "media");
+  if (hasMediaSlots) {
+    const fillMbBtn = document.createElement("button");
+    fillMbBtn.type = "button";
+    fillMbBtn.id = "inspFillMoodboardBtn";
+    fillMbBtn.className = "btn primary-outline insp-fill-moodboard-btn";
+    fillMbBtn.textContent = "Fill All Template Slots from Moodboard";
+    fillMbBtn.title = "Auto-assign images from your Local Moodboard / Starter media into every media slot above";
+    fillMbBtn.onclick = () => fillAllTemplateSlotsFromMoodboard(item);
+    el.customDynamicFields.appendChild(fillMbBtn);
   }
 
   const hook = PRO_SHOWCASE_HOOKS[item.id];
@@ -1553,13 +1567,121 @@ function toggleOrbitRing(force) {
 async function loadLocalMedia() {
   const d = await fetch("/api/media/local").then((r) => r.json());
   state.localMedia = d.items || [];
+  state.userFolders = d.userFolders || [];
+  saveMoodboardFolders(state.userFolders);
+  renderMoodboardBookmarks();
   renderMediaGrid();
+}
+
+function saveMoodboardFolders(folders) {
+  try { localStorage.setItem(MOODBOARD_FOLDERS_KEY, JSON.stringify(Array.isArray(folders) ? folders : [])); } catch {}
+}
+
+async function syncSavedMoodboardFoldersOnBoot() {
+  try {
+    const raw = localStorage.getItem(MOODBOARD_FOLDERS_KEY);
+    const saved = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(saved) || saved.length === 0) return;
+    const known = new Set((state.userFolders || []).map((f) => String(f).toLowerCase()));
+    let added = false;
+    for (const fp of saved) {
+      if (typeof fp !== "string" || known.has(fp.toLowerCase())) continue;
+      const r = await fetch("/api/media/local-folder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folderPath: fp })
+      }).then((x) => x.json()).catch(() => null);
+      if (r && r.ok) {
+        state.localMedia = r.items || state.localMedia;
+        state.userFolders = r.userFolders || state.userFolders;
+        added = true;
+      }
+    }
+    if (added) renderMoodboardBookmarks();
+  } catch {}
+}
+
+function renderMoodboardBookmarks() {
+  const row = document.getElementById("moodboardBookmarksRow");
+  if (!row) return;
+  const folders = state.userFolders || [];
+  row.classList.toggle("hidden", folders.length === 0);
+  row.innerHTML = "";
+  for (const fp of folders) {
+    const chip = document.createElement("span");
+    chip.className = "moodboard-bookmark-chip";
+    const pickBtn = document.createElement("button");
+    pickBtn.type = "button";
+    pickBtn.textContent = fp;
+    pickBtn.title = `Focus folder: ${fp}`;
+    pickBtn.onclick = () => {
+      if (el.folderPathInput) el.folderPathInput.value = fp;
+      setStatus(`Selected moodboard folder: ${fp}`);
+    };
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.textContent = "x";
+    rmBtn.setAttribute("aria-label", `Remove ${fp}`);
+    rmBtn.title = "Remove bookmark";
+    rmBtn.onclick = async () => {
+      const r = await fetch("/api/media/folder/remove", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folderPath: fp })
+      }).then((x) => x.json());
+      if (r.ok) {
+        state.localMedia = r.items || [];
+        state.userFolders = r.userFolders || [];
+        saveMoodboardFolders(state.userFolders);
+        renderMoodboardBookmarks();
+        renderMediaGrid();
+      }
+    };
+    chip.appendChild(pickBtn);
+    chip.appendChild(rmBtn);
+    row.appendChild(chip);
+  }
+}
+
+function fillAllTemplateSlotsFromMoodboard(targetItem = null) {
+  const item = targetItem || state.selected;
+  if (!item) {
+    switchView("presets");
+    return setStatus("Select a multi-slot template first, then click Fill All Template Slots.", true);
+  }
+  const mediaFields = (item.schema || []).filter((f) => f.type === "media");
+  if (mediaFields.length === 0) {
+    return setStatus(`"${item.name}" has no swappable media slots.`, true);
+  }
+  const poolLocal = (state.localMedia || []).filter((m) => m.group === "local" && (m.type === "image" || m.type === "video"));
+  const poolFallback = (state.localMedia || []).filter((m) => (m.group === "starter" || m.group === "saved") && m.type === "image");
+  const pool = poolLocal.length > 0 ? poolLocal : poolFallback;
+  if (pool.length === 0) {
+    switchView("media");
+    return setStatus("Load a Local Moodboard folder first or use Starter assets.", true);
+  }
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  state.overridesById[item.id] = state.overridesById[item.id] || {};
+  let filled = 0;
+  mediaFields.forEach((f, idx) => {
+    const chosen = shuffled[idx % shuffled.length];
+    if (chosen && chosen.localPath) {
+      state.overridesById[item.id][f.key] = chosen.localPath;
+      markTouched(item.id, f.key);
+      filled++;
+    }
+  });
+  state.pinnedMedia = { title: shuffled[0].title, localPath: shuffled[0].localPath };
+  updatePinnedUi();
+  if (state.view !== "presets") switchView("presets");
+  renderCustomForm(item);
+  setStatus(`Filled ${filled} media slot(s) on "${item.name}" from ${poolLocal.length > 0 ? "Local Moodboard" : "Starter Pack"}.`);
 }
 
 async function searchRemoteMedia() {
   const q = el.mediaSearchInput.value.trim() || "neon tokyo";
   const kind = state.mediaSource === "videos" ? "video" : "image";
-  el.mediaGrid.innerHTML = `<div style="color:#93a0b8;padding:20px;">Searching verified CC0 / Public Domain ${kind}s for "${q}"...</div>`;
+  el.mediaGrid.innerHTML = `<div class="media-empty-note">Searching verified CC0 / Public Domain ${kind}s for "${q}"...</div>`;
   const d = await fetch(`/api/media/search?q=${encodeURIComponent(q)}&kind=${kind}`).then((r) => r.json());
   state.remoteMedia = d.results || [];
   renderMediaGrid();
@@ -1603,9 +1725,12 @@ async function handleMediaAction(item, actionOrImport) {
 
 function renderMediaGrid() {
   el.folderBar.classList.toggle("hidden", state.mediaSource !== "folder");
+  renderMoodboardBookmarks();
   let list = [];
   if (state.mediaSource === "starter") {
     list = state.localMedia.filter((m) => m.group === "starter" || m.group === "saved");
+  } else if (state.mediaSource === "textures") {
+    list = state.localMedia.filter((m) => m.group === "textures");
   } else if (state.mediaSource === "folder") {
     list = state.localMedia.filter((m) => m.group === "local");
   } else {
@@ -1614,7 +1739,7 @@ function renderMediaGrid() {
 
   el.mediaGrid.innerHTML = "";
   if (list.length === 0) {
-    el.mediaGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">${
+    el.mediaGrid.innerHTML = `<div class="media-empty-note">${
       state.mediaSource === "folder"
         ? "No local folder loaded yet. Paste a folder path above (JPG, PNG, WebP, MP4, WebM) and click Load Folder."
         : "No results matched. Try another aesthetic keyword like 'vintage', 'sunset', 'tokyo', or 'coffee'."
@@ -1820,7 +1945,7 @@ document.querySelectorAll(".media-tab").forEach((btn) => {
 });
 
 el.mediaSearchBtn.onclick = () => {
-  if (state.mediaSource === "starter" || state.mediaSource === "folder") {
+  if (state.mediaSource === "starter" || state.mediaSource === "textures" || state.mediaSource === "folder") {
     state.mediaSource = "images";
     document.querySelectorAll(".media-tab").forEach((b) => b.classList.toggle("active", b.dataset.source === "images"));
   }
@@ -1833,7 +1958,7 @@ el.mediaSearchInput.addEventListener("keydown", (e) => {
 el.addFolderBtn.onclick = async () => {
   const folderPath = el.folderPathInput.value.trim();
   if (!folderPath) return;
-  const r = await fetch("/api/media/folder", {
+  const r = await fetch("/api/media/local-folder", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ folderPath })
@@ -1841,8 +1966,17 @@ el.addFolderBtn.onclick = async () => {
   const d = await r.json();
   if (!d.ok) return alert(d.error || "Invalid folder");
   state.localMedia = d.items || [];
+  state.userFolders = d.userFolders || [];
+  saveMoodboardFolders(state.userFolders);
+  renderMoodboardBookmarks();
   renderMediaGrid();
+  setStatus(`Loaded ${state.localMedia.filter((m) => m.group === "local").length} file(s) from Local Moodboard.`);
 };
+
+const rescanMbBtn = document.getElementById("rescanMoodboardBtn");
+if (rescanMbBtn) rescanMbBtn.onclick = () => loadLocalMedia();
+const fillMbSlotsBtn = document.getElementById("fillMoodboardSlotsBtn");
+if (fillMbSlotsBtn) fillMbSlotsBtn.onclick = () => fillAllTemplateSlotsFromMoodboard();
 
 el.dropSampleBtn.onclick = async () => {
   const list = state.localMedia.length ? state.localMedia : (await fetch("/api/media/local").then((r) => r.json())).items || [];
@@ -2875,6 +3009,9 @@ async function init() {
   ]);
   state.items = catData.items || [];
   state.localMedia = localData.items || [];
+  state.userFolders = localData.userFolders || [];
+  await syncSavedMoodboardFoldersOnBoot();
+  renderMoodboardBookmarks();
   state.sfxItems = sfxLib.items || [];
   if (sfxMapData && sfxMapData.exact) state.sfxMap = sfxMapData;
   if (recipesData && (recipesData.recipes || recipesData.sandboxes)) state.recipesData = recipesData;

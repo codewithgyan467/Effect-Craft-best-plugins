@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.film-damage-16mm",
+  "name": "16mm Dust, Scratches & Gate Weave",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Deterministic frame-seeded vertical emulsion scratches, cellular dust and hairs, gate weave, flicker, and 16mm gate vignette.",
+  "params": [
+    {"id": "scratches", "name": "Scratch Density", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "dust", "name": "Dust & Hair Amount", "type": "slider", "default": 44, "min": 0, "max": 100, "decimals": 1},
+    {"id": "flicker", "name": "Exposure Flicker %", "type": "slider", "default": 22, "min": 0, "max": 100, "decimals": 1},
+    {"id": "weave", "name": "Gate Weave px", "type": "slider", "default": 2.4, "min": 0, "max": 15, "decimals": 1},
+    {"id": "vignette", "name": "Vignette", "type": "slider", "default": 42, "min": 0, "max": 100, "decimals": 1},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 19, "min": 1, "max": 999, "decimals": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

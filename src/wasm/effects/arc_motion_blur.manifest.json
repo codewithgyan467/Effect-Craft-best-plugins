@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.arc-motion-blur",
+  "name": "Curved Arc Motion Blur",
+  "category": "Blur",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Multi-tap accumulation smear sampled along a tapered quadratic Bezier arc with mirror, clamp, or wrap edges.",
+  "params": [
+    {"id": "amount", "name": "Blur Amount", "type": "slider", "default": 42, "min": 0, "max": 150, "sliderMax": 110, "decimals": 1},
+    {"id": "angle", "name": "Angle", "type": "angle", "default": 18},
+    {"id": "curvature", "name": "Arc Curvature", "type": "slider", "default": 48, "min": -100, "max": 100, "decimals": 1},
+    {"id": "taper", "name": "Taper", "type": "slider", "default": 45, "min": 0, "max": 100, "decimals": 1},
+    {"id": "samples", "name": "Quality Samples", "type": "slider", "default": 24, "min": 6, "max": 48, "decimals": 0},
+    {"id": "edge_mode", "name": "Edge Mode", "type": "popup", "options": ["Clamp Edge", "Mirror Tile", "Repeat Wrap"], "default": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

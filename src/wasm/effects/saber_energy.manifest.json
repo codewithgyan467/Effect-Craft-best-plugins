@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.saber-energy",
+  "name": "Saber Neon Energy & Tracery",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Video Copilot Saber & Tracery style white-hot glowing contour beams, plasma fire aura, and animated neon energy outlines.",
+  "params": [
+    {"id": "style", "name": "Energy Preset", "type": "popup", "options": ["Electric Saber", "Plasma Fire", "Neon Tracery", "Arc Lightning"], "default": 0},
+    {"id": "core_size", "name": "Core Width px", "type": "slider", "default": 5, "min": 1, "max": 22, "decimals": 1},
+    {"id": "glow_spread", "name": "Glow Spread %", "type": "slider", "default": 90, "min": 0, "max": 180, "decimals": 1},
+    {"id": "threshold", "name": "Contour Threshold %", "type": "slider", "default": 28, "min": 4, "max": 92, "decimals": 1},
+    {"id": "beam_color", "name": "Saber Color", "type": "color", "default": [0.18, 0.72, 1.0, 1.0]},
+    {"id": "flicker", "name": "Plasma Flicker %", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

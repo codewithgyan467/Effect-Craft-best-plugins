@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.anamorphic-streak",
+  "name": "Anamorphic Lens Streak",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Horizontal anamorphic optical streak flare across bright specular highlights.",
+  "params": [
+    {"id": "threshold", "name": "Highlight Threshold", "type": "slider", "default": 86, "min": 0, "max": 100, "decimals": 1},
+    {"id": "length", "name": "Streak Length", "type": "slider", "default": 110, "min": 2, "max": 300, "sliderMax": 200, "decimals": 1},
+    {"id": "intensity", "name": "Intensity", "type": "slider", "default": 95, "min": 0, "max": 300, "sliderMax": 220, "decimals": 1},
+    {"id": "vertical_soft", "name": "Vertical Softness", "type": "slider", "default": 1.6, "min": 0, "max": 20, "decimals": 1},
+    {"id": "tint", "name": "Flare Tint", "type": "color", "default": [0.24, 0.64, 1.0, 1.0]}
+  ]
+}

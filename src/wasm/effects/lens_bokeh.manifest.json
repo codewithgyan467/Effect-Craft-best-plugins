@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.lens-bokeh",
+  "name": "Camera Lens Blur & Shaped Bokeh",
+  "category": "Blur",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Iris-shaped optical bokeh disc convolution with highlight pre-boost and vertical tilt-shift focal falloff.",
+  "params": [
+    {"id": "radius", "name": "Blur Radius", "type": "slider", "default": 14, "min": 0, "max": 48, "sliderMax": 32, "decimals": 1},
+    {"id": "blades", "name": "Blade Count", "type": "popup", "options": ["Circular Smooth", "6-Blade Hexagon", "8-Blade Octagon"], "default": 1},
+    {"id": "rotation", "name": "Blade Rotation", "type": "angle", "default": 15},
+    {"id": "boost", "name": "Highlight Boost", "type": "slider", "default": 110, "min": 0, "max": 250, "sliderMax": 180, "decimals": 1},
+    {"id": "threshold", "name": "Highlight Threshold", "type": "slider", "default": 72, "min": 15, "max": 98, "decimals": 1},
+    {"id": "focus_y", "name": "Tilt-Shift Focus Y", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.vhs-crt",
+  "name": "VHS & CRT Signal",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Animated analog VHS tape tracking, chroma bleed, CRT scanlines, barrel curvature, and snow.",
+  "params": [
+    {"id": "scanlines", "name": "CRT Scanlines", "type": "slider", "default": 45, "min": 0, "max": 100, "decimals": 1},
+    {"id": "chroma_bleed", "name": "Chroma Bleed", "type": "slider", "default": 8, "min": 0, "max": 50, "decimals": 1},
+    {"id": "wobble", "name": "Tape Wobble", "type": "slider", "default": 4, "min": 0, "max": 30, "decimals": 1},
+    {"id": "tracking", "name": "Tracking Tear", "type": "slider", "default": 30, "min": 0, "max": 100, "decimals": 1},
+    {"id": "noise", "name": "Tape Noise", "type": "slider", "default": 14, "min": 0, "max": 100, "decimals": 1},
+    {"id": "warp", "name": "CRT Curvature", "type": "slider", "default": 16, "min": 0, "max": 100, "decimals": 1},
+    {"id": "speed", "name": "Animation Speed", "type": "slider", "default": 1.5, "min": 0, "max": 10, "decimals": 2}
+  ]
+}

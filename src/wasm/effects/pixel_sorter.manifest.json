@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.pixel-sorter",
+  "name": "Directional Threshold Pixel Sorter",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Rotational scanline threshold span detection sorting pixels by luminance, hue, saturation, or red channel.",
+  "params": [
+    {"id": "sort_key", "name": "Sort Key", "type": "popup", "options": ["Luminance", "Hue", "Saturation", "Red Channel"], "default": 0},
+    {"id": "thresh_low", "name": "Threshold Low", "type": "slider", "default": 22, "min": 0, "max": 100, "decimals": 1},
+    {"id": "thresh_high", "name": "Threshold High", "type": "slider", "default": 84, "min": 0, "max": 100, "decimals": 1},
+    {"id": "angle_deg", "name": "Sort Angle", "type": "angle", "default": 90},
+    {"id": "max_span", "name": "Max Span px", "type": "slider", "default": 160, "min": 8, "max": 1000, "sliderMax": 400, "decimals": 0},
+    {"id": "reverse", "name": "Reverse Toggle", "type": "popup", "options": ["Forward (Low -> High)", "Reverse (High -> Low)"], "default": 0},
+    {"id": "jitter", "name": "Random Jitter", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

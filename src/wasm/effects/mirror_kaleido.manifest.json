@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.mirror-kaleido",
+  "name": "Kaleidoscope & Mirror Tiles",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Symmetrical kaleidoscope mandala & dual/quad axis mirror reflections with smooth rotation drift.",
+  "params": [
+    {"id": "mode", "name": "Mirror Mode", "type": "popup", "options": ["Mirrored Quad (2x2)", "Horizontal Split Mirror", "Vertical Split Mirror", "Radial Kaleidoscope"], "default": 3},
+    {"id": "segments", "name": "Kaleido Segments", "type": "slider", "default": 6, "min": 2, "max": 16, "decimals": 0},
+    {"id": "angle", "name": "Rotation Angle", "type": "slider", "default": 0, "min": -360, "max": 360, "decimals": 1},
+    {"id": "zoom", "name": "Tile Zoom %", "type": "slider", "default": 100, "min": 40, "max": 250, "decimals": 1},
+    {"id": "drift", "name": "Auto Spin Speed", "type": "slider", "default": 15, "min": -100, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

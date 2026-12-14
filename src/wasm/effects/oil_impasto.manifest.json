@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "ecfx.oil-impasto",
+  "name": "Oil Paint & Brush Impasto",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Edge-preserving Kuwahara painterly oil brush filter smoothing textures into creamy gallery brush strokes.",
+  "params": [
+    {"id": "radius", "name": "Brush Stroke Size", "type": "slider", "default": 2, "min": 1, "max": 4, "decimals": 0},
+    {"id": "sat_boost", "name": "Paint Saturation %", "type": "slider", "default": 28, "min": -50, "max": 100, "decimals": 1},
+    {"id": "contrast", "name": "Brush Contrast %", "type": "slider", "default": 18, "min": 0, "max": 80, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

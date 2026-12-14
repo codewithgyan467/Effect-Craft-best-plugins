@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.hologram-hud",
+  "name": "Sci-Fi Hologram Projection",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Futuristic translucent hologram beam tinting with rolling phosphor scanlines, interference tear & edge boost.",
+  "params": [
+    {"id": "tint", "name": "Hologram Tint", "type": "color", "default": [0.16, 0.86, 1.0, 1.0]},
+    {"id": "scanlines", "name": "Scanlines %", "type": "slider", "default": 66, "min": 0, "max": 100, "decimals": 1},
+    {"id": "flicker", "name": "Beam Flicker %", "type": "slider", "default": 26, "min": 0, "max": 100, "decimals": 1},
+    {"id": "glitch", "name": "Signal Tear %", "type": "slider", "default": 20, "min": 0, "max": 100, "decimals": 1},
+    {"id": "rim_boost", "name": "Edge Boost %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

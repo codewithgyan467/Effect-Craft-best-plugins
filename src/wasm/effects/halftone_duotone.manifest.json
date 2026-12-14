@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.halftone-duotone",
+  "name": "Halftone Pop & Duotone",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Crisp rotated halftone dot screen combined with high-contrast pop-art duotone.",
+  "params": [
+    {"id": "dot_size", "name": "Dot Size", "type": "slider", "default": 9, "min": 2, "max": 60, "sliderMax": 32, "decimals": 1},
+    {"id": "angle", "name": "Screen Angle", "type": "angle", "default": 45},
+    {"id": "contrast", "name": "Contrast", "type": "slider", "default": 25, "min": -50, "max": 100, "decimals": 1},
+    {"id": "shadow_col", "name": "Shadow Ink", "type": "color", "default": [0.08, 0.05, 0.22, 1.0]},
+    {"id": "highlight_col", "name": "Highlight Paper", "type": "color", "default": [1.0, 0.88, 0.24, 1.0]},
+    {"id": "orig_mix", "name": "Original Color Mix", "type": "slider", "default": 15, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

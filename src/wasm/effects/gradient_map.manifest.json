@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.gradient-map",
+  "name": "Multi-Stop Colorama & Filmic Tone Map",
+  "category": "Color",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "4-stop luminance Colorama gradient mapper with curated palettes, phase cycling, and skin-hue protection.",
+  "params": [
+    {"id": "preset", "name": "Palette Preset", "type": "popup", "options": ["Custom 4-Stop", "Cyber Neon Duotone", "Vintage Chrome Split", "Thermal Infrared", "Obsidian Gold"], "default": 1},
+    {"id": "shadow_col", "name": "Shadow Color", "type": "color", "default": [0.04, 0.06, 0.16, 1.0]},
+    {"id": "mid_col", "name": "Mid Color", "type": "color", "default": [0.58, 0.14, 0.50, 1.0]},
+    {"id": "high_col", "name": "High Color", "type": "color", "default": [0.96, 0.44, 0.18, 1.0]},
+    {"id": "peak_col", "name": "Peak Color", "type": "color", "default": [1.0, 0.96, 0.84, 1.0]},
+    {"id": "phase", "name": "Phase Cycle", "type": "slider", "default": 0, "min": -100, "max": 100, "decimals": 1},
+    {"id": "skin_protect", "name": "Skin Protect %", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

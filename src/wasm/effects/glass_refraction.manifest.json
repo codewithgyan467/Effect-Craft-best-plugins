@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.glass-refraction",
+  "name": "Liquid Glass & Acrylic Displacer",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Procedural frosted, fluted, bubble, and faceted acrylic normal refraction with RGB chromatic dispersion and edge speculars.",
+  "params": [
+    {"id": "pattern", "name": "Glass Pattern", "type": "popup", "options": ["Frosted Morph", "Fluted Vertical Rib", "Bubble Lenticular", "Crystal Facet"], "default": 1},
+    {"id": "strength", "name": "Refraction Strength", "type": "slider", "default": 44, "min": 0, "max": 150, "sliderMax": 100, "decimals": 1},
+    {"id": "frosted", "name": "Frosted Blur", "type": "slider", "default": 16, "min": 0, "max": 60, "decimals": 1},
+    {"id": "dispersion", "name": "Chroma Dispersion", "type": "slider", "default": 36, "min": 0, "max": 100, "decimals": 1},
+    {"id": "specular", "name": "Edge Specular", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

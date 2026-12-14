@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.spill-lightwrap",
+  "name": "Chroma Spill Suppressor & Light-Wrap",
+  "category": "Color",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Suppresses green/blue/cyan chroma spill while preserving luma, and wraps ambient edge light around alpha cutouts.",
+  "params": [
+    {"id": "key_color", "name": "Key Color", "type": "popup", "options": ["Green Screen", "Blue Screen", "Cyan-Teal Screen"], "default": 0},
+    {"id": "suppress", "name": "Spill Suppress %", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1},
+    {"id": "luma_preserve", "name": "Luma Preserve %", "type": "slider", "default": 88, "min": 0, "max": 100, "decimals": 1},
+    {"id": "wrap_width", "name": "Light-Wrap Width px", "type": "slider", "default": 16, "min": 0, "max": 80, "decimals": 1},
+    {"id": "wrap_color", "name": "Wrap Color", "type": "color", "default": [0.88, 0.94, 1.0, 1.0]},
+    {"id": "wrap_intensity", "name": "Wrap Intensity %", "type": "slider", "default": 36, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

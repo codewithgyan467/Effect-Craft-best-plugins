@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.liquid-wave-warp",
+  "name": "Liquid Wave & Ripple Distort",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Animated concentric water ripples, dreamy heat waves, sine flag warp & chromatic liquid refraction.",
+  "params": [
+    {"id": "mode", "name": "Wave Pattern", "type": "popup", "options": ["Water Ripple", "Dreamy Heat Wave", "Flag Sine Warp", "Acid Psychedelic"], "default": 0},
+    {"id": "amp", "name": "Wave Strength %", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "freq", "name": "Wave Frequency", "type": "slider", "default": 8, "min": 1, "max": 32, "decimals": 1},
+    {"id": "speed", "name": "Flow Speed", "type": "slider", "default": 45, "min": 0, "max": 150, "decimals": 1},
+    {"id": "chroma", "name": "Refract Chroma %", "type": "slider", "default": 20, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

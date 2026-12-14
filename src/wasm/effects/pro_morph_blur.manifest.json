@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.pro-morph-blur",
+  "name": "Pro Morph Jelly & Spiral Cut",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "One-slider transition morph driver combining elastic jelly pinch, spiral twist vortex & directional zoom streaks.",
+  "params": [
+    {"id": "mode", "name": "Morph Style", "type": "popup", "options": ["Zoom Through", "Jelly Squash", "Spiral Twist", "Heartbeat Pump"], "default": 0},
+    {"id": "progress", "name": "Morph Progress %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "twist", "name": "Swirl Twist Angle", "type": "slider", "default": 45, "min": -180, "max": 180, "decimals": 1},
+    {"id": "blur_taps", "name": "Blur Streaks", "type": "slider", "default": 10, "min": 3, "max": 18, "decimals": 0},
+    {"id": "chroma", "name": "Chroma Rim %", "type": "slider", "default": 26, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

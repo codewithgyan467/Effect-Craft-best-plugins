@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.rgb-prism",
+  "name": "RGB Prism & Beat Shake",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Radial and directional RGB chromatic dispersion with beat impact shake.",
+  "params": [
+    {"id": "aberration", "name": "Chromatic Aberration", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "angle", "name": "Dispersion Angle", "type": "angle", "default": 15},
+    {"id": "radial", "name": "Radial Stretch", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "edge_glow", "name": "Edge Prism Glow", "type": "slider", "default": 25, "min": 0, "max": 100, "decimals": 1},
+    {"id": "shake", "name": "Beat Shake", "type": "slider", "default": 0, "min": 0, "max": 60, "decimals": 1},
+    {"id": "speed", "name": "Shake Speed", "type": "slider", "default": 12, "min": 0, "max": 40, "decimals": 1}
+  ]
+}

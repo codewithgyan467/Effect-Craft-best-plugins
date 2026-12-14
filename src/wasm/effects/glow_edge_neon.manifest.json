@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.glow-edge-neon",
+  "name": "Neon Cyber Edge Glow",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Extracts glowing outlines over dimmed footage using directional neon gradients and exponential bloom.",
+  "params": [
+    {"id": "palette", "name": "Neon Palette", "type": "popup", "options": ["Cyan / Pink", "Electric Gold / Lime", "Tokyo Amber / Blue", "Pure White Laser"], "default": 0},
+    {"id": "threshold", "name": "Edge Sensitivity", "type": "slider", "default": 20, "min": 0, "max": 80, "decimals": 1},
+    {"id": "glow_radius", "name": "Glow Spread", "type": "slider", "default": 10, "min": 0.5, "max": 50, "decimals": 1},
+    {"id": "intensity", "name": "Glow Boost %", "type": "slider", "default": 140, "min": 0, "max": 300, "decimals": 1},
+    {"id": "bg_keep", "name": "Keep Original %", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

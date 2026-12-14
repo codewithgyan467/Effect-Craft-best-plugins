@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.pixel-mosaic-blur",
+  "name": "Pixel Mosaic & Bit Dissolve",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Crisp square/anamorphic pixel mosaic blocks with optional color posterize and subtle game grid lines.",
+  "params": [
+    {"id": "block_size", "name": "Block Size", "type": "slider", "default": 18, "min": 1, "max": 96, "decimals": 1},
+    {"id": "aspect", "name": "Cell Aspect", "type": "slider", "default": 1.0, "min": 0.4, "max": 2.5, "decimals": 2},
+    {"id": "grid_border", "name": "Cell Grid Darken", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "levels", "name": "Color Steps", "type": "slider", "default": 24, "min": 2, "max": 64, "decimals": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

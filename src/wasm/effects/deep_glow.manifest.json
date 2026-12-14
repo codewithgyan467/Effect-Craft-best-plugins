@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.deep-glow",
+  "name": "Deep HDR Optical Glow",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Multi-octave inverse-square optical HDR glow pyramid with filmic highlight rolloff and chroma dispersion.",
+  "params": [
+    {"id": "threshold", "name": "Highlight Threshold", "type": "slider", "default": 62, "min": 0, "max": 100, "decimals": 1},
+    {"id": "radius", "name": "Glow Radius", "type": "slider", "default": 44, "min": 2, "max": 200, "sliderMax": 120, "decimals": 1},
+    {"id": "exposure", "name": "Exposure", "type": "slider", "default": 135, "min": 0, "max": 400, "sliderMax": 250, "decimals": 1},
+    {"id": "falloff", "name": "Falloff Curve", "type": "slider", "default": 60, "min": 10, "max": 100, "decimals": 1},
+    {"id": "chroma", "name": "Chroma Spread", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "aspect", "name": "Aspect Ratio", "type": "slider", "default": 100, "min": 30, "max": 200, "decimals": 1},
+    {"id": "unmult", "name": "Unmult Toggle", "type": "popup", "options": ["Composite Over Source", "Glow Only (Unmult Alpha)"], "default": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

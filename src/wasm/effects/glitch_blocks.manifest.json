@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.glitch-blocks",
+  "name": "Cyber Glitch & Pixel Sort",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Time-driven horizontal block displacement, bright pixel-sort streaks, and RGB tearing.",
+  "params": [
+    {"id": "amount", "name": "Glitch Amount", "type": "slider", "default": 42, "min": 0, "max": 100, "decimals": 1},
+    {"id": "block_size", "name": "Block Height", "type": "slider", "default": 24, "min": 2, "max": 120, "decimals": 0},
+    {"id": "sort_smear", "name": "Pixel Sort Smear", "type": "slider", "default": 35, "min": 0, "max": 100, "decimals": 1},
+    {"id": "color_split", "name": "RGB Split", "type": "slider", "default": 16, "min": 0, "max": 60, "decimals": 1},
+    {"id": "speed", "name": "Speed (fps)", "type": "slider", "default": 14, "min": 0, "max": 30, "decimals": 1},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 7, "min": 0, "max": 100, "decimals": 0}
+  ]
+}

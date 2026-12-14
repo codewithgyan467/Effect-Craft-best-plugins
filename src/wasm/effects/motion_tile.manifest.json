@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.motion-tile",
+  "name": "Seamless Motion Tile & Edge Mirror",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Modulo UV mirror and wrap edge tiling with phase offset and seam feathering to eliminate black borders during camera shakes.",
+  "params": [
+    {"id": "mode", "name": "Tile Mode", "type": "popup", "options": ["Mirror Edge", "Repeat Wrap", "Clamp Extend"], "default": 0},
+    {"id": "scale_x", "name": "Tile Scale X %", "type": "slider", "default": 135, "min": 25, "max": 400, "decimals": 1},
+    {"id": "scale_y", "name": "Tile Scale Y %", "type": "slider", "default": 135, "min": 25, "max": 400, "decimals": 1},
+    {"id": "phase_x", "name": "Phase X %", "type": "slider", "default": 0, "min": -200, "max": 200, "decimals": 1},
+    {"id": "phase_y", "name": "Phase Y %", "type": "slider", "default": 0, "min": -200, "max": 200, "decimals": 1},
+    {"id": "feather", "name": "Edge Feather", "type": "slider", "default": 6, "min": 0, "max": 50, "decimals": 1}
+  ]
+}

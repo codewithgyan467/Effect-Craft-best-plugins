@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.sapphire-glint",
+  "name": "Sapphire Star Glints & Rays",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Boris FX Sapphire S_Glint style optical star-point diffraction spikes, diamond glints & iridescent specular shimmer.",
+  "params": [
+    {"id": "rays_mode", "name": "Glint Star Geometry", "type": "popup", "options": ["4-Point Star", "6-Point Iris", "8-Point Cinema", "Diamond Cross"], "default": 0},
+    {"id": "threshold", "name": "Highlight Threshold %", "type": "slider", "default": 76, "min": 35, "max": 98, "decimals": 1},
+    {"id": "ray_length", "name": "Spike Reach px", "type": "slider", "default": 24, "min": 4, "max": 60, "decimals": 1},
+    {"id": "intensity", "name": "Glint Brightness %", "type": "slider", "default": 145, "min": 0, "max": 250, "decimals": 1},
+    {"id": "tint_color", "name": "Glint Tint", "type": "color", "default": [0.72, 0.90, 1.0, 1.0]},
+    {"id": "rotation", "name": "Glint Rotation Angle", "type": "angle", "default": 18}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "effectcraft-studio-suite",
+  "version": "1.0.0",
+  "description": "All-in-one open-source WASM effect plug-ins, 1-click ScriptUI Hub, and CapCut-style Visual Preview Browser for EffectCraft.",
+  "main": "preview-browser/server.mjs",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build:scriptui": "node scripts/sync-scriptui.mjs",
+    "build:previews": "node scripts/generate-previews.mjs",
+    "build:sfx": "node scripts/generate-sfx.mjs",
+    "build": "npm run build:wasm && npm run build:sfx && npm run build:scriptui && npm run build:previews",
+    "browser": "node preview-browser/server.mjs"
+  },
+  "keywords": [
+    "effectcraft",
+    "wasm",
+    "plugins",
+    "motion-graphics",
+    "vfx"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "assemblyscript": "^0.28.21",
+    "wabt": "^1.0.39"
+  }
+}

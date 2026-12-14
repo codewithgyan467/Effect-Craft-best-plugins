@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.cine-grade",
+  "name": "Cinema Split-Tone & Bleach",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "One-effect cinematic film look: split-toning, bleach bypass, S-curve contrast, and vignette.",
+  "params": [
+    {"id": "preset", "name": "Look Preset", "type": "popup", "options": ["Custom", "Kodak 2383 Warm", "Teal & Orange", "Moody Noir", "Pastel Indie", "Cyber Neon"], "default": 1},
+    {"id": "bleach", "name": "Bleach Bypass", "type": "slider", "default": 22, "min": 0, "max": 100, "decimals": 1},
+    {"id": "contrast", "name": "Film Contrast", "type": "slider", "default": 20, "min": -50, "max": 100, "decimals": 1},
+    {"id": "shadow_tint", "name": "Shadow Tint", "type": "color", "default": [0.06, 0.18, 0.28, 1.0]},
+    {"id": "highlight_tint", "name": "Highlight Tint", "type": "color", "default": [1.0, 0.85, 0.65, 1.0]},
+    {"id": "vignette", "name": "Anamorphic Vignette", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

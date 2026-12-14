@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.light-sweep",
+  "name": "Pro Light Sweep",
+  "category": "KineType",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Sweeps a metallic or neon specular light reflection across typography, logos, UI cards, and footage with edge shimmer.",
+  "params": [
+    {"id": "sweep_center", "name": "Sweep Center %", "type": "slider", "default": 50, "min": -50, "max": 150, "decimals": 1},
+    {"id": "angle_deg", "name": "Beam Angle", "type": "angle", "default": 28},
+    {"id": "width", "name": "Beam Width %", "type": "slider", "default": 24, "min": 4, "max": 85, "decimals": 1},
+    {"id": "intensity", "name": "Sweep Intensity %", "type": "slider", "default": 140, "min": 0, "max": 250, "decimals": 1},
+    {"id": "sweep_color", "name": "Sweep Tint", "type": "color", "default": [1.0, 0.94, 0.78, 1.0]},
+    {"id": "edge_highlight", "name": "Edge Specular %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

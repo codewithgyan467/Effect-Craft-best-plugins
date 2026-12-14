@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.ascii-matrix",
+  "name": "Matrix Code Terminal",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Retro cyber terminal & cascading Matrix phosphor glyph rasterizer with brightness-mapped micro blocks.",
+  "params": [
+    {"id": "palette", "name": "Terminal Palette", "type": "popup", "options": ["Matrix Emerald", "Cyber Cyan", "Amber Phosphor", "Monochrome Crisp"], "default": 0},
+    {"id": "cell_size", "name": "Glyph Size px", "type": "slider", "default": 10, "min": 4, "max": 28, "decimals": 0},
+    {"id": "rain_speed", "name": "Code Rain Speed", "type": "slider", "default": 42, "min": 0, "max": 120, "decimals": 1},
+    {"id": "contrast", "name": "Glyph Contrast %", "type": "slider", "default": 35, "min": 0, "max": 100, "decimals": 1},
+    {"id": "orig_mix", "name": "Original Image %", "type": "slider", "default": 12, "min": 0, "max": 80, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

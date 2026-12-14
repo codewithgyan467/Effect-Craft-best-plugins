@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.film-halation",
+  "name": "Film Halation & Bloom",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Physical red-orange film halation glow around highlights with subtle organic grain.",
+  "params": [
+    {"id": "threshold", "name": "Highlight Threshold", "type": "slider", "default": 70, "min": 0, "max": 100, "decimals": 1},
+    {"id": "radius", "name": "Halation Radius", "type": "slider", "default": 28, "min": 1, "max": 150, "sliderMax": 80, "decimals": 1},
+    {"id": "warmth", "name": "Red-Orange Warmth", "type": "slider", "default": 80, "min": 0, "max": 100, "decimals": 1},
+    {"id": "intensity", "name": "Intensity", "type": "slider", "default": 120, "min": 0, "max": 300, "sliderMax": 200, "decimals": 1},
+    {"id": "grain", "name": "Film Grain", "type": "slider", "default": 6, "min": 0, "max": 50, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

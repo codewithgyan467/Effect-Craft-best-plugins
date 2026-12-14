@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.long-shadow",
+  "name": "2D Directional & Radial Long Shadow",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Directional or radial vanishing-point alpha long shadow with gradient color transition and smooth falloff.",
+  "params": [
+    {"id": "mode", "name": "Shadow Mode", "type": "popup", "options": ["Directional Angle", "Radial Vanishing Point"], "default": 0},
+    {"id": "angle_deg", "name": "Angle / Origin", "type": "angle", "default": 135},
+    {"id": "length_px", "name": "Length px", "type": "slider", "default": 54, "min": 0, "max": 220, "sliderMax": 150, "decimals": 1},
+    {"id": "softness", "name": "Softness", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "start_color", "name": "Start Color", "type": "color", "default": [0.05, 0.07, 0.14, 1.0]},
+    {"id": "end_color", "name": "End Color", "type": "color", "default": [0.36, 0.15, 0.72, 1.0]},
+    {"id": "decay", "name": "Opacity Decay", "type": "slider", "default": 72, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

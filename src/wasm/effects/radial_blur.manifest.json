@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.radial-blur",
+  "name": "Radial Zoom & Spin Blur",
+  "category": "Blur",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "High-speed multi-tap radial Zoom Burst or Spin Vortex optical motion blur anchored at any focus center.",
+  "params": [
+    {"id": "mode", "name": "Blur Mode", "type": "popup", "options": ["Zoom Burst", "Spin Vortex"], "default": 0},
+    {"id": "amount", "name": "Blur Strength %", "type": "slider", "default": 36, "min": 0, "max": 100, "decimals": 1},
+    {"id": "center_x", "name": "Center X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "center_y", "name": "Center Y %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "samples", "name": "Quality Samples", "type": "slider", "default": 14, "min": 4, "max": 24, "decimals": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

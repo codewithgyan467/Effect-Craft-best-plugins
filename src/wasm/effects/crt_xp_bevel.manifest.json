@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.crt-xp-bevel",
+  "name": "Retro 90s LCD & Dither",
+  "category": "Retro UI",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Ordered 4x4 Bayer dithering, 16-bit desktop color quantization, and subtle LCD subpixel grid.",
+  "params": [
+    {"id": "dither", "name": "Bayer Dither", "type": "slider", "default": 55, "min": 0, "max": 100, "decimals": 1},
+    {"id": "color_levels", "name": "Color Levels", "type": "slider", "default": 6, "min": 2, "max": 32, "sliderMax": 16, "decimals": 0},
+    {"id": "pixel_grid", "name": "LCD Pixel Grid", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "pixel_scale", "name": "Pixel Size", "type": "slider", "default": 2, "min": 1, "max": 12, "decimals": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

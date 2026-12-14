@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.kolder-glow",
+  "name": "Sun-Kissed Travel Light Leak",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Sam Kolder style golden corner light-leak wash with soft dreamy highlight glow.",
+  "params": [
+    {"id": "leak_amount", "name": "Light Leak Intensity", "type": "slider", "default": 58, "min": 0, "max": 150, "decimals": 1},
+    {"id": "bloom_amount", "name": "Dreamy Bloom", "type": "slider", "default": 65, "min": 0, "max": 150, "decimals": 1},
+    {"id": "leak_color", "name": "Leak Warmth", "type": "color", "default": [1.0, 0.56, 0.16, 1.0]},
+    {"id": "drift_speed", "name": "Leak Drift Speed", "type": "slider", "default": 1.2, "min": 0, "max": 8, "decimals": 2},
+    {"id": "angle", "name": "Corner Angle", "type": "angle", "default": 35}
+  ]
+}

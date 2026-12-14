@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.paper-collage",
+  "name": "Mixed Media Paper & Ink",
+  "category": "Mixed Media",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Vox/Johnny Harris style vintage paper texture, print quantization, and warm newsprint tone.",
+  "params": [
+    {"id": "paper_grain", "name": "Paper Fiber Grain", "type": "slider", "default": 34, "min": 0, "max": 100, "decimals": 1},
+    {"id": "posterize", "name": "Print Ink Levels", "type": "slider", "default": 12, "min": 3, "max": 64, "sliderMax": 24, "decimals": 0},
+    {"id": "warmth", "name": "Vintage Paper Warmth", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "vignette", "name": "Paper Edge Burn", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "fps_jitter", "name": "Animated Texture (fps)", "type": "slider", "default": 8, "min": 0, "max": 24, "decimals": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

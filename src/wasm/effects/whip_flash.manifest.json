@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.whip-flash",
+  "name": "Whip Zoom & Flash",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "One-slider CapCut-style speed-zoom or directional whip blur with RGB burst and impact flash.",
+  "params": [
+    {"id": "progress", "name": "Transition Intensity", "type": "slider", "default": 45, "min": 0, "max": 100, "decimals": 1},
+    {"id": "direction", "name": "Mode", "type": "popup", "options": ["Zoom In", "Zoom Out", "Whip Left", "Whip Right", "Whip Up", "Whip Down"], "default": 0},
+    {"id": "blur_strength", "name": "Motion Blur", "type": "slider", "default": 85, "min": 0, "max": 200, "decimals": 1},
+    {"id": "flash_boost", "name": "Impact Flash", "type": "slider", "default": 60, "min": 0, "max": 200, "decimals": 1},
+    {"id": "rgb_split", "name": "RGB Burst", "type": "slider", "default": 16, "min": 0, "max": 60, "decimals": 1},
+    {"id": "center", "name": "Zoom Center", "type": "point", "default": [0.5, 0.5]}
+  ]
+}

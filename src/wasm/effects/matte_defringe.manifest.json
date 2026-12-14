@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.matte-defringe",
+  "name": "Alpha Choker & Edge De-Fringe",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Separable sub-pixel matte choker with opaque core color bleeding into semi-transparent edges to strip rotoscope halos.",
+  "params": [
+    {"id": "choke_px", "name": "Choke px", "type": "slider", "default": -1.8, "min": -12, "max": 12, "decimals": 1},
+    {"id": "softness", "name": "Edge Softness", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "inpaint_radius", "name": "Color Inpaint Radius", "type": "slider", "default": 4.5, "min": 0, "max": 16, "decimals": 1},
+    {"id": "edge_gamma", "name": "Edge Gamma", "type": "slider", "default": 1.15, "min": 0.25, "max": 3.0, "decimals": 2},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

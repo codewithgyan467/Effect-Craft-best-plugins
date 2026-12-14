@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.fisheye-lens",
+  "name": "Fisheye 90s Skate Lens",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Barrel / pincushion ultra-wide 8mm lens distortion with radial chromatic fringe and edge vignette.",
+  "params": [
+    {"id": "distortion", "name": "Distortion", "type": "slider", "default": 65, "min": -80, "max": 140, "decimals": 1},
+    {"id": "zoom", "name": "Zoom Trim %", "type": "slider", "default": 106, "min": 60, "max": 200, "decimals": 1},
+    {"id": "chroma", "name": "Edge Chroma", "type": "slider", "default": 12, "min": 0, "max": 50, "decimals": 1},
+    {"id": "vignette", "name": "Lens Vignette", "type": "slider", "default": 36, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

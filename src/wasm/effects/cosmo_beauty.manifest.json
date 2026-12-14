@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.cosmo-beauty",
+  "name": "Cosmo II Skin & Portrait Retouch",
+  "category": "Beauty",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Magic Bullet Cosmo style skin-hue weighted bilateral softener preserving fine eye/hair details with flattering skin warmth.",
+  "params": [
+    {"id": "smoothness", "name": "Skin Smoothness %", "type": "slider", "default": 54, "min": 0, "max": 100, "decimals": 1},
+    {"id": "warmth", "name": "Golden Complexion", "type": "slider", "default": 22, "min": -50, "max": 80, "decimals": 1},
+    {"id": "detail_keep", "name": "Micro Detail Preserve %", "type": "slider", "default": 68, "min": 0, "max": 100, "decimals": 1},
+    {"id": "glow_soft", "name": "Soft Highlight Glow %", "type": "slider", "default": 22, "min": 0, "max": 100, "decimals": 1},
+    {"id": "skin_sensitivity", "name": "Skin Hue Focus %", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.rim-light-3d",
+  "name": "Alpha Normal-Map 3D Relighting",
+  "category": "Light",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Computes smoothed alpha/luminance surface normals via Sobel filter for Blinn-Phong specular rim relighting.",
+  "params": [
+    {"id": "light_x", "name": "Light X %", "type": "slider", "default": 20, "min": 0, "max": 100, "decimals": 1},
+    {"id": "light_y", "name": "Light Y %", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "light_z", "name": "Light Depth Z", "type": "slider", "default": 65, "min": 10, "max": 200, "decimals": 1},
+    {"id": "bevel", "name": "Bevel Depth", "type": "slider", "default": 54, "min": 4, "max": 100, "decimals": 1},
+    {"id": "shininess", "name": "Specular Shininess", "type": "slider", "default": 68, "min": 4, "max": 128, "decimals": 1},
+    {"id": "rim_color", "name": "Rim Color", "type": "color", "default": [0.22, 0.78, 1.0, 1.0]},
+    {"id": "ambient", "name": "Ambient Fill", "type": "slider", "default": 82, "min": 0, "max": 150, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EffectCraft Studio — Viral Reels Browser & Media Board</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>EffectCraft Studio Browser</h1>
+        <p class="subtitle">Viral Reels Templates · 1-Click VFX · Open-Source CC0 Media Board</p>
+      </div>
+    </div>
+
+    <div class="view-switch">
+      <button id="viewPresetsBtn" class="switch-btn active">Looks &amp; Templates</button>
+      <button id="viewRecipesBtn" class="switch-btn">Edit Recipes</button>
+      <button id="viewRhythmBtn" class="switch-btn">Timing &amp; Rhythm</button>
+      <button id="viewCamRotoBtn" class="switch-btn">Camera &amp; Cutout</button>
+      <button id="viewSfxBtn" class="switch-btn">Audio &amp; SFX</button>
+      <button id="viewCapsBtn" class="switch-btn">Auto Captions</button>
+      <button id="viewExportBtn" class="switch-btn">Export</button>
+      <button id="viewMogrtBtn" class="switch-btn">Saved Packs</button>
+      <button id="viewMediaBtn" class="switch-btn">Media Board</button>
+    </div>
+
+    <div class="toolbar">
+      <div id="connBadge" class="badge disconnected">Checking EffectCraft...</div>
+      <button id="brandKitToggleBtn" class="btn secondary" title="Show/hide Project Brand Kit (font, primary &amp; accent colors)">Brand Kit</button>
+      <button id="autoSfxBtn" class="btn secondary" title="Automatically drop matched CC0 SFX whenever you apply a template, transition, or title">Auto-SFX: ON</button>
+      <button id="toolsToggleBtn" class="btn secondary" title="Open Draft Mode, Tidy Timeline, Safe Zones, Aspect Converter &amp; Health Check">Studio Tools</button>
+      <button id="easyModeBtn" class="btn secondary" title="Switch between Simple beginner controls and full Pro sliders">Mode: Simple</button>
+      <button id="orbitBtn" class="btn secondary" title="Open quick-launch wheel (Hotkey: O)">Quick Ring (O)</button>
+      <button id="dropSampleBtn" class="btn secondary" title="Drop a bundled CC0 photo/video into your active EffectCraft comp">Drop Sample Clip</button>
+      <button id="loadPluginsBtn" class="btn secondary" title="Load all 45 compiled .wasm plug-ins into EffectCraft">Load .wasm (45)</button>
+      <button id="undoBtn" class="btn secondary" title="Undo last applied template/effect in EffectCraft">Undo</button>
+    </div>
+  </header>
+
+  <div class="guide-ribbon">
+    <span id="compInfoText" class="guide-step">Checking active EffectCraft composition...</span>
+    <span class="guide-sep">/</span>
+    <span class="guide-tip">1. Pick a recipe or preset  ·  2. Tune in Simple mode  ·  3. Apply to Comp</span>
+    <div id="draftActivePill" class="draft-pill hidden">
+      <span>DRAFT MODE ACTIVE — Turn off before export</span>
+      <button id="draftOffQuickBtn" class="mini-clear" type="button" title="Restore full resolution &amp; effects">Turn Off</button>
+    </div>
+    <div id="pinnedMediaPill" class="pinned-pill hidden">
+      <span>Pinned Media: <strong id="pinnedMediaName">None</strong></span>
+      <button id="clearPinnedBtn" class="mini-clear" title="Revert to default starter media">x</button>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE PROJECT BRAND KIT TOOLBAR -->
+  <div id="brandKitBar" class="studio-subbar hidden">
+    <div class="subbar-group">
+      <strong class="subbar-title">Project Brand Kit</strong>
+      <label class="subbar-fld">Font
+        <select id="brandFontSel">
+          <option value="Inter">Inter</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Impact">Impact</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Poppins">Poppins</option>
+          <option value="Bebas Neue">Bebas Neue</option>
+          <option value="Space Grotesk">Space Grotesk</option>
+          <option value="Courier New">Courier New</option>
+          <option value="Arial Black">Arial Black</option>
+          <option value="__custom__">Custom Font...</option>
+        </select>
+      </label>
+      <input id="brandFontCustom" class="subbar-input hidden" type="text" placeholder="Type font family..." />
+      <label class="subbar-fld">Primary <input id="brandPrimaryCol" type="color" value="#F8FAFC" /><span id="brandPrimaryHex" class="hex-tag">#F8FAFC</span></label>
+      <label class="subbar-fld">Accent <input id="brandAccentCol" type="color" value="#38BDF8" /><span id="brandAccentHex" class="hex-tag">#38BDF8</span></label>
+      <label class="subbar-fld">Auto-SFX Vol <strong id="autoSfxGainLbl">-6 dB</strong><input id="autoSfxGainRange" type="range" min="-24" max="3" step="1" value="-6" /></label>
+      <label class="s-toggle-row" style="gap:6px;"><input id="brandApplyChk" type="checkbox" /><span>Apply Brand Kit to Presets</span></label>
+      <button id="brandResetBtn" class="mini-reset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE STUDIO TOOLS & GUARDRAILS BAR -->
+  <div id="studioToolsBar" class="studio-subbar tools-subbar hidden">
+    <div class="subbar-group">
+      <strong class="subbar-title">Studio Tools &amp; Guardrails</strong>
+      <button id="toolDraftBtn" class="btn secondary" type="button">Draft Mode: OFF</button>
+      <button id="toolTidyBtn" class="btn secondary" type="button">Tidy Timeline</button>
+      <label class="s-toggle-row" style="gap:5px;"><input id="toolTidyTrimChk" type="checkbox" checked /><span>Trim Dead Tails</span></label>
+      <span class="guide-sep">|</span>
+      <label class="subbar-fld">Safe Zone
+        <select id="toolSafeZoneSel">
+          <option value="Off">Off (Hide Guides)</option>
+          <option value="Reels / Shorts (9:16)">Reels / Shorts (9:16)</option>
+          <option value="TikTok (9:16)">TikTok (9:16)</option>
+          <option value="YouTube Title Safe (16:9)">YouTube Title Safe (16:9)</option>
+          <option value="Square Post (1:1)">Square Post (1:1)</option>
+        </select>
+      </label>
+      <button id="toolSafeZoneBtn" class="btn secondary" type="button">Set Guide</button>
+      <span class="guide-sep">|</span>
+      <span class="subbar-lbl">Convert Aspect:</span>
+      <button class="btn secondary aspect-btn" data-aspect="16:9" type="button">16:9</button>
+      <button class="btn secondary aspect-btn" data-aspect="9:16" type="button">9:16</button>
+      <button class="btn secondary aspect-btn" data-aspect="1:1" type="button">1:1</button>
+      <button class="btn secondary aspect-btn" data-aspect="4:5" type="button">4:5</button>
+      <span class="guide-sep">|</span>
+      <button id="toolHealthBtn" class="btn primary-outline" type="button">Fix My Comp (Health Check)</button>
+    </div>
+    <div id="healthPanel" class="health-panel hidden">
+      <div class="health-head">
+        <strong id="healthSummaryLbl">Scanning composition...</strong>
+        <button id="healthFixAllBtn" class="btn primary" type="button">1-Click Fix All</button>
+        <button id="healthCloseBtn" class="mini-reset" type="button">Close</button>
+      </div>
+      <div id="healthIssueList" class="health-list"></div>
+    </div>
+  </div>
+
+  <!-- PRESETS & TEMPLATES VIEW -->
+  <section id="presetsView" class="view-pane">
+    <section class="controls">
+      <div id="catTabs" class="tabs"></div>
+      <input id="searchInput" class="search" type="search" placeholder="Search polaroid, receipt, podcast, x post, fisheye, thermal, wong kar wai, vox, xp..." />
+    </section>
+
+    <main class="workspace">
+      <section class="grid-pane">
+        <div id="cardGrid" class="card-grid"></div>
+      </section>
+
+      <aside class="inspector">
+        <div class="insp-head">
+          <div class="insp-badges">
+            <span id="inspCat" class="pill">Select Preset</span>
+            <span id="inspRole" class="role-pill">Ready</span>
+          </div>
+          <h2 id="inspTitle">Hover any card to watch animation</h2>
+          <p id="inspDesc" class="insp-desc">Pick a card on the left. Hover thumbnails to watch rendered EffectCraft frames. Customize every text, color, slider, and media slot below.</p>
+        </div>
+
+        <div class="preview-stage">
+          <div id="splitBox" class="split-box">
+            <img id="previewBefore" alt="Before preview" />
+            <div id="afterWrap" class="after-wrap">
+              <img id="previewAfter" alt="After preview" />
+            </div>
+            <div id="splitLine" class="split-line">
+              <span class="split-handle">||</span>
+            </div>
+            <span class="tag left">BEFORE</span>
+            <span class="tag right">AFTER</span>
+          </div>
+          <div class="stage-controls">
+            <label for="splitRange">Before / After Split</label>
+            <input id="splitRange" type="range" min="0" max="100" value="55" />
+          </div>
+        </div>
+
+        <details id="guideBox" class="guide-box" open>
+          <summary class="guide-summary">Detailed Breakdown &amp; Creator Guide</summary>
+          <div class="guide-body">
+            <div class="guide-item"><span class="g-k">What It Does</span><p id="guideSummary">—</p></div>
+            <div class="guide-item"><span class="g-k">Builds / Layers</span><p id="guideLayers">—</p></div>
+            <div class="guide-item"><span class="g-k">How To Customize</span><p id="guideHow">—</p></div>
+            <div class="guide-item tip"><span class="g-k">Creator Pro Tip</span><p id="guideTip">—</p></div>
+          </div>
+        </details>
+
+        <div id="customBox" class="custom-box">
+          <div class="custom-head">
+            <span class="custom-title">Customize (<span id="customCount">0</span> controls)</span>
+            <div style="display:flex;gap:5px;">
+              <button id="saveMogrtBtn" class="mini-reset" type="button" title="Save these custom settings as a reusable 1-click preset">Save Pack</button>
+              <button id="resetCustomBtn" class="mini-reset" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="customDynamicFields" class="custom-fields"></div>
+        </div>
+
+        <div class="insp-actions">
+          <button id="livePreviewBtn" class="btn primary-outline">Preview on Clip</button>
+          <button id="applyBtn" class="btn primary">Apply to Comp</button>
+        </div>
+        <div id="statusBar" class="status-bar">Ready.</div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- AESTHETIC MEDIA BOARD VIEW -->
+  <section id="mediaView" class="view-pane hidden">
+    <section class="controls media-controls">
+      <div class="tabs">
+        <button class="tab media-tab active" data-source="starter">Starter CC0 Pack (Offline)</button>
+        <button class="tab media-tab" data-source="images">Search Openverse CC0 Photos</button>
+        <button class="tab media-tab" data-source="videos">Search Public Domain Videos</button>
+        <button class="tab media-tab" data-source="folder">My Local / Pinterest Folder</button>
+      </div>
+      <div class="media-search-wrap">
+        <input id="mediaSearchInput" class="search" type="search" placeholder="Search vibe: neon tokyo, vintage camera, dark academia, sunset..." value="neon tokyo" />
+        <button id="mediaSearchBtn" class="btn primary">Search CC0</button>
+      </div>
+    </section>
+
+    <div id="folderBar" class="folder-bar hidden">
+      <span>Add any local folder (e.g., downloaded Pinterest board images &amp; MP4 clips):</span>
+      <input id="folderPathInput" type="text" placeholder="Paste full folder path, e.g. C:\Users\You\Pictures\Aesthetic" />
+      <button id="addFolderBtn" class="btn primary">Load Folder</button>
+    </div>
+
+    <div class="media-license-note">
+      Note: Standard Pinterest uploads carry third-party copyrights, so web search here pulls verified <strong>CC0 &amp; Public Domain</strong> photos/videos (Openverse, Wikimedia Commons, Internet Archive). Use <strong>My Local / Pinterest Folder</strong> to load files already saved on your PC.
+    </div>
+
+    <section class="media-scroll">
+      <div id="mediaGrid" class="masonry-grid"></div>
+    </section>
+  </section>
+
+  <!-- SOUNDKIT SFX STUDIO VIEW -->
+  <section id="sfxView" class="view-pane hidden">
+    <section class="controls">
+      <div id="sfxCatTabs" class="tabs">
+        <button class="tab sfx-tab active" data-cat="All">All SFX</button>
+        <button class="tab sfx-tab" data-cat="Camera &amp; Tech">Camera &amp; Tech</button>
+        <button class="tab sfx-tab" data-cat="Doc &amp; Paper">Doc &amp; Paper</button>
+        <button class="tab sfx-tab" data-cat="VFX &amp; Glow">VFX &amp; Glow</button>
+        <button class="tab sfx-tab" data-cat="Meme &amp; Comedy">Meme &amp; Comedy</button>
+        <button class="tab sfx-tab" data-cat="Hindi / Desi Vibes">Hindi / Desi Vibes</button>
+        <button class="tab sfx-tab" data-cat="Whoosh &amp; Impact">Whoosh &amp; Impact</button>
+        <button class="tab sfx-tab" data-cat="Online CC0">Free Online CC0</button>
+        <button class="tab sfx-tab" data-cat="My SFX Folder">My SFX Folder</button>
+      </div>
+      <div class="sfx-top-controls">
+        <label>Volume: <strong id="sfxGainLbl">-3 dB</strong><input id="sfxGainRange" type="range" min="-24" max="6" step="1" value="-3" /></label>
+        <label>Start Shift: <strong id="sfxOffsetLbl">0.00s</strong><input id="sfxOffsetRange" type="range" min="-0.5" max="0.5" step="0.02" value="0" /></label>
+        <input id="sfxSearchInput" class="search" type="search" placeholder="Search shutter, vox, saber, polaroid, receipt, tabla, win xp..." />
+        <button id="sfxOnlineSearchBtn" class="btn primary" type="button">Search Online CC0</button>
+      </div>
+    </section>
+    <div class="media-license-note">
+      Includes <strong>65 offline copyright-free CC0 sounds</strong> matched to templates (DSLR shutters, Y2K digicam flash, MiniDV REC, highlighter swipe, news teletype, Saber ignite, Meme &amp; Hindi/Desi vibes) — zero copyright claims. Search <strong>Free Online CC0</strong> or load any local folder below.
+    </div>
+    <div class="folder-bar">
+      <span>Add custom local meme / SFX folder (WAV / MP3 / AAC / M4A / OGG):</span>
+      <input id="sfxFolderInput" type="text" placeholder="Paste folder path, e.g. C:\Users\You\Audio\MemeSFX" />
+      <button id="addSfxFolderBtn" class="btn primary">Load Audio Folder</button>
+    </div>
+    <section class="media-scroll">
+      <div id="sfxGrid" class="sfx-grid"></div>
+    </section>
+  </section>
+
+  <!-- CAPTIONKIT SRT / SCRIPT BUILDER VIEW -->
+  <section id="capsView" class="view-pane hidden">
+    <main class="caps-workspace">
+      <section class="caps-editor-pane">
+        <div class="caps-head">
+          <div>
+            <h2>CaptionKit Timed Sequence Builder</h2>
+            <p class="insp-desc">Paste voiceover copy or upload an <code>.srt</code> file to spawn timed caption layers at your playhead.</p>
+          </div>
+          <div class="caps-sample-btns">
+            <button id="capLoadSampleBtn" class="btn secondary">Sample Script</button>
+            <button id="capLoadSrtSampleBtn" class="btn secondary">Sample .SRT</button>
+            <label class="btn secondary" style="cursor:pointer;">Load .SRT File<input id="capSrtFile" type="file" accept=".srt,.txt" class="hidden" /></label>
+          </div>
+        </div>
+        <textarea id="capScriptInput" class="caps-textarea" placeholder="Paste voiceover transcript or .srt blocks here..."></textarea>
+        <div class="caps-settings-grid">
+          <label>Caption Style
+            <select id="capStyleSel">
+              <option>Hormozi Highlight</option>
+              <option>Highlighter Pill</option>
+              <option>Neon Outline</option>
+              <option>Minimal Clean</option>
+            </select>
+          </label>
+          <label>Words / Cue <input id="capWordsNum" type="number" min="1" max="8" value="2" /></label>
+          <label>Sec / Cue <input id="capSecNum" type="number" min="0.15" max="3.0" step="0.05" value="0.42" /></label>
+          <label>Size % <input id="capScaleNum" type="number" min="45" max="200" step="5" value="105" /></label>
+          <label>Vertical Y % <input id="capPosYNum" type="number" min="12" max="90" value="56" /></label>
+          <label>Text Color <input id="capTextCol" type="color" value="#FFFFFF" /></label>
+          <label>Accent Color <input id="capAccCol" type="color" value="#FACC15" /></label>
+          <label class="s-toggle-row" style="padding-top:16px;"><span>UPPERCASE</span><input id="capUpperChk" type="checkbox" checked /></label>
+        </div>
+        <div class="caps-actions">
+          <button id="buildCaptionsBtn" class="btn primary">Build Timed Captions at Playhead</button>
+          <span id="capsStatusLbl" class="insp-desc"></span>
+        </div>
+      </section>
+      <aside class="caps-preview-pane">
+        <h3>Timeline Cue Preview (<span id="capCueCount">0</span>)</h3>
+        <div id="capCueList" class="caps-cue-list"></div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- MOGRTKIT SAVED TEMPLATE PACKS VIEW -->
+  <section id="mogrtView" class="view-pane hidden">
+    <div class="media-license-note">
+      <strong>Saved Template Packs:</strong> Customize any template in the Inspector and click <strong>Save Pack</strong> to store reusable presets locally in <code>assets/mogrtkit/</code>.
+    </div>
+    <section class="media-scroll">
+      <div id="mogrtGrid" class="sfx-grid"></div>
+    </section>
+  </section>
+
+  <!-- 3D CAMERA MULTI-VIEW, TRACKER & USER-FRIENDLY ROTO / MASKING ASSISTANT VIEW -->
+  <section id="camRotoView" class="view-pane hidden">
+    <main class="camroto-workspace">
+      <section class="camroto-col">
+        <div class="assist-card">
+          <h2>Step 1 — Screen Views (Inspect 3D Depth)</h2>
+          <p class="insp-desc">Use <strong>2 Screens</strong> to watch camera movement from above alongside your main camera frame.</p>
+          <div class="assist-btn-row">
+            <button id="mv1Btn" class="btn secondary">1 Screen (Main Cam)</button>
+            <button id="mv2Btn" class="btn primary-outline">2 Screens (Cam + Top)</button>
+            <button id="mv4Btn" class="btn primary">4 Screens (Quad)</button>
+            <button id="mvLookSelBtn" class="btn secondary">Focus Selected</button>
+            <button id="mvAlphaBtn" class="btn secondary">Show Alpha Matte</button>
+            <button id="mvRgbBtn" class="btn secondary">Normal RGB</button>
+          </div>
+        </div>
+
+        <div class="assist-card">
+          <h2>Step 2 — Smooth Camera Movement</h2>
+          <p class="insp-desc">Links your camera to a zero-anchor orbit null so turns, zooms, and lifts stay smooth without manual keyframe drift.</p>
+          <div class="caps-settings-grid">
+            <label>Move Style
+              <select id="crMoveSel">
+                <option value="Smooth Orbit + Push">Smooth Turn + Zoom In</option>
+                <option value="Pure Orbit Turn">Gentle Side Turn</option>
+                <option value="Silky Dolly Push">Slow Zoom Closer</option>
+                <option value="Cinema Crane Rise">Smooth Lift Up</option>
+              </select>
+            </label>
+            <label>Lens View
+              <select id="crLensSel">
+                <option value="24mm">24mm (Very Wide)</option>
+                <option value="35mm" selected>35mm (Standard)</option>
+                <option value="50mm">50mm (Natural Eye)</option>
+                <option value="85mm">85mm (Close Portrait)</option>
+              </select>
+            </label>
+            <label>Turn Left/Right (deg) <input id="crYawNum" type="number" value="24" min="-180" max="180" /></label>
+            <label>Tilt Up/Down (deg) <input id="crPitchNum" type="number" value="-8" min="-45" max="45" /></label>
+            <label>Zoom Closer/Back <input id="crDollyNum" type="number" value="220" min="-400" max="600" step="20" /></label>
+            <label>Duration (sec) <input id="crDurNum" type="number" value="1.8" min="0.4" max="6.0" step="0.2" /></label>
+            <label>Bg Blur (0 = Fast) <input id="crApNum" type="number" value="0" min="0" max="120" step="4" /></label>
+            <label class="s-toggle-row" style="padding-top:16px;"><span>Auto Make 3D</span><input id="crAuto3DChk" type="checkbox" checked /></label>
+          </div>
+          <div class="assist-btn-row" style="margin-top:8px;">
+            <button id="buildCamRigBtn" class="btn primary">Create Smooth Camera</button>
+            <button id="camYawLeftBtn" class="btn secondary">Turn Left</button>
+            <button id="camYawRightBtn" class="btn secondary">Turn Right</button>
+            <button id="camTiltUpBtn" class="btn secondary">Look Up</button>
+            <button id="camTiltDownBtn" class="btn secondary">Look Down</button>
+            <button id="camDollyInBtn" class="btn secondary">Move Closer</button>
+            <button id="camDollyOutBtn" class="btn secondary">Move Back</button>
+          </div>
+        </div>
+
+        <div class="assist-card">
+          <h2>Step 3 — 3D Motion Tracking &amp; Stabilize</h2>
+          <p class="insp-desc">Attach 3D text or points to real camera footage: click <strong>1. Scan Video</strong>, wait for solve, then drop a <strong>3D Text</strong> or <strong>Point</strong>.</p>
+          <div class="assist-btn-row">
+            <select id="trSolveSel" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12px;">
+              <option value="auto">Mode: Auto</option>
+              <option value="typical">Mode: Handheld</option>
+              <option value="flat">Mode: Flat Surface</option>
+              <option value="tripod">Mode: Tripod Pan</option>
+            </select>
+            <button id="trCamRunBtn" class="btn primary">1. Scan Video Motion</button>
+            <button id="trCamNullBtn" class="btn secondary">2a. Drop Track Point</button>
+            <button id="trCamTextBtn" class="btn secondary">2b. Stick 3D Text</button>
+            <button id="trStabBtn" class="btn secondary">Stabilize Shaky Clip</button>
+          </div>
+        </div>
+        <div id="camRotoStatus" class="status-bar">Ready. Start EffectCraft via launch-visual-browser.bat for live camera &amp; cutout tools.</div>
+      </section>
+
+      <section class="camroto-col">
+        <div class="assist-card" style="flex:1;display:flex;flex-direction:column;">
+          <div class="roto-top-bar">
+            <div>
+              <h2>Subject Cutout &amp; Mask Assistant</h2>
+              <p class="insp-desc"><strong>1.</strong> Grab frame. <strong>2.</strong> Click on your subject below. <strong>3.</strong> Click <strong>Cut Out Subject</strong>.</p>
+            </div>
+            <button id="rotoGrabBtn" class="btn primary-outline">1. Grab Frame</button>
+          </div>
+
+          <div class="roto-model-bar">
+            <span id="rotoModelLbl" class="role-pill">Cutout Engine: Checking...</span>
+            <button id="rotoInstallSamBtn" class="btn secondary" title="Downloads built-in open-source Apache-2.0 MobileSAM (~41 MB) via EffectCraft">Download AI Cutout Model (One-Time)</button>
+          </div>
+
+          <div id="rotoCanvasWrap" class="roto-canvas-wrap" title="Click anywhere on the subject you want to cut out">
+            <img id="rotoFrameImg" alt="Click Grab Frame while EffectCraft is open" />
+            <div id="rotoReticle" class="roto-reticle" style="left:50%;top:50%;"></div>
+            <span id="rotoCoordBadge" class="roto-coord-badge">Target: X 50% · Y 50%</span>
+          </div>
+
+          <div class="caps-settings-grid" style="margin-top:8px;">
+            <label>Mask Shape
+              <select id="rmShapeSel">
+                <option value="Soft Oval Portrait">Soft Oval Portrait</option>
+                <option value="Rounded UI Card">Rounded Box Card</option>
+                <option value="Vertical Split Half">Half Screen Split</option>
+                <option value="Widescreen Strip">Wide Cinema Bar</option>
+              </select>
+            </label>
+            <label>Left-Right Size % <input id="rmWidthNum" type="number" value="64" min="15" max="100" /></label>
+            <label>Up-Down Size % <input id="rmHeightNum" type="number" value="64" min="15" max="100" /></label>
+            <label>Soft Edge Blur px <input id="rmFeatherNum" type="number" value="28" min="0" max="160" /></label>
+            <label>Grow/Shrink Edge px <input id="rmExpandNum" type="number" value="0" min="-60" max="60" /></label>
+            <label class="s-toggle-row" style="padding-top:16px;"><span>Invert Mask</span><input id="rmInvertChk" type="checkbox" /></label>
+          </div>
+
+          <div class="assist-btn-row" style="margin-top:8px;">
+            <button id="rotoAiBtn" class="btn primary">3. Cut Out Subject</button>
+            <button id="rotoPropBtn" class="btn secondary">4. Track Across Frames</button>
+            <button id="rotoFreezeBtn" class="btn secondary">5. Freeze Cutout</button>
+            <button id="rmAddBtn" class="btn primary-outline">Add Shape Mask</button>
+            <button id="rmTrackBtn" class="btn secondary">Track Shape</button>
+            <button id="rmInvertBtn" class="btn secondary">Flip Mask</button>
+            <button id="rmClearBtn" class="btn secondary">Clear Masks</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- EDIT RECIPES & STARTER SANDBOXES VIEW -->
+  <section id="recipesView" class="view-pane hidden">
+    <div class="media-license-note">
+      <strong>Interactive Starter Sandboxes:</strong> Build a full 10-second editable project in 1 click using bundled CC0 footage &amp; SFX. Swap any starter clip later via <strong>Media Board -&gt; Swap Selected Card</strong> or <strong>Project Panel -&gt; Ctrl+H</strong>.
+    </div>
+    <div class="workflow-scroll">
+      <h2 class="section-heading">Starter Sandboxes (Learn by Editing)</h2>
+      <div id="sandboxGrid" class="sandbox-grid"></div>
+      <h2 class="section-heading" style="margin-top:18px;">8 Curated Edit Recipes (4-Step Creator Kits)</h2>
+      <div id="recipesGrid" class="recipes-grid"></div>
+    </div>
+  </section>
+
+  <!-- TIMING & RHYTHM VIEW -->
+  <section id="rhythmView" class="view-pane hidden">
+    <main class="camroto-workspace">
+      <section class="camroto-col">
+        <div class="assist-card">
+          <h2>1. Audio Beat Detector -&gt; Comp Markers</h2>
+          <p class="insp-desc">Drop any MP3/WAV/M4A/OGG music track to detect kick &amp; onset beats offline using Web Audio API, preview on the waveform, and push beat markers directly into EffectCraft.</p>
+          <div class="rhythm-row">
+            <label class="btn secondary" style="cursor:pointer;">Pick Music Track (MP3/WAV)<input id="beatAudioFile" type="file" accept="audio/*" class="hidden" /></label>
+            <span id="beatFileLbl" class="insp-desc">No audio loaded yet</span>
+          </div>
+          <div class="caps-settings-grid" style="margin-top:8px;">
+            <label>Sensitivity
+              <select id="beatSensSel">
+                <option value="low">Low (Fewer Peaks)</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="high">High (Fast Cuts)</option>
+              </select>
+            </label>
+            <label class="s-toggle-row" style="padding-top:16px;"><span>Drop Only (Strong)</span><input id="beatDropChk" type="checkbox" /></label>
+            <label class="s-toggle-row" style="padding-top:16px;"><span>Import Track at 0s</span><input id="beatImportChk" type="checkbox" checked /></label>
+          </div>
+          <div class="beat-stats-row">
+            <span id="beatBpmBadge" class="pill">BPM: —</span>
+            <span id="beatCountBadge" class="role-pill">0 beats detected</span>
+            <button id="beatReanalyzeBtn" class="btn secondary" type="button">Re-Analyze</button>
+            <button id="beatPushBtn" class="btn primary" type="button">Push Beat Markers to Comp</button>
+          </div>
+          <div class="waveform-wrap">
+            <canvas id="beatWaveCanvas" width="700" height="145"></canvas>
+          </div>
+          <div class="assist-btn-row" style="margin-top:9px;">
+            <button id="snapAlignBtn" class="btn primary-outline" type="button">Snap Cuts Sequentially to Beats</button>
+            <button id="snapPulseBtn" class="btn secondary" type="button">Add Scale Pulse Hit at Beats</button>
+          </div>
+        </div>
+        <div id="rhythmStatus" class="status-bar">Load a track or select keyframed layers in EffectCraft to use Timing &amp; Rhythm tools.</div>
+      </section>
+
+      <section class="camroto-col">
+        <div class="assist-card">
+          <h2>2. Visual Motion-Feel Picker (No Graph Editor Needed)</h2>
+          <p class="insp-desc">Watch each curve preview, then click a card to apply its easing curves cleanly to your selected keyframes (or selected layers' animated transform keys).</p>
+          <div id="feelGrid" class="feel-grid"></div>
+        </div>
+
+        <div class="assist-card">
+          <h2>3. Non-Destructive Retime Selected Template</h2>
+          <p class="insp-desc">Adjusts layer out-points and smoothly shifts outro keyframes near layer endings while preserving intro timing cleanly.</p>
+          <div class="assist-btn-row" style="margin-top:8px;">
+            <button class="btn secondary retime-quick" data-dur="1.5" type="button">Fast (1.5s)</button>
+            <button class="btn secondary retime-quick" data-dur="3.0" type="button">Normal (3.0s)</button>
+            <button class="btn secondary retime-quick" data-dur="5.0" type="button">Slow (5.0s)</button>
+            <label class="subbar-fld">Custom sec <input id="retimeCustomNum" type="number" min="0.5" max="60" step="0.5" value="3.0" style="width:64px;" /></label>
+            <button id="retimeApplyBtn" class="btn primary" type="button">Apply Retime</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- PLAIN-ENGLISH EXPORT VIEW -->
+  <section id="exportView" class="view-pane hidden">
+    <div class="workflow-scroll">
+      <div id="exportPreflightBox" class="export-preflight">
+        <div>
+          <strong>Pre-Flight Export Readiness Check</strong>
+          <p id="exportPreflightMsg" class="insp-desc">Checking active composition for Draft Mode, Safe-Zone overlays, or audio clipping...</p>
+        </div>
+        <div class="assist-btn-row">
+          <button id="exportRecheckBtn" class="btn secondary" type="button">Re-Check</button>
+          <button id="exportPrepBtn" class="btn primary-outline" type="button">Clean Up &amp; Prepare</button>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Choose Where You Are Publishing (1-Click Export)</h2>
+      <div class="export-grid">
+        <div class="export-card">
+          <span class="role-pill">Vertical Social Video</span>
+          <h3>Reels / Shorts / TikTok</h3>
+          <p class="insp-desc">1080x1920 H.264 MP4, high creator bitrate (16 Mbps), clean AAC stereo audio. Guide overlays auto-muted.</p>
+          <button class="btn primary export-go-btn" data-goal="reels_shorts" type="button">Export Vertical MP4</button>
+        </div>
+
+        <div class="export-card">
+          <span class="role-pill">Widescreen Video</span>
+          <h3>YouTube Standard (1080p / 4K)</h3>
+          <p class="insp-desc">High-bitrate H.264 MP4 formatted for crisp widescreen uploads with zero color banding.</p>
+          <label class="subbar-fld">Resolution
+            <select id="ytResSel">
+              <option value="youtube_1080">1080p HD (1920x1080)</option>
+              <option value="youtube_4k">4K UHD (3840x2160)</option>
+            </select>
+          </label>
+          <button id="exportYtBtn" class="btn primary" type="button">Export YouTube MP4</button>
+        </div>
+
+        <div class="export-card">
+          <span class="role-pill">Alpha Channel MOV</span>
+          <h3>Transparent Graphic Overlay</h3>
+          <p class="insp-desc">ProRes 4444 MOV with Straight RGBA Alpha channel — drop straight into Premiere, DaVinci, or CapCut.</p>
+          <button class="btn primary export-go-btn" data-goal="prores_alpha" type="button">Export Alpha ProRes 4444</button>
+        </div>
+
+        <div class="export-card">
+          <span class="role-pill">Web &amp; App Motion</span>
+          <h3>Animated GIF / Lottie JSON</h3>
+          <p class="insp-desc">Looping high-quality GIF or lightweight vector Lottie JSON (note: comps using raster .wasm effects export cleanly as GIF).</p>
+          <label class="subbar-fld">Format
+            <select id="webFmtSel">
+              <option value="web_gif">Animated GIF (Supports All VFX)</option>
+              <option value="web_lottie">Lottie JSON (Vectors &amp; Shapes)</option>
+            </select>
+          </label>
+          <button id="exportWebBtn" class="btn primary" type="button">Export Web Asset</button>
+        </div>
+      </div>
+
+      <div id="exportStatusBox" class="export-status-box">
+        <div>
+          <strong id="exportProgressTitle">Ready to Export</strong>
+          <p id="exportProgressMsg" class="insp-desc">Exports save inside the project's exports folder.</p>
+        </div>
+        <div class="assist-btn-row">
+          <button id="exportPollBtn" class="btn secondary" type="button">Refresh Queue Status</button>
+          <button id="exportOpenFolderBtn" class="btn primary-outline" type="button">Open Output Folder</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORBITKIT RADIAL ACTION RING OVERLAY -->
+  <div id="orbitModal" class="orbit-overlay hidden">
+    <div class="orbit-backdrop" id="orbitBackdrop"></div>
+    <div class="orbit-hub">
+      <div class="orbit-center">Quick Ring<br><small>Shortcuts</small></div>
+      <div id="orbitRingSlots" class="orbit-slots"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.pencil-sketch",
+  "name": "Ink Sketch & Manga Outline",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Transforms footage into hand-drawn graphite sketch, charcoal contour art, pure manga ink lines, or blueprint schematics.",
+  "params": [
+    {"id": "mode", "name": "Sketch Style", "type": "popup", "options": ["Graphite Paper", "Charcoal Dark", "Manga Linework", "Blueprint Cyan"], "default": 0},
+    {"id": "ink_strength", "name": "Edge Ink %", "type": "slider", "default": 78, "min": 10, "max": 100, "decimals": 1},
+    {"id": "threshold", "name": "Line Sensitivity", "type": "slider", "default": 18, "min": 2, "max": 65, "decimals": 1},
+    {"id": "color_wash", "name": "Watercolor Wash %", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "hatch", "name": "Paper Crosshatch %", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

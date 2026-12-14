@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.risograph-print",
+  "name": "Risograph & Screenprint Misregistration",
+  "category": "Mixed Media",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "3-plate spot-ink separation with stochastic stipple screening, subtractive soy-ink overprinting, and plate misregistration.",
+  "params": [
+    {"id": "ink1", "name": "Ink 1 Color", "type": "color", "default": [0.96, 0.22, 0.42, 1.0]},
+    {"id": "ink2", "name": "Ink 2 Color", "type": "color", "default": [0.05, 0.46, 0.90, 1.0]},
+    {"id": "ink3", "name": "Ink 3 Color", "type": "color", "default": [0.98, 0.78, 0.12, 1.0]},
+    {"id": "offset_px", "name": "Plate Offset px", "type": "slider", "default": 4.5, "min": 0, "max": 24, "decimals": 1},
+    {"id": "stipple", "name": "Stipple Grain", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "paper", "name": "Paper Tooth", "type": "slider", "default": 36, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.negative-xray",
+  "name": "Negative, Solarize & X-Ray",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Negative invert, Sabattier solarize, thermal X-ray, and cyber RGB phase invert for beat-drop edits.",
+  "params": [
+    {"id": "mode", "name": "Mode", "type": "popup", "options": ["Pure Negative", "Cyber Invert", "Solarize", "Thermal X-Ray", "Duo Negative"], "default": 0},
+    {"id": "amount", "name": "Mix Amount", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1},
+    {"id": "contrast", "name": "Contrast Boost", "type": "slider", "default": 20, "min": -50, "max": 100, "decimals": 1},
+    {"id": "threshold", "name": "Solarize Threshold", "type": "slider", "default": 50, "min": 5, "max": 95, "decimals": 1},
+    {"id": "tint", "name": "Accent Tint", "type": "color", "default": [0.22, 0.85, 1.0, 1.0]}
+  ]
+}

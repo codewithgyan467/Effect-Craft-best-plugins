@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.extrude-3d",
+  "name": "Orbit 3D Extrude",
+  "category": "OrbitKit",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Synthesizes directional 3D depth extrusion and metallic shading behind transparent titles, logos, UI cards, and cutouts.",
+  "params": [
+    {"id": "style", "name": "Extrude Finish", "type": "popup", "options": ["Solid Color Block", "Studio Metallic", "Cyber Chrome", "Neon Rim Extrude"], "default": 1},
+    {"id": "depth_px", "name": "Depth Length px", "type": "slider", "default": 18, "min": 0, "max": 64, "decimals": 1},
+    {"id": "angle_deg", "name": "Extrude Angle", "type": "angle", "default": 135},
+    {"id": "extrude_color", "name": "Side Extrude Color", "type": "color", "default": [0.18, 0.42, 0.92, 1.0]},
+    {"id": "shadow_falloff", "name": "Depth Shading %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

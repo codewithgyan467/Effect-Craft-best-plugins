@@ -1,0 +1,2354 @@
+const CATEGORIES = ["All", "Templates", "Creator Styles", "Typography", "Motion & Rig", "Cinematography", "Trending & VFX", "Transitions"];
+
+const state = {
+  view: "presets",
+  items: [],
+  category: "All",
+  query: "",
+  selected: null,
+  connected: false,
+  reason: "",
+  compMeta: null,
+  split: 55,
+  pinnedMedia: null,
+  overridesById: {},
+  touchedById: {},
+  mediaSource: "starter",
+  localMedia: [],
+  remoteMedia: [],
+  sfxItems: [],
+  sfxOnline: [],
+  sfxCat: "All",
+  sfxQuery: "",
+  sfxMap: { exact: {}, categories: {}, skipPrefixes: ["snd_", "util_"], skipIds: ["trn_whoosh_audio_whip"] },
+  recipesData: { sandboxes: [], recipes: [] },
+  brandKit: { font: "Inter", primaryColor: "#F8FAFC", accentColor: "#38BDF8", enabled: false },
+  autoSfx: { enabled: true, gainDb: -6 },
+  beatState: { file: null, fileName: "", uploadedPath: "", duration: 0, envelope: [], beats: [], strongBeats: [], bpm: 0 },
+  mogrtPacks: [],
+  rotoSeedX: 50,
+  rotoSeedY: 50,
+  easyMode: true,
+  busyAction: false
+};
+
+const el = {
+  viewPresetsBtn: document.getElementById("viewPresetsBtn"),
+  viewRecipesBtn: document.getElementById("viewRecipesBtn"),
+  viewRhythmBtn: document.getElementById("viewRhythmBtn"),
+  viewCamRotoBtn: document.getElementById("viewCamRotoBtn"),
+  viewSfxBtn: document.getElementById("viewSfxBtn"),
+  viewCapsBtn: document.getElementById("viewCapsBtn"),
+  viewExportBtn: document.getElementById("viewExportBtn"),
+  viewMogrtBtn: document.getElementById("viewMogrtBtn"),
+  viewMediaBtn: document.getElementById("viewMediaBtn"),
+  easyModeBtn: document.getElementById("easyModeBtn"),
+  brandKitToggleBtn: document.getElementById("brandKitToggleBtn"),
+  autoSfxBtn: document.getElementById("autoSfxBtn"),
+  toolsToggleBtn: document.getElementById("toolsToggleBtn"),
+  presetsView: document.getElementById("presetsView"),
+  recipesView: document.getElementById("recipesView"),
+  rhythmView: document.getElementById("rhythmView"),
+  camRotoView: document.getElementById("camRotoView"),
+  sfxView: document.getElementById("sfxView"),
+  capsView: document.getElementById("capsView"),
+  exportView: document.getElementById("exportView"),
+  mogrtView: document.getElementById("mogrtView"),
+  mediaView: document.getElementById("mediaView"),
+  orbitBtn: document.getElementById("orbitBtn"),
+  orbitModal: document.getElementById("orbitModal"),
+  orbitBackdrop: document.getElementById("orbitBackdrop"),
+  orbitRingSlots: document.getElementById("orbitRingSlots"),
+  saveMogrtBtn: document.getElementById("saveMogrtBtn"),
+  sfxGrid: document.getElementById("sfxGrid"),
+  sfxGainRange: document.getElementById("sfxGainRange"),
+  sfxGainLbl: document.getElementById("sfxGainLbl"),
+  sfxOffsetRange: document.getElementById("sfxOffsetRange"),
+  sfxOffsetLbl: document.getElementById("sfxOffsetLbl"),
+  sfxSearchInput: document.getElementById("sfxSearchInput"),
+  sfxFolderInput: document.getElementById("sfxFolderInput"),
+  addSfxFolderBtn: document.getElementById("addSfxFolderBtn"),
+  sfxOnlineSearchBtn: document.getElementById("sfxOnlineSearchBtn"),
+  capScriptInput: document.getElementById("capScriptInput"),
+  capLoadSampleBtn: document.getElementById("capLoadSampleBtn"),
+  capLoadSrtSampleBtn: document.getElementById("capLoadSrtSampleBtn"),
+  capSrtFile: document.getElementById("capSrtFile"),
+  capStyleSel: document.getElementById("capStyleSel"),
+  capWordsNum: document.getElementById("capWordsNum"),
+  capSecNum: document.getElementById("capSecNum"),
+  capScaleNum: document.getElementById("capScaleNum"),
+  capPosYNum: document.getElementById("capPosYNum"),
+  capTextCol: document.getElementById("capTextCol"),
+  capAccCol: document.getElementById("capAccCol"),
+  capUpperChk: document.getElementById("capUpperChk"),
+  buildCaptionsBtn: document.getElementById("buildCaptionsBtn"),
+  capsStatusLbl: document.getElementById("capsStatusLbl"),
+  capCueCount: document.getElementById("capCueCount"),
+  capCueList: document.getElementById("capCueList"),
+  mogrtGrid: document.getElementById("mogrtGrid"),
+  connBadge: document.getElementById("connBadge"),
+  compInfoText: document.getElementById("compInfoText"),
+  pinnedMediaPill: document.getElementById("pinnedMediaPill"),
+  pinnedMediaName: document.getElementById("pinnedMediaName"),
+  clearPinnedBtn: document.getElementById("clearPinnedBtn"),
+  dropSampleBtn: document.getElementById("dropSampleBtn"),
+  loadPluginsBtn: document.getElementById("loadPluginsBtn"),
+  undoBtn: document.getElementById("undoBtn"),
+  catTabs: document.getElementById("catTabs"),
+  searchInput: document.getElementById("searchInput"),
+  cardGrid: document.getElementById("cardGrid"),
+  inspCat: document.getElementById("inspCat"),
+  inspRole: document.getElementById("inspRole"),
+  inspTitle: document.getElementById("inspTitle"),
+  inspDesc: document.getElementById("inspDesc"),
+  previewBefore: document.getElementById("previewBefore"),
+  previewAfter: document.getElementById("previewAfter"),
+  afterWrap: document.getElementById("afterWrap"),
+  splitLine: document.getElementById("splitLine"),
+  splitRange: document.getElementById("splitRange"),
+  splitBox: document.getElementById("splitBox"),
+  guideSummary: document.getElementById("guideSummary"),
+  guideLayers: document.getElementById("guideLayers"),
+  guideHow: document.getElementById("guideHow"),
+  guideTip: document.getElementById("guideTip"),
+  customCount: document.getElementById("customCount"),
+  resetCustomBtn: document.getElementById("resetCustomBtn"),
+  customDynamicFields: document.getElementById("customDynamicFields"),
+  livePreviewBtn: document.getElementById("livePreviewBtn"),
+  applyBtn: document.getElementById("applyBtn"),
+  statusBar: document.getElementById("statusBar"),
+  mediaGrid: document.getElementById("mediaGrid"),
+  mediaSearchInput: document.getElementById("mediaSearchInput"),
+  mediaSearchBtn: document.getElementById("mediaSearchBtn"),
+  folderBar: document.getElementById("folderBar"),
+  folderPathInput: document.getElementById("folderPathInput"),
+  addFolderBtn: document.getElementById("addFolderBtn")
+};
+
+function setStatus(msg, isError = false) {
+  el.statusBar.textContent = msg;
+  el.statusBar.style.color = isError ? "#f87171" : "#93a0b8";
+}
+
+function setSplit(pct) {
+  state.split = Math.max(0, Math.min(100, pct));
+  el.splitRange.value = String(Math.round(state.split));
+  el.afterWrap.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+  el.splitLine.style.left = `${state.split}%`;
+}
+
+function roleLabel(it) {
+  if (it.role) return it.role;
+  if (it.category === "Templates") return "Scene Template";
+  if (it.category === "Creator Styles") return "Creator Signature";
+  if (it.category === "Typography") return "Text Preset";
+  if (it.category === "Transitions") return "Transition";
+  if (it.category === "Motion & Rig") return "Motion / Rig";
+  return "Clip Effect";
+}
+
+function roleTagShort(it) {
+  if (it.category === "Templates") return "Template";
+  if (it.category === "Creator Styles") return "Creator FX";
+  if (it.category === "Typography") return "Text FX";
+  if (it.category === "Transitions") return "Transition";
+  if (it.category === "Motion & Rig") return "Motion";
+  return "Clip FX";
+}
+
+function getItemVars(item) {
+  if (!item) return {};
+  if (!state.overridesById[item.id]) state.overridesById[item.id] = {};
+  return state.overridesById[item.id];
+}
+
+function markTouched(itemId, key) {
+  if (!itemId || !key) return;
+  if (!state.touchedById[itemId]) state.touchedById[itemId] = {};
+  state.touchedById[itemId][key] = true;
+}
+
+function resolveBrandKitOverrides(item, ov) {
+  if (!item || !state.brandKit.enabled) return ov;
+  const eligible = (item.category === "Templates" || item.category === "Typography" || String(item.id).startsWith("cap_"));
+  if (!eligible) return ov;
+  const out = { ...ov };
+  if (state.brandKit.font) out.brandFont = state.brandKit.font;
+
+  const touched = state.touchedById[item.id] || {};
+  const schema = Array.isArray(item.schema) ? item.schema : [];
+  const hasTextKey = schema.some((f) => f.key === "textColor" || f.key === "inkColor");
+  const primaryTargets = new Set(["primaryCol", "textColor", "inkColor", "leftColor", "btnColor", "barColor", "winColor"]);
+  const accentTargets = new Set(["accentColor", "accentCol", "accentColor2", "highlightColor", "subColor", "glowColor", "sweepColor", "extrudeColor", "dotColor", "ringColor", "orbitColor", "borderColor", "rightColor", "pinColor", "beamColor"]);
+
+  for (const f of schema) {
+    if (f.type !== "color" || touched[f.key] || ov[f.key] !== undefined) continue;
+    if (primaryTargets.has(f.key)) {
+      out[f.key] = state.brandKit.primaryColor;
+    } else if (!hasTextKey && (f.key === "bgColor" || f.key === "cardColor")) {
+      out[f.key] = state.brandKit.primaryColor;
+    } else if (accentTargets.has(f.key)) {
+      out[f.key] = state.brandKit.accentColor;
+    }
+  }
+  return out;
+}
+
+function resolveMatchedSfxForItem(item) {
+  if (!item) return "";
+  const id = String(item.id || "");
+  const m = state.sfxMap || {};
+  if ((m.skipIds || []).includes(id)) return "";
+  if ((m.skipPrefixes || []).some((p) => id.startsWith(p))) return "";
+  if (m.exact && m.exact[id]) return m.exact[id];
+  if (m.categories && m.categories[item.category]) return m.categories[item.category];
+  return "";
+}
+
+function customVarsPayload() {
+  const item = state.selected;
+  let ov = item ? { ...getItemVars(item) } : {};
+  ov = resolveBrandKitOverrides(item, ov);
+  if (state.pinnedMedia && !ov.mediaPath) {
+    ov.mediaPath = state.pinnedMedia.localPath;
+  }
+  return ov;
+}
+
+function renderCustomForm(item) {
+  const fields = (item && Array.isArray(item.schema)) ? item.schema : [];
+  el.customCount.textContent = String(fields.length);
+  el.customDynamicFields.innerHTML = "";
+  if (!item || fields.length === 0) {
+    el.customDynamicFields.innerHTML = `<div style="font-size:11px;color:#93a0b8;">This preset uses automatic layer math. Pin media on the Media Board or click Apply directly.</div>`;
+    return;
+  }
+
+  const ov = getItemVars(item);
+  const brandOv = resolveBrandKitOverrides(item, ov);
+  const groups = new Map();
+  let autoSimpleBudget = 0;
+  const g0Name = fields[0] ? (fields[0].group || "Settings") : "";
+
+  for (const f of fields) {
+    const g = f.group || "Settings";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(f);
+  }
+
+  let hiddenProCount = 0;
+  for (const [gName, gFields] of groups.entries()) {
+    const visibleFields = [];
+    for (const f of gFields) {
+      const flaggedSimple = (typeof f.simple === "boolean")
+        ? f.simple
+        : ((gName === "Text & Copy" || gName === "Media Slots") || (gName === g0Name && autoSimpleBudget++ < 5));
+      if (state.easyMode && !flaggedSimple) {
+        hiddenProCount++;
+        continue;
+      }
+      visibleFields.push(f);
+    }
+    if (visibleFields.length === 0) continue;
+
+    const details = document.createElement("details");
+    details.className = "schema-group";
+    details.open = true;
+
+    const sum = document.createElement("summary");
+    sum.textContent = `${gName} (${visibleFields.length})`;
+    details.appendChild(sum);
+
+    const rows = document.createElement("div");
+    rows.className = "schema-rows";
+
+    for (const f of visibleFields) {
+      const curVal = ov[f.key] !== undefined ? ov[f.key] : (brandOv[f.key] !== undefined ? brandOv[f.key] : f.def);
+      const dispLabel = state.easyMode ? (f.simpleLabel || f.label) : f.label;
+      const hintText = f.hint || "";
+
+      if (f.type === "toggle") {
+        const lbl = document.createElement("label");
+        lbl.className = "s-toggle-row";
+        if (hintText) lbl.title = hintText;
+        const span = document.createElement("span");
+        span.textContent = dispLabel;
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(curVal);
+        chk.onchange = () => {
+          ov[f.key] = chk.checked;
+          markTouched(item.id, f.key);
+        };
+        lbl.appendChild(span);
+        lbl.appendChild(chk);
+        rows.appendChild(lbl);
+        continue;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "s-field";
+      if (hintText) wrap.title = hintText;
+
+      if (f.type === "range") {
+        const lrow = document.createElement("div");
+        lrow.className = "s-label-row";
+        const ln = document.createElement("span");
+        ln.textContent = dispLabel;
+        const badge = document.createElement("span");
+        badge.className = "s-val-badge";
+        badge.textContent = String(curVal);
+        lrow.appendChild(ln);
+        lrow.appendChild(badge);
+        wrap.appendChild(lrow);
+
+        const rw = document.createElement("div");
+        rw.className = "s-range-wrap";
+        const rng = document.createElement("input");
+        rng.type = "range";
+        rng.min = String(f.min ?? 0);
+        rng.max = String(f.max ?? 100);
+        rng.step = String(f.step ?? 1);
+        rng.value = String(curVal ?? f.def ?? 0);
+        rng.oninput = () => {
+          const nv = Number(rng.value);
+          ov[f.key] = nv;
+          markTouched(item.id, f.key);
+          badge.textContent = String(nv);
+        };
+        rw.appendChild(rng);
+        wrap.appendChild(rw);
+      } else if (f.type === "color") {
+        const lrow = document.createElement("div");
+        lrow.className = "s-label-row";
+        const lspan = document.createElement("span");
+        lspan.textContent = dispLabel;
+        lrow.appendChild(lspan);
+        wrap.appendChild(lrow);
+
+        const cw = document.createElement("div");
+        cw.className = "s-color-wrap";
+        const picker = document.createElement("input");
+        picker.type = "color";
+        const hexStr = /^#[0-9a-fA-F]{6}$/.test(String(curVal || "")) ? String(curVal).toUpperCase() : "#38BDF8";
+        picker.value = hexStr;
+        const hexInp = document.createElement("input");
+        hexInp.type = "text";
+        hexInp.className = "s-color-hex";
+        hexInp.value = hexStr;
+        picker.oninput = () => {
+          const up = picker.value.toUpperCase();
+          hexInp.value = up;
+          ov[f.key] = up;
+          markTouched(item.id, f.key);
+        };
+        hexInp.oninput = () => {
+          const v = hexInp.value.trim();
+          ov[f.key] = v;
+          markTouched(item.id, f.key);
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) picker.value = v.toUpperCase();
+        };
+        cw.appendChild(picker);
+        cw.appendChild(hexInp);
+        wrap.appendChild(cw);
+      } else if (f.type === "select") {
+        const lrow = document.createElement("div");
+        lrow.className = "s-label-row";
+        const lspan = document.createElement("span");
+        lspan.textContent = dispLabel;
+        lrow.appendChild(lspan);
+        wrap.appendChild(lrow);
+
+        const sel = document.createElement("select");
+        for (const optVal of f.options || []) {
+          const opt = document.createElement("option");
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if (String(optVal) === String(curVal)) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.onchange = () => {
+          ov[f.key] = sel.value;
+          markTouched(item.id, f.key);
+        };
+        wrap.appendChild(sel);
+      } else if (f.type === "media") {
+        const lrow = document.createElement("div");
+        lrow.className = "s-label-row";
+        const lspan = document.createElement("span");
+        lspan.textContent = dispLabel;
+        lrow.appendChild(lspan);
+        wrap.appendChild(lrow);
+
+        const mr = document.createElement("div");
+        mr.className = "s-media-row";
+        const minp = document.createElement("input");
+        minp.type = "text";
+        minp.placeholder = "Starter asset or paste/pin local file";
+        minp.value = String(ov[f.key] || "");
+        minp.oninput = () => {
+          const cleaned = minp.value.trim().replace(/^["']+|["']+$/g, "");
+          if (cleaned !== minp.value) minp.value = cleaned;
+          ov[f.key] = cleaned;
+          markTouched(item.id, f.key);
+        };
+
+        const pinSlotBtn = document.createElement("button");
+        pinSlotBtn.type = "button";
+        pinSlotBtn.className = "s-mini-btn";
+        pinSlotBtn.textContent = "Use Pinned";
+        pinSlotBtn.title = "Fill this slot with your currently pinned Media Board asset";
+        pinSlotBtn.onclick = () => {
+          if (!state.pinnedMedia) {
+            switchView("media");
+            setStatus("Pin an image or video on the Media Board, then click Use Pinned.");
+            return;
+          }
+          minp.value = state.pinnedMedia.localPath;
+          ov[f.key] = state.pinnedMedia.localPath;
+          markTouched(item.id, f.key);
+          setStatus(`Assigned "${state.pinnedMedia.title}" -> ${f.label}.`);
+        };
+        mr.appendChild(minp);
+        mr.appendChild(pinSlotBtn);
+        wrap.appendChild(mr);
+      } else {
+        const lrow = document.createElement("div");
+        lrow.className = "s-label-row";
+        const lspan = document.createElement("span");
+        lspan.textContent = dispLabel;
+        lrow.appendChild(lspan);
+        wrap.appendChild(lrow);
+
+        const tinp = document.createElement("input");
+        tinp.type = "text";
+        tinp.value = String(curVal ?? "");
+        tinp.oninput = () => {
+          ov[f.key] = tinp.value;
+          markTouched(item.id, f.key);
+        };
+        wrap.appendChild(tinp);
+      }
+
+      if (state.easyMode && hintText) {
+        const hEl = document.createElement("small");
+        hEl.className = "s-hint";
+        hEl.textContent = hintText;
+        wrap.appendChild(hEl);
+      }
+      rows.appendChild(wrap);
+    }
+
+    details.appendChild(rows);
+    el.customDynamicFields.appendChild(details);
+  }
+
+  if (state.easyMode && hiddenProCount > 0) {
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "btn secondary";
+    moreBtn.style.width = "100%";
+    moreBtn.style.marginTop = "4px";
+    moreBtn.textContent = `Show All Controls (+${hiddenProCount} advanced)`;
+    moreBtn.onclick = () => {
+      state.easyMode = false;
+      if (el.easyModeBtn) el.easyModeBtn.textContent = "Mode: Pro";
+      renderCustomForm(item);
+    };
+    el.customDynamicFields.appendChild(moreBtn);
+  }
+}
+
+function updatePinnedUi() {
+  if (state.pinnedMedia) {
+    el.pinnedMediaName.textContent = state.pinnedMedia.title;
+    el.pinnedMediaPill.classList.remove("hidden");
+  } else {
+    el.pinnedMediaPill.classList.add("hidden");
+  }
+}
+
+function selectItem(item, livePng = null) {
+  state.selected = item;
+  el.inspCat.textContent = item.category;
+  el.inspRole.textContent = roleLabel(item);
+  el.inspTitle.textContent = item.name;
+  el.inspDesc.textContent = item.desc;
+
+  const g = item.guide || {};
+  el.guideSummary.textContent = g.summary || item.desc || "—";
+  el.guideLayers.textContent = g.layersInfo || "Applies cleanly to selected composition or layer.";
+  el.guideHow.textContent = g.howToUse || "Adjust customizer parameters below, then click Preview or Apply.";
+  el.guideTip.textContent = g.proTip || "Stack multiple presets in sequence inside EffectCraft.";
+
+  if (livePng) {
+    el.previewBefore.src = `data:image/png;base64,${livePng.beforePng}`;
+    el.previewAfter.src = `data:image/png;base64,${livePng.afterPng}`;
+  } else {
+    el.previewBefore.src = item.beforeFrame || "/previews/_baseline.png";
+    el.previewAfter.src = item.frames[2] || item.frames[0];
+  }
+
+  renderCustomForm(item);
+
+  document.querySelectorAll(".card").forEach((c) => {
+    c.classList.toggle("selected", c.dataset.id === item.id);
+  });
+}
+
+function renderTabs() {
+  el.catTabs.innerHTML = "";
+  for (const cat of CATEGORIES) {
+    const cnt = cat === "All"
+      ? state.items.length
+      : state.items.filter((it) => it.category === cat).length;
+    const b = document.createElement("button");
+    b.className = `tab ${state.category === cat ? "active" : ""}`;
+    b.textContent = state.items.length > 0 ? `${cat} (${cnt})` : cat;
+    b.onclick = () => {
+      state.category = cat;
+      renderTabs();
+      renderGrid();
+    };
+    el.catTabs.appendChild(b);
+  }
+}
+
+function filtered() {
+  const q = state.query.trim().toLowerCase();
+  return state.items.filter((it) => {
+    if (state.category !== "All" && it.category !== state.category) return false;
+    if (q) {
+      const hay = `${it.name} ${it.desc} ${it.role || ""} ${it.guide?.summary || ""} ${it.guide?.layersInfo || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+let activeHoverTimers = [];
+
+function clearHoverTimers() {
+  for (const fn of activeHoverTimers) fn();
+  activeHoverTimers = [];
+}
+
+function renderGrid() {
+  clearHoverTimers();
+  const list = filtered();
+  el.cardGrid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for (const it of list) {
+    const card = document.createElement("div");
+    card.className = `card ${state.selected && state.selected.id === it.id ? "selected" : ""}`;
+    card.dataset.id = it.id;
+
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = it.frames[2] || it.frames[0];
+    img.alt = it.name;
+
+    const badge = document.createElement("span");
+    badge.className = "thumb-badge";
+    badge.textContent = it.category;
+
+    const rtag = document.createElement("span");
+    rtag.className = "role-tag";
+    rtag.textContent = roleTagShort(it);
+
+    wrap.appendChild(img);
+    wrap.appendChild(badge);
+    wrap.appendChild(rtag);
+
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+    const title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = it.name;
+    const sub = document.createElement("div");
+    sub.className = "card-sub";
+    sub.textContent = it.desc;
+    meta.appendChild(title);
+    meta.appendChild(sub);
+
+    card.appendChild(wrap);
+    card.appendChild(meta);
+
+    let timer = null;
+    let frameIdx = 0;
+    card.addEventListener("mouseenter", () => {
+      if (!it.frames || it.frames.length < 2) return;
+      if (timer) clearInterval(timer);
+      frameIdx = 0;
+      img.src = it.frames[0];
+      timer = setInterval(() => {
+        frameIdx = (frameIdx + 1) % it.frames.length;
+        img.src = it.frames[frameIdx];
+      }, 240);
+    });
+    const stopTimer = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    activeHoverTimers.push(stopTimer);
+    card.addEventListener("mouseleave", () => {
+      stopTimer();
+      img.src = it.frames[2] || it.frames[0];
+    });
+
+    card.addEventListener("click", () => selectItem(it));
+    card.addEventListener("dblclick", () => {
+      selectItem(it);
+      applySelected();
+    });
+
+    frag.appendChild(card);
+  }
+  el.cardGrid.appendChild(frag);
+}
+
+let pollInFlight = false;
+async function pollStatus(force = false) {
+  if (document.hidden && !force) return;
+  if (pollInFlight || (state.busyAction && !force)) return;
+  pollInFlight = true;
+  try {
+    const r = await fetch("/api/status");
+    const d = await r.json();
+    state.connected = Boolean(d.connected);
+    state.reason = d.reason || "";
+    state.compMeta = d.compMeta || null;
+    if (d.connected) {
+      el.connBadge.className = "badge connected";
+      el.connBadge.textContent = `Connected :${d.port}`;
+      el.connBadge.title = "";
+      const draftPill = document.getElementById("draftActivePill");
+      const draftBtn = document.getElementById("toolDraftBtn");
+      if (d.compMeta) {
+        const cm = d.compMeta;
+        el.compInfoText.textContent = `Comp: "${cm.name}" (${cm.width}×${cm.height}) · ${cm.layers} layer(s) (${cm.selected} selected)`;
+        if (draftPill) draftPill.classList.toggle("hidden", !cm.draftActive);
+        if (draftBtn) draftBtn.textContent = cm.draftActive ? "Draft Mode: ON" : "Draft Mode: OFF";
+      } else {
+        el.compInfoText.textContent = "Connected to EffectCraft (open a composition to edit)";
+        if (draftPill) draftPill.classList.add("hidden");
+      }
+    } else {
+      el.connBadge.className = "badge disconnected";
+      el.connBadge.textContent = "Offline (start via launch-visual-browser.bat)";
+      el.connBadge.title = state.reason;
+      el.compInfoText.textContent = state.reason || "EffectCraft bridge offline";
+      const draftPill = document.getElementById("draftActivePill");
+      if (draftPill) draftPill.classList.add("hidden");
+    }
+  } catch {
+    state.connected = false;
+    state.reason = "Visual browser backend unreachable.";
+    el.connBadge.className = "badge disconnected";
+    el.connBadge.textContent = "Server unreachable";
+  } finally {
+    pollInFlight = false;
+  }
+}
+
+async function runWithActionLock(taskName, fn) {
+  if (state.busyAction) {
+    setStatus("EffectCraft is still finishing the previous step — please wait a second...", true);
+    return;
+  }
+  state.busyAction = true;
+  if (el.applyBtn) el.applyBtn.disabled = true;
+  if (el.livePreviewBtn) el.livePreviewBtn.disabled = true;
+  try {
+    await fn();
+  } finally {
+    state.busyAction = false;
+    if (el.applyBtn) el.applyBtn.disabled = false;
+    if (el.livePreviewBtn) el.livePreviewBtn.disabled = false;
+  }
+}
+
+async function previewLiveSelected() {
+  if (!state.selected) return;
+  if (!state.connected) {
+    return setStatus(state.reason || "Start EffectCraft via launch-visual-browser.bat (--control 9877) for live clip preview.", true);
+  }
+  await runWithActionLock("preview", async () => {
+    setStatus(`Testing "${state.selected.name}" safely on your frame...`);
+    try {
+      const r = await fetch("/api/preview-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: state.selected.id, vars: customVarsPayload() })
+      });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "Live preview failed");
+      selectItem(state.selected, d);
+      setStatus("Showing Before / After on your video — timeline untouched.");
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  });
+}
+
+async function applySelected() {
+  if (!state.selected) return;
+  if (!state.connected) {
+    return setStatus(state.reason || "Start EffectCraft via launch-visual-browser.bat (--control 9877) to apply in 1 click.", true);
+  }
+  await runWithActionLock("apply", async () => {
+    setStatus(`Applying ${state.selected.name}...`);
+    try {
+      const matchedWav = state.autoSfx.enabled ? resolveMatchedSfxForItem(state.selected) : "";
+      const r = await fetch("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: state.selected.id,
+          vars: customVarsPayload(),
+          autoSfx: state.autoSfx.enabled && matchedWav ? {
+            enabled: true,
+            gainDb: state.autoSfx.gainDb,
+            file: matchedWav
+          } : null
+        })
+      });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "Apply failed");
+      setStatus(d.message || `Applied ${state.selected.name}.`);
+      pollStatus(true);
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  });
+}
+
+// === Multi-Workspace View Switcher ===
+function switchView(view) {
+  state.view = view;
+  const views = {
+    presets: [el.presetsView, el.viewPresetsBtn],
+    recipes: [el.recipesView, el.viewRecipesBtn],
+    rhythm: [el.rhythmView, el.viewRhythmBtn],
+    camroto: [el.camRotoView, el.viewCamRotoBtn],
+    sfx: [el.sfxView, el.viewSfxBtn],
+    caps: [el.capsView, el.viewCapsBtn],
+    export: [el.exportView, el.viewExportBtn],
+    mogrt: [el.mogrtView, el.viewMogrtBtn],
+    media: [el.mediaView, el.viewMediaBtn]
+  };
+  for (const [k, pair] of Object.entries(views)) {
+    pair[0]?.classList.toggle("hidden", k !== view);
+    pair[1]?.classList.toggle("active", k === view);
+  }
+  if (view === "recipes") renderRecipesView();
+  if (view === "rhythm") {
+    renderFeelCards();
+    drawBeatWaveform();
+  }
+  if (view === "export") {
+    refreshExportPreflight();
+    refreshExportStatus();
+  }
+  if (view === "media" && state.localMedia.length === 0) loadLocalMedia();
+  if (view === "sfx" && state.sfxItems.length === 0) loadSfxLibrary();
+  if (view === "caps") renderCaptionCuePreview();
+  if (view === "mogrt") loadMogrtPacks();
+  if (view === "camroto" && state.connected) refreshRotoState();
+}
+
+// === SoundKit SFX Library ===
+async function loadSfxLibrary() {
+  const d = await fetch("/api/sfx/list").then((r) => r.json());
+  state.sfxItems = d.items || [];
+  renderSfxGrid();
+}
+
+async function searchOnlineSfx() {
+  const q = el.sfxSearchInput.value.trim() || "camera shutter";
+  state.sfxCat = "Online CC0";
+  document.querySelectorAll(".sfx-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === "Online CC0"));
+  el.sfxGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">Searching copyright-free CC0 sounds for "${q}"...</div>`;
+  try {
+    const d = await fetch(`/api/sfx/search?q=${encodeURIComponent(q)}`).then((r) => r.json());
+    state.sfxOnline = d.results || [];
+  } catch {
+    state.sfxOnline = [];
+  }
+  renderSfxGrid();
+}
+
+function renderSfxGrid() {
+  const q = state.sfxQuery.trim().toLowerCase();
+  const baseList = state.sfxCat === "Online CC0" ? state.sfxOnline : state.sfxItems;
+  const list = baseList.filter((s) => {
+    if (state.sfxCat === "Online CC0") return true;
+    if (state.sfxCat !== "All" && s.category !== state.sfxCat) return false;
+    if (q && !`${s.name} ${s.desc || ""} ${s.category}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  el.sfxGrid.innerHTML = "";
+  if (list.length === 0) {
+    el.sfxGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">${
+      state.sfxCat === "Online CC0"
+        ? "Type any sound like 'camera shutter', 'tabla', 'bell', 'crowd', or 'siren' and click Search Online CC0!"
+        : "No matching SFX found. Try clearing search, switching tabs, or loading your own audio folder below."
+    }</div>`;
+    return;
+  }
+  for (const s of list) {
+    const card = document.createElement("div");
+    card.className = "sfx-card";
+    const durTag = s.durationSec ? `${s.durationSec.toFixed(2)}s` : "Audio";
+    card.innerHTML = `
+      <div class="sfx-head">
+        <div class="sfx-title">${s.name}</div>
+        <span class="role-pill">${s.category} · ${durTag}</span>
+      </div>
+      <div class="sfx-meta">${s.desc || s.license || ""}</div>
+    `;
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.src = s.audioUrl;
+    card.appendChild(audio);
+
+    const acts = document.createElement("div");
+    acts.className = "sfx-actions";
+    const insBtn = document.createElement("button");
+    insBtn.className = "btn primary";
+    insBtn.textContent = s.downloadUrl ? "Download & Insert" : "Insert at Playhead";
+    insBtn.onclick = async () => {
+      if (!state.connected) return alert("Start EffectCraft via launch-visual-browser.bat first.");
+      await runWithActionLock("sfx", async () => {
+        setStatus(`Inserting ${s.name}...`);
+        const gainDb = Number(el.sfxGainRange.value || -3);
+        const offsetSec = Number(el.sfxOffsetRange.value || 0);
+        const body = s.localPath
+          ? { localPath: s.localPath, name: s.name, gainDb, offsetSec }
+          : { downloadUrl: s.downloadUrl, name: s.name, gainDb, offsetSec };
+        const r = await fetch("/api/sfx/insert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const d = await r.json();
+        if (!d.ok) return setStatus(d.error || "Insert failed", true);
+        setStatus(d.message || `Inserted ${s.name}.`);
+        if (s.downloadUrl) loadSfxLibrary();
+        pollStatus(true);
+      });
+    };
+    acts.appendChild(insBtn);
+    card.appendChild(acts);
+    el.sfxGrid.appendChild(card);
+  }
+}
+
+// === CaptionKit Client Preview Parser ===
+function previewParseCues(raw, wordsPerCue, secPerCue) {
+  const clean = String(raw || "").replace(/\r\n/g, "\n").trim();
+  if (!clean) return [];
+  const blocks = clean.split(/\n{2,}/);
+  const cues = [];
+  const tsToSec = (ts) => {
+    const m = String(ts || "").trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+    return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, "0").slice(0, 3)) / 1000 : null;
+  };
+  for (const blk of blocks) {
+    const lines = blk.split("\n").map((s) => s.trim()).filter(Boolean);
+    const arrow = lines.findIndex((l) => l.includes("-->"));
+    if (arrow >= 0) {
+      const [a, b] = lines[arrow].split("-->");
+      const st = tsToSec(a), en = tsToSec(b);
+      const txt = lines.slice(arrow + 1).join(" ").trim();
+      if (st !== null && en !== null && txt) cues.push({ start: st, end: en, text: txt });
+    }
+  }
+  if (cues.length > 0) {
+    const t0 = cues[0].start;
+    return cues.map((c) => ({ start: Math.max(0, c.start - t0), end: Math.max(0.12, c.end - t0), text: c.text }));
+  }
+  const words = clean.split(/[\s|]+/).filter(Boolean);
+  let t = 0;
+  for (let i = 0; i < words.length; i += wordsPerCue) {
+    cues.push({ start: t, end: t + secPerCue, text: words.slice(i, i + wordsPerCue).join(" ") });
+    t += secPerCue;
+  }
+  return cues;
+}
+
+function renderCaptionCuePreview() {
+  const cues = previewParseCues(
+    el.capScriptInput.value,
+    Math.max(1, Number(el.capWordsNum.value) || 2),
+    Math.max(0.15, Number(el.capSecNum.value) || 0.42)
+  );
+  el.capCueCount.textContent = String(cues.length);
+  el.capCueList.innerHTML = "";
+  const up = el.capUpperChk.checked;
+  for (const cue of cues.slice(0, 80)) {
+    const row = document.createElement("div");
+    row.className = "cap-cue-row";
+    row.innerHTML = `<span class="cap-time">+${cue.start.toFixed(2)}s → +${cue.end.toFixed(2)}s</span><span class="cap-txt">${up ? cue.text.toUpperCase() : cue.text}</span>`;
+    el.capCueList.appendChild(row);
+  }
+}
+
+// === MOGRTKit Personal Template Packs ===
+async function loadMogrtPacks() {
+  const d = await fetch("/api/mogrtkit/list").then((r) => r.json());
+  state.mogrtPacks = d.items || [];
+  renderMogrtGrid();
+}
+
+function renderMogrtGrid() {
+  el.mogrtGrid.innerHTML = "";
+  if (state.mogrtPacks.length === 0) {
+    el.mogrtGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">No saved packs yet. Configure any preset and click Save Pack in the Inspector.</div>`;
+    return;
+  }
+  for (const pk of state.mogrtPacks) {
+    const card = document.createElement("div");
+    card.className = "sfx-card";
+    const summaryKeys = Object.entries(pk.vars || {}).slice(0, 4).map(([k, v]) => `${k}: ${String(v).slice(0, 20)}`).join(" · ");
+    card.innerHTML = `
+      <div class="sfx-head">
+        <div class="sfx-title">${pk.name}</div>
+        <span class="role-pill">${pk.presetName}</span>
+      </div>
+      <div class="sfx-meta">${summaryKeys || "Default parameters saved"}</div>
+    `;
+    const acts = document.createElement("div");
+    acts.className = "sfx-actions";
+    const appBtn = document.createElement("button");
+    appBtn.className = "btn primary";
+    appBtn.textContent = "Apply Pack";
+    appBtn.onclick = async () => {
+      if (!state.connected) return alert("Connect EffectCraft first via launch-visual-browser.bat.");
+      const r = await fetch("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pk.presetId, vars: pk.vars || {} })
+      });
+      const d = await r.json();
+      setStatus(d.ok ? (d.message || `Applied MOGRT pack "${pk.name}".`) : (d.error || "Apply failed"), !d.ok);
+    };
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn secondary";
+    editBtn.textContent = "Edit Controls";
+    editBtn.onclick = () => {
+      const base = state.items.find((x) => x.id === pk.presetId);
+      if (!base) return;
+      state.overridesById[base.id] = { ...(pk.vars || {}) };
+      switchView("presets");
+      selectItem(base);
+    };
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn secondary";
+    delBtn.textContent = "Delete";
+    delBtn.onclick = async () => {
+      await fetch("/api/mogrtkit/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pk.id })
+      });
+      loadMogrtPacks();
+    };
+    acts.appendChild(appBtn);
+    acts.appendChild(editBtn);
+    acts.appendChild(delBtn);
+    card.appendChild(acts);
+    el.mogrtGrid.appendChild(card);
+  }
+}
+
+async function saveCurrentToMogrtKit() {
+  if (!state.selected) return;
+  const name = prompt("Name your reusable MOGRTKit pack:", `${state.selected.name} (Custom)`);
+  if (!name || !name.trim()) return;
+  const r = await fetch("/api/mogrtkit/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: name.trim(),
+      presetId: state.selected.id,
+      presetName: state.selected.name,
+      category: state.selected.category,
+      vars: customVarsPayload()
+    })
+  });
+  const d = await r.json();
+  if (!d.ok) return setStatus(d.error || "Save failed", true);
+  state.mogrtPacks = d.items || [];
+  setStatus(`Saved "${name.trim()}" to MOGRTKit Packs!`);
+}
+
+// === OrbitKit Radial Action Ring ===
+function quickApplyPreset(id) {
+  const item = state.items.find((x) => x.id === id);
+  if (item) {
+    selectItem(item);
+    applySelected();
+  }
+}
+
+function toggleOrbitRing(force) {
+  const show = force !== undefined ? force : el.orbitModal.classList.contains("hidden");
+  el.orbitModal.classList.toggle("hidden", !show);
+  if (show && el.orbitRingSlots.childElementCount === 0) {
+    const actions = [
+      { label: "Apply Selected", fn: () => applySelected() },
+      { label: "Whoosh SFX", fn: () => quickApplyPreset("snd_whoosh_cut") },
+      { label: "Impact Boom", fn: () => quickApplyPreset("snd_impact_boom") },
+      { label: "Adj Layer", fn: () => quickApplyPreset("mot_utility_layers") },
+      { label: "3D Extrude", fn: () => quickApplyPreset("mot_orbitkit_extrude_fx") },
+      { label: "Auto Captions", fn: () => switchView("caps") },
+      { label: "Save Pack", fn: () => saveCurrentToMogrtKit() },
+      { label: "Undo", fn: () => el.undoBtn.click() }
+    ];
+    actions.forEach((act, idx) => {
+      const ang = (-Math.PI / 2) + (idx / actions.length) * Math.PI * 2;
+      const x = 210 + Math.cos(ang) * 148;
+      const y = 210 + Math.sin(ang) * 148;
+      const b = document.createElement("button");
+      b.className = "orbit-slot-btn";
+      b.style.left = `${x}px`;
+      b.style.top = `${y}px`;
+      b.textContent = act.label;
+      b.onclick = () => {
+        toggleOrbitRing(false);
+        act.fn();
+      };
+      el.orbitRingSlots.appendChild(b);
+    });
+  }
+}
+
+async function loadLocalMedia() {
+  const d = await fetch("/api/media/local").then((r) => r.json());
+  state.localMedia = d.items || [];
+  renderMediaGrid();
+}
+
+async function searchRemoteMedia() {
+  const q = el.mediaSearchInput.value.trim() || "neon tokyo";
+  const kind = state.mediaSource === "videos" ? "video" : "image";
+  el.mediaGrid.innerHTML = `<div style="color:#93a0b8;padding:20px;">Searching verified CC0 / Public Domain ${kind}s for "${q}"...</div>`;
+  const d = await fetch(`/api/media/search?q=${encodeURIComponent(q)}&kind=${kind}`).then((r) => r.json());
+  state.remoteMedia = d.results || [];
+  renderMediaGrid();
+}
+
+async function handleMediaAction(item, actionOrImport) {
+  const isSwap = actionOrImport === "swap";
+  const importToComp = actionOrImport === true;
+  setStatus(
+    isSwap
+      ? `Swapping selected card to "${item.title}" in EffectCraft...`
+      : importToComp
+      ? `Importing "${item.title}" into EffectCraft...`
+      : `Pinning "${item.title}" for Templates...`
+  );
+  try {
+    const body = item.localPath
+      ? { localPath: item.localPath, title: item.title, type: item.type, importToComp, swapSelected: isSwap }
+      : { downloadUrl: item.downloadUrl, title: item.title, type: item.type, importToComp, swapSelected: isSwap };
+    const r = await fetch("/api/media/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "Media action failed.");
+    if (!importToComp && !isSwap) {
+      state.pinnedMedia = { title: item.title, localPath: d.localPath };
+      updatePinnedUi();
+      setStatus(`Pinned "${item.title}"! Switch back to Templates & click Apply/Preview.`);
+    } else {
+      setStatus(d.message || (isSwap ? `Swapped selected card to "${item.title}".` : `Dropped "${item.title}" into your active EffectCraft comp.`));
+      pollStatus();
+    }
+    if (!item.localPath) loadLocalMedia();
+  } catch (err) {
+    setStatus(err.message, true);
+    alert(err.message);
+  }
+}
+
+function renderMediaGrid() {
+  el.folderBar.classList.toggle("hidden", state.mediaSource !== "folder");
+  let list = [];
+  if (state.mediaSource === "starter") {
+    list = state.localMedia.filter((m) => m.group === "starter" || m.group === "saved");
+  } else if (state.mediaSource === "folder") {
+    list = state.localMedia.filter((m) => m.group === "local");
+  } else {
+    list = state.remoteMedia;
+  }
+
+  el.mediaGrid.innerHTML = "";
+  if (list.length === 0) {
+    el.mediaGrid.innerHTML = `<div style="color:#93a0b8;padding:18px;">${
+      state.mediaSource === "folder"
+        ? "No local folder loaded yet. Paste a folder path above (JPG, PNG, WebP, MP4, WebM) and click Load Folder."
+        : "No results matched. Try another aesthetic keyword like 'vintage', 'sunset', 'tokyo', or 'coffee'."
+    }</div>`;
+    return;
+  }
+
+  for (const item of list) {
+    const tile = document.createElement("div");
+    tile.className = "media-tile";
+
+    const box = document.createElement("div");
+    box.className = "media-thumb-box";
+    const src = item.previewUrl || item.thumbUrl;
+    if (item.type === "video" && (src.endsWith(".mp4") || src.endsWith(".webm") || src.includes("api/media/file"))) {
+      const vid = document.createElement("video");
+      vid.src = src;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      tile.addEventListener("mouseenter", () => { vid.play().catch(() => {}); });
+      tile.addEventListener("mouseleave", () => { vid.pause(); });
+      box.appendChild(vid);
+    } else {
+      const img = document.createElement("img");
+      img.src = src;
+      img.loading = "lazy";
+      img.alt = item.title;
+      box.appendChild(img);
+    }
+
+    const lic = document.createElement("span");
+    lic.className = "lic-badge";
+    lic.textContent = item.license || "CC0";
+    const tp = document.createElement("span");
+    tp.className = "type-badge";
+    tp.textContent = item.type === "video" ? "VIDEO" : "PHOTO";
+    box.appendChild(lic);
+    box.appendChild(tp);
+
+    const meta = document.createElement("div");
+    meta.className = "media-meta";
+    const name = document.createElement("div");
+    name.className = "media-name";
+    name.textContent = item.title;
+
+    const btns = document.createElement("div");
+    btns.className = "media-btns";
+    const pinBtn = document.createElement("button");
+    pinBtn.className = "btn primary-outline";
+    pinBtn.textContent = "Pin for Template";
+    pinBtn.onclick = () => handleMediaAction(item, false);
+
+    const dropBtn = document.createElement("button");
+    dropBtn.className = "btn primary";
+    dropBtn.textContent = "Drop in Comp";
+    dropBtn.onclick = () => handleMediaAction(item, true);
+
+    const swapBtn = document.createElement("button");
+    swapBtn.className = "btn primary-outline swap-card-btn";
+    swapBtn.textContent = "Swap Selected Card";
+    swapBtn.title = "Select any template card (e.g. Wheel Card 2) in EffectCraft, then click to swap its image/video cleanly";
+    swapBtn.onclick = () => handleMediaAction(item, "swap");
+
+    btns.appendChild(pinBtn);
+    btns.appendChild(dropBtn);
+    btns.appendChild(swapBtn);
+    meta.appendChild(name);
+    meta.appendChild(btns);
+
+    tile.appendChild(box);
+    tile.appendChild(meta);
+    el.mediaGrid.appendChild(tile);
+  }
+}
+
+// === Event Wiring ===
+el.viewPresetsBtn.onclick = () => switchView("presets");
+if (el.viewRecipesBtn) el.viewRecipesBtn.onclick = () => switchView("recipes");
+if (el.viewRhythmBtn) el.viewRhythmBtn.onclick = () => switchView("rhythm");
+if (el.viewExportBtn) el.viewExportBtn.onclick = () => switchView("export");
+el.viewSfxBtn.onclick = () => switchView("sfx");
+el.viewCapsBtn.onclick = () => switchView("caps");
+el.viewMogrtBtn.onclick = () => switchView("mogrt");
+el.viewMediaBtn.onclick = () => switchView("media");
+el.orbitBtn.onclick = () => toggleOrbitRing();
+el.orbitBackdrop.onclick = () => toggleOrbitRing(false);
+el.saveMogrtBtn.onclick = saveCurrentToMogrtKit;
+
+window.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+  if (e.key === "Escape") toggleOrbitRing(false);
+  else if ((e.key === "o" || e.key === "O") && tag !== "input" && tag !== "textarea" && tag !== "select") {
+    e.preventDefault();
+    toggleOrbitRing();
+  }
+});
+
+document.querySelectorAll(".sfx-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sfx-tab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.sfxCat = btn.dataset.cat;
+    if (state.sfxCat === "Online CC0" && state.sfxOnline.length === 0) {
+      searchOnlineSfx();
+      return;
+    }
+    renderSfxGrid();
+  });
+});
+if (el.easyModeBtn) {
+  el.easyModeBtn.onclick = () => {
+    state.easyMode = !state.easyMode;
+    el.easyModeBtn.textContent = state.easyMode ? "Mode: Simple" : "Mode: Pro";
+    if (state.selected) renderCustomForm(state.selected);
+  };
+}
+if (el.sfxOnlineSearchBtn) {
+  el.sfxOnlineSearchBtn.onclick = searchOnlineSfx;
+}
+el.sfxGainRange.oninput = () => { el.sfxGainLbl.textContent = `${el.sfxGainRange.value} dB`; };
+el.sfxOffsetRange.oninput = () => { el.sfxOffsetLbl.textContent = `${Number(el.sfxOffsetRange.value).toFixed(2)}s`; };
+el.sfxSearchInput.oninput = () => { state.sfxQuery = el.sfxSearchInput.value; if (state.sfxCat !== "Online CC0") renderSfxGrid(); };
+el.sfxSearchInput.onkeydown = (e) => { if (e.key === "Enter" && state.sfxCat === "Online CC0") searchOnlineSfx(); };
+el.addSfxFolderBtn.onclick = async () => {
+  const folderPath = el.sfxFolderInput.value.trim();
+  if (!folderPath) return;
+  const r = await fetch("/api/sfx/folder", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folderPath })
+  });
+  const d = await r.json();
+  if (!d.ok) return alert(d.error || "Invalid folder");
+  state.sfxItems = d.items || [];
+  renderSfxGrid();
+};
+
+el.capScriptInput.value = "Most editors waste hours keyframing captions.|With EffectCraft CaptionKit|every phrase pops right on beat.";
+el.capLoadSampleBtn.onclick = () => {
+  el.capScriptInput.value = "Stop editing manually for hours.|Build pro motion graphics|in one single click today.";
+  renderCaptionCuePreview();
+};
+el.capLoadSrtSampleBtn.onclick = () => {
+  el.capScriptInput.value = "1\n00:00:00,000 --> 00:00:00,650\nMOST EDITORS\n\n2\n00:00:00,650 --> 00:00:01,350\nDO THIS WRONG\n\n3\n00:00:01,350 --> 00:00:02,100\nHERE IS WHY";
+  renderCaptionCuePreview();
+};
+el.capSrtFile.onchange = async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  el.capScriptInput.value = await f.text();
+  renderCaptionCuePreview();
+};
+[el.capScriptInput, el.capWordsNum, el.capSecNum, el.capUpperChk].forEach((x) => {
+  x.addEventListener("input", renderCaptionCuePreview);
+});
+el.buildCaptionsBtn.onclick = async () => {
+  if (!state.connected) return alert("Connect EffectCraft first via launch-visual-browser.bat.");
+  await runWithActionLock("captions", async () => {
+    el.capsStatusLbl.textContent = "Spawning timed captions...";
+    const bk = state.brandKit;
+    const textColUse = bk.enabled ? bk.primaryColor : el.capTextCol.value;
+    const accColUse = bk.enabled ? bk.accentColor : el.capAccCol.value;
+    const fontFamily = bk.enabled && bk.font ? bk.font : "";
+    const r = await fetch("/api/captions/build", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: el.capScriptInput.value,
+        wordsPerCue: Number(el.capWordsNum.value) || 2,
+        secPerCue: Number(el.capSecNum.value) || 0.42,
+        stylePreset: el.capStyleSel.value,
+        fontScale: Number(el.capScaleNum.value) || 105,
+        posY: Number(el.capPosYNum.value) || 56,
+        textColor: textColUse,
+        accentColor: accColUse,
+        fontFamily,
+        uppercase: el.capUpperChk.checked
+      })
+    });
+    const d = await r.json();
+    el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} captions!`) : (d.error || "Failed.");
+    if (d.ok) setStatus(d.message || `Created ${d.count} CaptionKit layers.`);
+  });
+};
+el.clearPinnedBtn.onclick = () => {
+  state.pinnedMedia = null;
+  updatePinnedUi();
+};
+
+document.querySelectorAll(".media-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".media-tab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.mediaSource = btn.dataset.source;
+    if (state.mediaSource === "images" || state.mediaSource === "videos") {
+      searchRemoteMedia();
+    } else {
+      loadLocalMedia();
+    }
+  });
+});
+
+el.mediaSearchBtn.onclick = () => {
+  if (state.mediaSource === "starter" || state.mediaSource === "folder") {
+    state.mediaSource = "images";
+    document.querySelectorAll(".media-tab").forEach((b) => b.classList.toggle("active", b.dataset.source === "images"));
+  }
+  searchRemoteMedia();
+};
+el.mediaSearchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") el.mediaSearchBtn.click();
+});
+
+el.addFolderBtn.onclick = async () => {
+  const folderPath = el.folderPathInput.value.trim();
+  if (!folderPath) return;
+  const r = await fetch("/api/media/folder", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folderPath })
+  });
+  const d = await r.json();
+  if (!d.ok) return alert(d.error || "Invalid folder");
+  state.localMedia = d.items || [];
+  renderMediaGrid();
+};
+
+el.dropSampleBtn.onclick = async () => {
+  const list = state.localMedia.length ? state.localMedia : (await fetch("/api/media/local").then((r) => r.json())).items || [];
+  const sample = state.pinnedMedia || list.find((m) => m.id === "01_neon_tokyo") || list[0];
+  if (!sample) return setStatus("No starter sample media found.", true);
+  await handleMediaAction(sample, true);
+};
+
+el.searchInput.addEventListener("input", () => {
+  state.query = el.searchInput.value;
+  renderGrid();
+});
+
+el.splitRange.addEventListener("input", () => setSplit(Number(el.splitRange.value)));
+
+let draggingSplit = false;
+el.splitBox.addEventListener("mousedown", (e) => { draggingSplit = true; updateMouseSplit(e); });
+window.addEventListener("mousemove", (e) => { if (draggingSplit) updateMouseSplit(e); });
+window.addEventListener("mouseup", () => { draggingSplit = false; });
+window.addEventListener("blur", () => { draggingSplit = false; });
+function updateMouseSplit(e) {
+  const rect = el.splitBox.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+  setSplit(pct);
+}
+
+el.resetCustomBtn.onclick = () => {
+  if (!state.selected) return;
+  delete state.overridesById[state.selected.id];
+  delete state.touchedById[state.selected.id];
+  renderCustomForm(state.selected);
+  setStatus(`Reset "${state.selected.name}" back to defaults.`);
+};
+
+el.livePreviewBtn.onclick = previewLiveSelected;
+el.applyBtn.onclick = applySelected;
+
+el.undoBtn.onclick = async () => {
+  try {
+    const r = await fetch("/api/undo", { method: "POST" });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "Undo failed");
+    setStatus("Undid last action in EffectCraft.");
+    pollStatus();
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+};
+
+el.loadPluginsBtn.onclick = async () => {
+  try {
+    const r = await fetch("/api/load-plugins", { method: "POST" });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || d.message || "Load failed");
+    setStatus(d.message || `Loaded ${d.loadedCount ?? 0} WASM plug-in(s) into EffectCraft.`);
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+};
+
+// === 3D Camera Multi-View, Tracker & Roto Assistant Wiring ===
+const crStatus = (msg, err = false) => {
+  const b = document.getElementById("camRotoStatus");
+  if (!b) return;
+  b.textContent = msg;
+  b.style.color = err ? "#f87171" : "#93a0b8";
+};
+
+async function refreshRotoState() {
+  if (!state.connected) return crStatus("Start EffectCraft via launch-visual-browser.bat (--control 9877) first.", true);
+  crStatus("Grabbing active composition frame & checking AI Roto models...");
+  const d = await fetch("/api/roto/state").then((r) => r.json());
+  const img = document.getElementById("rotoFrameImg");
+  if (d.framePng) img.src = `data:image/png;base64,${d.framePng}`;
+  const sam = (d.models || []).find((m) => m.id === "mobilesam");
+  const lbl = document.getElementById("rotoModelLbl");
+  const samBtn = document.getElementById("rotoInstallSamBtn");
+  if (sam && sam.installed) {
+    lbl.textContent = "Cutout Engine: MobileSAM Ready";
+    samBtn.classList.add("hidden");
+  } else {
+    lbl.textContent = "Cutout Engine: Classic Graph-Cut (MobileSAM optional)";
+    samBtn.classList.remove("hidden");
+  }
+  crStatus(d.framePng ? "Frame captured — click anywhere on the photo to set Target Crosshair." : "Open a composition with a layer to capture frame.");
+}
+
+async function callCamView(mode) {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  await runWithActionLock("camView", async () => {
+    const r = await fetch("/api/camera/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }) });
+    const d = await r.json();
+    crStatus(d.ok ? d.message : (d.error || "View switch failed."), !d.ok);
+  });
+}
+
+async function nudgeCam(op, val) {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  await runWithActionLock("camNudge", async () => {
+    const r = await fetch("/api/camera/nudge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, val }) });
+    const d = await r.json();
+    crStatus(d.ok ? d.message : (d.error || "Camera nudge failed."), !d.ok);
+  });
+}
+
+async function runTrackAction(action, extra = {}) {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  await runWithActionLock("track", async () => {
+    const r = await fetch("/api/track/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
+    const d = await r.json();
+    crStatus(d.ok ? d.message : (d.error || "Tracking action failed."), !d.ok);
+  });
+}
+
+async function runRotoAction(action) {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  await runWithActionLock("roto", async () => {
+    crStatus(`Running step: ${action}...`);
+    const payload = {
+      action,
+      seedX: state.rotoSeedX,
+      seedY: state.rotoSeedY,
+      maskShape: document.getElementById("rmShapeSel")?.value || "Soft Oval Portrait",
+      wPct: Number(document.getElementById("rmWidthNum")?.value || 64),
+      hPct: Number(document.getElementById("rmHeightNum")?.value || 64),
+      featherPx: Number(document.getElementById("rmFeatherNum")?.value || 28),
+      expandPx: Number(document.getElementById("rmExpandNum")?.value || 0),
+      invertMask: Boolean(document.getElementById("rmInvertChk")?.checked)
+    };
+    const r = await fetch("/api/roto/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (d.framePng) document.getElementById("rotoFrameImg").src = `data:image/png;base64,${d.framePng}`;
+    crStatus(d.ok ? d.message : (d.error || "Action failed."), !d.ok);
+  });
+}
+
+el.viewCamRotoBtn.onclick = () => switchView("camroto");
+document.getElementById("mv1Btn").onclick = () => callCamView("layout1");
+document.getElementById("mv2Btn").onclick = () => callCamView("layout2");
+document.getElementById("mv4Btn").onclick = () => callCamView("layout4");
+document.getElementById("mvLookSelBtn").onclick = () => callCamView("lookSelected");
+document.getElementById("mvAlphaBtn").onclick = () => callCamView("alpha");
+document.getElementById("mvRgbBtn").onclick = () => callCamView("rgb");
+
+document.getElementById("buildCamRigBtn").onclick = () => runWithActionLock("camRig", async () => {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  const apVal = Number(document.getElementById("crApNum").value || 0);
+  const vars = {
+    moveStyle: document.getElementById("crMoveSel").value,
+    lensMm: document.getElementById("crLensSel").value,
+    orbitYaw: Number(document.getElementById("crYawNum").value || 24),
+    orbitPitch: Number(document.getElementById("crPitchNum").value || -8),
+    dollyZ: Number(document.getElementById("crDollyNum").value || 220),
+    moveDur: Number(document.getElementById("crDurNum").value || 1.8),
+    aperturePx: apVal,
+    enableDof: apVal > 0,
+    makeLayers3D: document.getElementById("crAuto3DChk").checked,
+    viewLayout: "Keep Current"
+  };
+  const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "cam_smooth_orbit_rig", vars }) });
+  const d = await r.json();
+  crStatus(d.ok ? d.message : (d.error || "Failed to build camera rig."), !d.ok);
+  pollStatus(true);
+});
+
+document.getElementById("camYawLeftBtn").onclick = () => nudgeCam("yaw", -8);
+document.getElementById("camYawRightBtn").onclick = () => nudgeCam("yaw", 8);
+document.getElementById("camTiltUpBtn").onclick = () => nudgeCam("pitch", 6);
+document.getElementById("camTiltDownBtn").onclick = () => nudgeCam("pitch", -6);
+document.getElementById("camDollyInBtn").onclick = () => nudgeCam("dolly", 80);
+document.getElementById("camDollyOutBtn").onclick = () => nudgeCam("dolly", -80);
+
+document.getElementById("trCamRunBtn").onclick = () => runTrackAction("cameraTrack", { solveMethod: document.getElementById("trSolveSel").value });
+document.getElementById("trCamNullBtn").onclick = () => runTrackAction("createFromSolve", { kind: "null" });
+document.getElementById("trCamTextBtn").onclick = () => runTrackAction("createFromSolve", { kind: "text" });
+document.getElementById("trStabBtn").onclick = () => runTrackAction("stabilize");
+
+document.getElementById("rotoGrabBtn").onclick = refreshRotoState;
+document.getElementById("rotoInstallSamBtn").onclick = async () => {
+  if (!state.connected) return crStatus("Connect EffectCraft first.", true);
+  crStatus("Starting official MobileSAM (Apache-2.0, ~41MB) download via EffectCraft...");
+  const r = await fetch("/api/roto/download-sam", { method: "POST" });
+  const d = await r.json();
+  crStatus(d.ok ? d.message : (d.error || "Download failed."), !d.ok);
+};
+
+document.getElementById("rotoCanvasWrap").addEventListener("click", (e) => {
+  const wrap = document.getElementById("rotoCanvasWrap");
+  const img = document.getElementById("rotoFrameImg");
+  const rect = (img && img.naturalWidth > 0) ? img.getBoundingClientRect() : wrap.getBoundingClientRect();
+  const px = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 100)));
+  const py = Math.max(5, Math.min(95, Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * 100)));
+  state.rotoSeedX = px;
+  state.rotoSeedY = py;
+  const wrapRect = wrap.getBoundingClientRect();
+  const relLeft = ((e.clientX - wrapRect.left) / Math.max(1, wrapRect.width)) * 100;
+  const relTop = ((e.clientY - wrapRect.top) / Math.max(1, wrapRect.height)) * 100;
+  document.getElementById("rotoReticle").style.left = `${relLeft}%`;
+  document.getElementById("rotoReticle").style.top = `${relTop}%`;
+  document.getElementById("rotoCoordBadge").textContent = `Target: X ${px}% · Y ${py}%`;
+  crStatus(`Aimed Crosshair at X ${px}%, Y ${py}% — click Isolate Subject or Add Mask Shape!`);
+});
+
+document.getElementById("rotoAiBtn").onclick = () => runRotoAction("aiIsolate");
+document.getElementById("rotoPropBtn").onclick = () => runRotoAction("propagate");
+document.getElementById("rotoFreezeBtn").onclick = () => runRotoAction("freeze");
+document.getElementById("rmAddBtn").onclick = () => runRotoAction("smartMask");
+document.getElementById("rmTrackBtn").onclick = () => runRotoAction("trackMask");
+document.getElementById("rmInvertBtn").onclick = () => runRotoAction("invertMask");
+document.getElementById("rmClearBtn").onclick = () => runRotoAction("clearMasks");
+
+// === Guided Studio Workflows: Brand Kit, Auto-SFX, Recipes, Timing, Tools & Export ===
+function loadBrandAndAudioPrefs() {
+  try {
+    const rawBk = localStorage.getItem("ecStudio.brandKit");
+    if (rawBk) Object.assign(state.brandKit, JSON.parse(rawBk));
+  } catch {}
+  try {
+    const rawSfx = localStorage.getItem("ecStudio.autoSfx");
+    if (rawSfx) Object.assign(state.autoSfx, JSON.parse(rawSfx));
+  } catch {}
+  syncBrandKitUi();
+  syncAutoSfxUi();
+}
+
+function saveBrandKitPrefs() {
+  try { localStorage.setItem("ecStudio.brandKit", JSON.stringify(state.brandKit)); } catch {}
+}
+
+function saveAutoSfxPrefs() {
+  try { localStorage.setItem("ecStudio.autoSfx", JSON.stringify(state.autoSfx)); } catch {}
+}
+
+function syncBrandKitUi() {
+  const fontSel = document.getElementById("brandFontSel");
+  const fontCus = document.getElementById("brandFontCustom");
+  const pCol = document.getElementById("brandPrimaryCol");
+  const pHex = document.getElementById("brandPrimaryHex");
+  const aCol = document.getElementById("brandAccentCol");
+  const aHex = document.getElementById("brandAccentHex");
+  const chk = document.getElementById("brandApplyChk");
+  if (!fontSel) return;
+
+  const opts = Array.from(fontSel.options).map((o) => o.value);
+  if (opts.includes(state.brandKit.font)) {
+    fontSel.value = state.brandKit.font;
+    fontCus.classList.add("hidden");
+  } else {
+    fontSel.value = "__custom__";
+    fontCus.classList.remove("hidden");
+    fontCus.value = state.brandKit.font || "";
+  }
+  pCol.value = state.brandKit.primaryColor || "#F8FAFC";
+  pHex.textContent = pCol.value.toUpperCase();
+  aCol.value = state.brandKit.accentColor || "#38BDF8";
+  aHex.textContent = aCol.value.toUpperCase();
+  chk.checked = Boolean(state.brandKit.enabled);
+  if (el.brandKitToggleBtn) {
+    el.brandKitToggleBtn.style.borderColor = state.brandKit.enabled ? "#38bdf8" : "";
+  }
+}
+
+function syncAutoSfxUi() {
+  if (el.autoSfxBtn) {
+    el.autoSfxBtn.textContent = state.autoSfx.enabled ? "Auto-SFX: ON" : "Auto-SFX: OFF";
+    el.autoSfxBtn.className = state.autoSfx.enabled ? "btn primary-outline" : "btn secondary";
+  }
+  const rng = document.getElementById("autoSfxGainRange");
+  const lbl = document.getElementById("autoSfxGainLbl");
+  if (rng && lbl) {
+    rng.value = String(state.autoSfx.gainDb ?? -6);
+    lbl.textContent = `${rng.value} dB`;
+  }
+}
+
+function wireBrandKitAndToolbar() {
+  const bkBar = document.getElementById("brandKitBar");
+  const stBar = document.getElementById("studioToolsBar");
+  if (el.brandKitToggleBtn && bkBar) {
+    el.brandKitToggleBtn.onclick = () => bkBar.classList.toggle("hidden");
+  }
+  if (el.toolsToggleBtn && stBar) {
+    el.toolsToggleBtn.onclick = () => stBar.classList.toggle("hidden");
+  }
+  if (el.autoSfxBtn) {
+    el.autoSfxBtn.onclick = () => {
+      state.autoSfx.enabled = !state.autoSfx.enabled;
+      saveAutoSfxPrefs();
+      syncAutoSfxUi();
+      setStatus(`Auto-Drop Matched SFX turned ${state.autoSfx.enabled ? "ON" : "OFF"}.`);
+    };
+  }
+  const sfxRng = document.getElementById("autoSfxGainRange");
+  if (sfxRng) {
+    sfxRng.oninput = () => {
+      state.autoSfx.gainDb = Number(sfxRng.value) || -6;
+      saveAutoSfxPrefs();
+      syncAutoSfxUi();
+    };
+  }
+
+  const fontSel = document.getElementById("brandFontSel");
+  const fontCus = document.getElementById("brandFontCustom");
+  const pCol = document.getElementById("brandPrimaryCol");
+  const aCol = document.getElementById("brandAccentCol");
+  const chk = document.getElementById("brandApplyChk");
+  const rst = document.getElementById("brandResetBtn");
+
+  if (fontSel) {
+    fontSel.onchange = () => {
+      if (fontSel.value === "__custom__") {
+        fontCus.classList.remove("hidden");
+        fontCus.focus();
+      } else {
+        fontCus.classList.add("hidden");
+        state.brandKit.font = fontSel.value;
+        saveBrandKitPrefs();
+      }
+    };
+  }
+  if (fontCus) {
+    fontCus.oninput = () => {
+      state.brandKit.font = fontCus.value.trim() || "Inter";
+      saveBrandKitPrefs();
+    };
+  }
+  if (pCol) {
+    pCol.oninput = () => {
+      state.brandKit.primaryColor = pCol.value.toUpperCase();
+      document.getElementById("brandPrimaryHex").textContent = state.brandKit.primaryColor;
+      saveBrandKitPrefs();
+      if (state.selected && state.brandKit.enabled) renderCustomForm(state.selected);
+    };
+  }
+  if (aCol) {
+    aCol.oninput = () => {
+      state.brandKit.accentColor = aCol.value.toUpperCase();
+      document.getElementById("brandAccentHex").textContent = state.brandKit.accentColor;
+      saveBrandKitPrefs();
+      if (state.selected && state.brandKit.enabled) renderCustomForm(state.selected);
+    };
+  }
+  if (chk) {
+    chk.onchange = () => {
+      state.brandKit.enabled = chk.checked;
+      saveBrandKitPrefs();
+      syncBrandKitUi();
+      if (state.selected) renderCustomForm(state.selected);
+      setStatus(`Brand Kit auto-styling ${state.brandKit.enabled ? "enabled" : "disabled"}.`);
+    };
+  }
+  if (rst) {
+    rst.onclick = () => {
+      state.brandKit = { font: "Inter", primaryColor: "#F8FAFC", accentColor: "#38BDF8", enabled: false };
+      saveBrandKitPrefs();
+      syncBrandKitUi();
+      if (state.selected) renderCustomForm(state.selected);
+      setStatus("Reset Project Brand Kit.");
+    };
+  }
+}
+
+// === Edit Recipes & Starter Sandboxes ===
+function renderRecipesView() {
+  const sbGrid = document.getElementById("sandboxGrid");
+  const rcGrid = document.getElementById("recipesGrid");
+  if (!sbGrid || !rcGrid) return;
+
+  const itemById = new Map(state.items.map((x) => [x.id, x]));
+  const sfxByFile = new Map(state.sfxItems.map((s) => [s.file, s]));
+
+  sbGrid.innerHTML = "";
+  for (const sb of state.recipesData.sandboxes || []) {
+    const card = document.createElement("div");
+    card.className = "sandbox-card";
+    card.innerHTML = `
+      <div class="recipe-top">
+        <h3>${sb.name}</h3>
+        <span class="role-pill">${sb.aspect} · ${sb.durationSec}s</span>
+      </div>
+      <p class="insp-desc">${sb.description}</p>
+      <div class="sfx-meta">Footage: ${(sb.assets || []).join(", ")}<br>SFX: ${(sb.sfx || []).join(", ")}</div>
+    `;
+    const btn = document.createElement("button");
+    btn.className = "btn primary";
+    btn.textContent = "Launch 10s Sandbox in EffectCraft";
+    btn.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft via launch-visual-browser.bat first.", true);
+      runWithActionLock("sandbox", async () => {
+        setStatus(`Building ${sb.name} Sandbox...`);
+        const r = await fetch("/api/sandbox/launch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: sb.id })
+        });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Sandbox launch failed."), !d.ok);
+        if (d.ok) pollStatus(true);
+      });
+    };
+    card.appendChild(btn);
+    sbGrid.appendChild(card);
+  }
+
+  rcGrid.innerHTML = "";
+  for (const rc of state.recipesData.recipes || []) {
+    const card = document.createElement("div");
+    card.className = "recipe-card";
+    const bk = rc.brandKit || {};
+    const top = document.createElement("div");
+    top.className = "recipe-top";
+    top.innerHTML = `
+      <div>
+        <h3>${rc.name}</h3>
+        <span class="pill" style="margin-top:4px;">${rc.vibe}</span>
+      </div>
+      <div class="recipe-swatches" title="Suggested Recipe Palette">
+        <span class="swatch-dot" style="background:${bk.primaryColor || "#FFFFFF"}"></span>
+        <span class="swatch-dot" style="background:${bk.accentColor || "#38BDF8"}"></span>
+        <span>${bk.font || "Inter"}</span>
+      </div>
+    `;
+    card.appendChild(top);
+
+    const desc = document.createElement("p");
+    desc.className = "insp-desc";
+    desc.textContent = rc.description;
+    card.appendChild(desc);
+
+    const bkBtn = document.createElement("button");
+    bkBtn.className = "btn primary-outline";
+    bkBtn.textContent = "Load Recipe Brand Kit";
+    bkBtn.onclick = () => {
+      state.brandKit = {
+        font: bk.font || "Inter",
+        primaryColor: (bk.primaryColor || "#F8FAFC").toUpperCase(),
+        accentColor: (bk.accentColor || "#38BDF8").toUpperCase(),
+        enabled: true
+      };
+      saveBrandKitPrefs();
+      syncBrandKitUi();
+      const bkBar = document.getElementById("brandKitBar");
+      if (bkBar) bkBar.classList.remove("hidden");
+      setStatus(`Loaded '${rc.name}' Brand Kit (${state.brandKit.font}, ${state.brandKit.primaryColor} / ${state.brandKit.accentColor}).`);
+    };
+    card.appendChild(bkBtn);
+
+    for (const step of rc.steps || []) {
+      const box = document.createElement("div");
+      box.className = "recipe-step-box";
+      const lbl = document.createElement("div");
+      lbl.className = "recipe-step-lbl";
+      lbl.textContent = step.title;
+      box.appendChild(lbl);
+
+      const chips = document.createElement("div");
+      chips.className = "recipe-chips";
+      for (const pid of step.presets || []) {
+        const it = itemById.get(pid);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "recipe-chip";
+        b.textContent = it ? it.name : pid;
+        b.title = it ? `Inspect & apply "${it.name}"` : pid;
+        b.onclick = () => {
+          if (!it) return;
+          state.category = "All";
+          state.query = "";
+          el.searchInput.value = "";
+          renderTabs();
+          renderGrid();
+          switchView("presets");
+          selectItem(it);
+        };
+        chips.appendChild(b);
+      }
+      for (const sf of step.sfxFiles || []) {
+        const sObj = sfxByFile.get(sf);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "recipe-chip sfx";
+        b.textContent = sObj ? `SFX: ${sObj.name}` : sf;
+        b.title = "Click to open in SoundKit or drop into comp";
+        b.onclick = () => {
+          if (!state.connected) {
+            switchView("sfx");
+            return;
+          }
+          runWithActionLock("recipeSfx", async () => {
+            const pathArg = sObj?.localPath || `E:/after effects plugins/assets/sfx/${sf}`;
+            const r = await fetch("/api/sfx/insert", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ localPath: pathArg, name: sObj?.name || sf, gainDb: state.autoSfx.gainDb ?? -6, offsetSec: 0 })
+            });
+            const d = await r.json();
+            setStatus(d.ok ? (d.message || `Inserted ${sf}`) : (d.error || "SFX failed"), !d.ok);
+          });
+        };
+        chips.appendChild(b);
+      }
+      box.appendChild(chips);
+      card.appendChild(box);
+    }
+    rcGrid.appendChild(card);
+  }
+}
+
+// === Timing & Rhythm: Web Audio Beat Detector, Visual Motion Feel, Retime ===
+const rhythmStatus = (msg, err = false) => {
+  const b = document.getElementById("rhythmStatus");
+  if (b) {
+    b.textContent = msg;
+    b.style.color = err ? "#f87171" : "#93a0b8";
+  }
+  setStatus(msg, err);
+};
+
+async function decodeAndDetectBeats(file) {
+  const lbl = document.getElementById("beatFileLbl");
+  if (lbl) lbl.textContent = `Decoding ${file.name}...`;
+  const buf = await file.arrayBuffer();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioCtx();
+  const decoded = await ctx.decodeAudioData(buf.slice(0));
+  const ch0 = decoded.getChannelData(0);
+  const sr = decoded.sampleRate || 44100;
+  const hop = Math.max(256, Math.round(sr * 0.02)); // 20ms frames -> 50 Hz envelope
+  const frameCount = Math.floor(ch0.length / hop);
+  const env = new Float32Array(frameCount);
+  let lp = 0;
+
+  for (let fi = 0; fi < frameCount; fi++) {
+    const start = fi * hop;
+    let sumSq = 0;
+    for (let k = 0; k < hop; k++) {
+      lp = lp * 0.84 + ch0[start + k] * 0.16;
+      sumSq += lp * lp;
+    }
+    env[fi] = Math.sqrt(sumSq / hop);
+  }
+
+  state.beatState.file = file;
+  state.beatState.fileName = file.name;
+  state.beatState.uploadedPath = "";
+  state.beatState.duration = decoded.duration;
+  state.beatState.envelope = env;
+
+  recomputeBeatsFromEnvelope();
+  try { await ctx.close(); } catch {}
+}
+
+function recomputeBeatsFromEnvelope() {
+  const env = state.beatState.envelope;
+  const dur = state.beatState.duration;
+  if (!env || env.length < 10) return;
+
+  const sens = document.getElementById("beatSensSel")?.value || "balanced";
+  const dropOnly = Boolean(document.getElementById("beatDropChk")?.checked);
+  const fpsEnv = env.length / Math.max(0.1, dur);
+  const winHalf = Math.round(fpsEnv * 0.35);
+  const multBase = sens === "high" ? 1.28 : (sens === "low" ? 1.88 : 1.52);
+  const mult = dropOnly ? multBase * 1.32 : multBase;
+  const minGapFrames = Math.round(fpsEnv * (dropOnly ? 0.42 : 0.24));
+
+  const flux = new Float32Array(env.length);
+  for (let i = 1; i < env.length; i++) flux[i] = Math.max(0, env[i] - env[i - 1] * 0.85);
+
+  const beats = [];
+  let lastBeat = -999;
+  for (let i = 2; i < flux.length - 2; i++) {
+    if (i - lastBeat < minGapFrames) continue;
+    let sum = 0, cnt = 0;
+    const s0 = Math.max(0, i - winHalf), s1 = Math.min(flux.length - 1, i + winHalf);
+    for (let j = s0; j <= s1; j++) { sum += flux[j]; cnt++; }
+    const avg = sum / Math.max(1, cnt);
+    if (flux[i] > avg * mult && flux[i] > 0.008 && flux[i] >= flux[i - 1] && flux[i] >= flux[i + 1]) {
+      beats.push(Number((i / fpsEnv).toFixed(3)));
+      lastBeat = i;
+    }
+  }
+
+  // Estimate BPM from inter-beat intervals
+  let bpm = 0;
+  if (beats.length >= 4) {
+    const bpms = [];
+    for (let i = 1; i < beats.length; i++) {
+      let b = 60 / Math.max(0.1, beats[i] - beats[i - 1]);
+      while (b < 72) b *= 2;
+      while (b > 176) b /= 2;
+      bpms.push(b);
+    }
+    bpms.sort((a, b) => a - b);
+    bpm = Math.round(bpms[Math.floor(bpms.length / 2)]);
+  }
+
+  state.beatState.beats = beats;
+  state.beatState.bpm = bpm;
+  document.getElementById("beatBpmBadge").textContent = bpm ? `BPM: ~${bpm}` : "BPM: —";
+  document.getElementById("beatCountBadge").textContent = `${beats.length} beat(s) detected`;
+  document.getElementById("beatFileLbl").textContent = `${state.beatState.fileName} (${dur.toFixed(1)}s)`;
+  drawBeatWaveform();
+}
+
+function drawBeatWaveform() {
+  const cvs = document.getElementById("beatWaveCanvas");
+  if (!cvs) return;
+  const g = cvs.getContext("2d");
+  const w = cvs.width, h = cvs.height;
+  g.fillStyle = "#07090f";
+  g.fillRect(0, 0, w, h);
+
+  const env = state.beatState.envelope;
+  if (!env || env.length === 0) {
+    g.fillStyle = "#64748b";
+    g.font = "12px Inter, sans-serif";
+    g.fillText("Load an MP3 / WAV / M4A track above to inspect waveform and detected beat markers.", 18, h * 0.52);
+    return;
+  }
+
+  let peakMax = 1e-4;
+  for (let i = 0; i < env.length; i++) if (env[i] > peakMax) peakMax = env[i];
+
+  g.fillStyle = "#1e3a5f";
+  const mid = h * 0.5;
+  for (let x = 0; x < w; x++) {
+    const idx = Math.floor((x / w) * env.length);
+    const amp = Math.min(1, env[idx] / peakMax) * (h * 0.42);
+    g.fillRect(x, mid - amp, 1, Math.max(2, amp * 2));
+  }
+
+  g.strokeStyle = "#22c55e";
+  g.lineWidth = 1.5;
+  const dur = Math.max(0.1, state.beatState.duration);
+  for (const bt of state.beatState.beats) {
+    const x = Math.round((bt / dur) * w);
+    g.beginPath();
+    g.moveTo(x, 4);
+    g.lineTo(x, h - 4);
+    g.stroke();
+  }
+}
+
+function renderFeelCards() {
+  const grid = document.getElementById("feelGrid");
+  if (!grid || grid.childElementCount > 0) return;
+  const feels = [
+    { id: "apple_smooth", name: "Apple Smooth", desc: "Gentle start, silky long settle (85% / 33%)", anim: "feelApple 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite" },
+    { id: "snappy_whip", name: "Snappy Whip", desc: "Explosive launch, crisp brake (92% / 15%)", anim: "feelWhip 1.1s cubic-bezier(0.08, 0.92, 0.18, 1) infinite" },
+    { id: "heavy_slam", name: "Heavy Slam", desc: "Fast acceleration into impact (15% / 90%)", anim: "feelSlam 1.15s cubic-bezier(0.85, 0.04, 0.96, 0.85) infinite" },
+    { id: "rubber_bounce", name: "Rubber Bounce", desc: "Elastic overshoot expression on selected keys", anim: "feelBounce 1.25s linear infinite" },
+    { id: "smooth_glide", name: "Smooth Glide", desc: "Symmetrical cinema ease (65% / 65%)", anim: "feelGlide 1.3s ease-in-out infinite" }
+  ];
+  for (const f of feels) {
+    const c = document.createElement("div");
+    c.className = "feel-card";
+    c.style.setProperty("--feel-anim", f.anim);
+    c.innerHTML = `
+      <div class="feel-title">${f.name}</div>
+      <div class="feel-desc">${f.desc}</div>
+      <div class="feel-track"><div class="feel-dot"></div></div>
+    `;
+    c.onclick = () => {
+      if (!state.connected) return rhythmStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+      runWithActionLock("feel", async () => {
+        const r = await fetch("/api/rhythm/apply-feel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ feel: f.id })
+        });
+        const d = await r.json();
+        rhythmStatus(d.ok ? d.message : (d.error || "Failed."), !d.ok);
+      });
+    };
+    grid.appendChild(c);
+  }
+}
+
+function wireRhythmTab() {
+  const fileInp = document.getElementById("beatAudioFile");
+  const sensSel = document.getElementById("beatSensSel");
+  const dropChk = document.getElementById("beatDropChk");
+  const reBtn = document.getElementById("beatReanalyzeBtn");
+  const pushBtn = document.getElementById("beatPushBtn");
+  const alignBtn = document.getElementById("snapAlignBtn");
+  const pulseBtn = document.getElementById("snapPulseBtn");
+  const retBtn = document.getElementById("retimeApplyBtn");
+
+  if (fileInp) {
+    fileInp.onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await decodeAndDetectBeats(f);
+    };
+  }
+  if (sensSel) sensSel.onchange = recomputeBeatsFromEnvelope;
+  if (dropChk) dropChk.onchange = recomputeBeatsFromEnvelope;
+  if (reBtn) reBtn.onclick = recomputeBeatsFromEnvelope;
+
+  if (pushBtn) {
+    pushBtn.onclick = () => {
+      if (!state.connected) return rhythmStatus("Connect EffectCraft first.", true);
+      if (!state.beatState.beats.length) return rhythmStatus("Detect beats from a track first.", true);
+      runWithActionLock("pushBeats", async () => {
+        let audioPath = state.beatState.uploadedPath || "";
+        const wantImport = Boolean(document.getElementById("beatImportChk")?.checked);
+        if (wantImport && !audioPath && state.beatState.file) {
+          rhythmStatus("Uploading audio track to EffectCraft SoundKit cache...");
+          const b64 = await new Promise((resolve, reject) => {
+            const rd = new FileReader();
+            rd.onload = () => resolve(rd.result);
+            rd.onerror = () => reject(new Error("Audio read failed."));
+            rd.readAsDataURL(state.beatState.file);
+          });
+          const upRes = await fetch("/api/rhythm/upload-track", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fileName: state.beatState.fileName, base64: b64 })
+          }).then((x) => x.json());
+          if (!upRes.ok) return rhythmStatus(upRes.error || "Track upload failed", true);
+          audioPath = upRes.localPath;
+          state.beatState.uploadedPath = audioPath;
+        }
+        const r = await fetch("/api/rhythm/apply-markers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ beats: state.beatState.beats, clearExisting: true, audioPath: wantImport ? audioPath : "" })
+        });
+        const d = await r.json();
+        rhythmStatus(d.ok ? d.message : (d.error || "Marker push failed."), !d.ok);
+        if (d.ok) pollStatus(true);
+      });
+    };
+  }
+
+  const runSnap = (mode) => {
+    if (!state.connected) return rhythmStatus("Connect EffectCraft first.", true);
+    runWithActionLock("snap", async () => {
+      const r = await fetch("/api/rhythm/snap-beats", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode })
+      });
+      const d = await r.json();
+      rhythmStatus(d.ok ? d.message : (d.error || "Snap failed."), !d.ok);
+    });
+  };
+  if (alignBtn) alignBtn.onclick = () => runSnap("align");
+  if (pulseBtn) pulseBtn.onclick = () => runSnap("pulse");
+
+  const runRetime = (sec) => {
+    if (!state.connected) return rhythmStatus("Connect EffectCraft first.", true);
+    runWithActionLock("retime", async () => {
+      const r = await fetch("/api/rhythm/retime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durationSec: sec })
+      });
+      const d = await r.json();
+      rhythmStatus(d.ok ? d.message : (d.error || "Retime failed."), !d.ok);
+    });
+  };
+  document.querySelectorAll(".retime-quick").forEach((b) => {
+    b.onclick = () => {
+      const dur = Number(b.dataset.dur || 3.0);
+      const inp = document.getElementById("retimeCustomNum");
+      if (inp) inp.value = String(dur);
+      runRetime(dur);
+    };
+  });
+  if (retBtn) retBtn.onclick = () => runRetime(Number(document.getElementById("retimeCustomNum")?.value || 3.0));
+}
+
+// === Phase 3: Studio Tools Bar, Health Check, Draft Mode, Aspect, Safe Zones ===
+async function runHealthScan() {
+  const panel = document.getElementById("healthPanel");
+  const listEl = document.getElementById("healthIssueList");
+  const sumEl = document.getElementById("healthSummaryLbl");
+  if (panel) panel.classList.remove("hidden");
+  if (sumEl) sumEl.textContent = "Scanning composition...";
+  const d = await fetch("/api/tools/health-check").then((r) => r.json());
+  if (!d.ok) {
+    if (sumEl) sumEl.textContent = d.error || "Health check failed.";
+    return d;
+  }
+  const issues = d.issues || [];
+  if (sumEl) {
+    sumEl.textContent = issues.length === 0
+      ? `Comp "${d.comp?.name || ""}" passed all checks cleanly.`
+      : `Found ${issues.length} item(s) in "${d.comp?.name || ""}"`;
+  }
+  if (listEl) {
+    listEl.innerHTML = "";
+    for (const iss of issues) {
+      const row = document.createElement("div");
+      row.className = "health-row";
+      row.innerHTML = `<div><div class="health-row-title">${iss.title}</div><div class="health-row-desc">${iss.detail}</div></div>`;
+      const fb = document.createElement("button");
+      fb.className = "btn secondary";
+      fb.textContent = "Fix";
+      fb.onclick = () => runWithActionLock("fixOne", async () => {
+        const fr = await fetch("/api/tools/health-fix", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ issueIds: [iss.id] })
+        }).then((x) => x.json());
+        setStatus(fr.message || "Fixed.", !fr.ok);
+        await runHealthScan();
+        pollStatus(true);
+      });
+      row.appendChild(fb);
+      listEl.appendChild(row);
+    }
+  }
+  return d;
+}
+
+function wireStudioTools() {
+  const draftBtn = document.getElementById("toolDraftBtn");
+  const draftQuickOff = document.getElementById("draftOffQuickBtn");
+  const tidyBtn = document.getElementById("toolTidyBtn");
+  const safeBtn = document.getElementById("toolSafeZoneBtn");
+  const healthBtn = document.getElementById("toolHealthBtn");
+  const fixAllBtn = document.getElementById("healthFixAllBtn");
+  const closeHealth = document.getElementById("healthCloseBtn");
+
+  const toggleDraft = (forceVal) => {
+    if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+    runWithActionLock("draftMode", async () => {
+      const r = await fetch("/api/tools/draft-mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(forceVal === undefined ? {} : { enabled: forceVal })
+      });
+      const d = await r.json();
+      setStatus(d.ok ? d.message : (d.error || "Draft mode toggle failed."), !d.ok);
+      pollStatus(true);
+    });
+  };
+  if (draftBtn) draftBtn.onclick = () => toggleDraft();
+  if (draftQuickOff) draftQuickOff.onclick = () => toggleDraft(false);
+
+  if (tidyBtn) {
+    tidyBtn.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+      runWithActionLock("tidy", async () => {
+        const trimDeadTails = Boolean(document.getElementById("toolTidyTrimChk")?.checked);
+        const r = await fetch("/api/tools/tidy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trimDeadTails })
+        });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Tidy failed."), !d.ok);
+        pollStatus(true);
+      });
+    };
+  }
+
+  if (safeBtn) {
+    safeBtn.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+      runWithActionLock("safeZone", async () => {
+        const platform = document.getElementById("toolSafeZoneSel")?.value || "Off";
+        const r = await fetch("/api/tools/safe-zones", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ platform })
+        });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Safe zone toggle failed."), !d.ok);
+        pollStatus(true);
+      });
+    };
+  }
+
+  document.querySelectorAll(".aspect-btn").forEach((b) => {
+    b.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+      runWithActionLock("aspect", async () => {
+        const r = await fetch("/api/tools/aspect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ aspect: b.dataset.aspect })
+        });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Aspect convert failed."), !d.ok);
+        pollStatus(true);
+      });
+    };
+  });
+
+  if (healthBtn) healthBtn.onclick = () => runWithActionLock("healthScan", runHealthScan);
+  if (fixAllBtn) {
+    fixAllBtn.onclick = () => runWithActionLock("fixAll", async () => {
+      const fr = await fetch("/api/tools/health-fix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }).then((x) => x.json());
+      setStatus(fr.message || "Fixed issues.", !fr.ok);
+      await runHealthScan();
+      pollStatus(true);
+    });
+  }
+  if (closeHealth) closeHealth.onclick = () => document.getElementById("healthPanel")?.classList.add("hidden");
+}
+
+// === Phase 4: Plain-English Export Tab ===
+async function refreshExportPreflight() {
+  const msg = document.getElementById("exportPreflightMsg");
+  if (!state.connected) {
+    if (msg) msg.textContent = "Connect EffectCraft via launch-visual-browser.bat to run pre-flight export checks.";
+    return;
+  }
+  try {
+    const d = await fetch("/api/tools/health-check").then((r) => r.json());
+    if (!d.ok) { if (msg) msg.textContent = d.error || "Open a comp to inspect."; return; }
+    const issues = d.issues || [];
+    if (issues.length === 0) {
+      msg.textContent = `Ready to export "${d.comp?.name}" (${d.comp?.width}x${d.comp?.height}). Zero blocking issues found.`;
+    } else {
+      msg.textContent = `Found ${issues.length} check(s): ${issues.map((x) => x.title).join(" | ")}. Click Clean Up & Prepare before rendering.`;
+    }
+  } catch (e) {
+    if (msg) msg.textContent = e.message;
+  }
+}
+
+async function refreshExportStatus() {
+  const titleEl = document.getElementById("exportProgressTitle");
+  const msgEl = document.getElementById("exportProgressMsg");
+  if (!state.connected) return;
+  try {
+    const d = await fetch("/api/export/status").then((r) => r.json());
+    const items = d.items || [];
+    if (items.length === 0) {
+      if (titleEl) titleEl.textContent = "Ready to Export";
+      if (msgEl) msgEl.textContent = `Output folder: ${d.exportsDir || "exports/"}`;
+      return;
+    }
+    const last = items[items.length - 1];
+    if (titleEl) titleEl.textContent = `${last.compName || "Export"}: ${last.statusLabel || last.status}`;
+    if (msgEl) msgEl.textContent = `Output: ${last.outputPath || d.exportsDir}`;
+    if (d.rendering) {
+      setTimeout(() => { if (state.view === "export") refreshExportStatus(); }, 2500);
+    }
+  } catch {}
+}
+
+function wireExportTab() {
+  const triggerExport = (goal) => {
+    if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+    runWithActionLock("export", async () => {
+      const titleEl = document.getElementById("exportProgressTitle");
+      const msgEl = document.getElementById("exportProgressMsg");
+      if (titleEl) titleEl.textContent = "Starting export...";
+      const r = await fetch("/api/export/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal, prepareClean: true })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        if (titleEl) titleEl.textContent = "Export Error";
+        if (msgEl) msgEl.textContent = d.error || "Failed";
+        return setStatus(d.error || "Export failed", true);
+      }
+      if (titleEl) titleEl.textContent = d.mode === "lottie" ? "Lottie JSON Exported" : "Rendering in Queue";
+      if (msgEl) msgEl.textContent = d.message || d.outputPath || "";
+      setStatus(d.message || "Export started.");
+      pollStatus(true);
+      if (d.mode === "renderQueue") setTimeout(refreshExportStatus, 1200);
+    });
+  };
+
+  document.querySelectorAll(".export-go-btn").forEach((b) => {
+    b.onclick = () => triggerExport(b.dataset.goal);
+  });
+  const ytBtn = document.getElementById("exportYtBtn");
+  if (ytBtn) ytBtn.onclick = () => triggerExport(document.getElementById("ytResSel")?.value || "youtube_1080");
+  const webBtn = document.getElementById("exportWebBtn");
+  if (webBtn) webBtn.onclick = () => triggerExport(document.getElementById("webFmtSel")?.value || "web_gif");
+  const recheckBtn = document.getElementById("exportRecheckBtn");
+  if (recheckBtn) recheckBtn.onclick = () => runWithActionLock("preflight", refreshExportPreflight);
+  const prepBtn = document.getElementById("exportPrepBtn");
+  if (prepBtn) {
+    prepBtn.onclick = () => runWithActionLock("prepExport", async () => {
+      const fr = await fetch("/api/tools/health-fix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }).then((x) => x.json());
+      setStatus(fr.message || "Cleaned up comp.", !fr.ok);
+      await refreshExportPreflight();
+      pollStatus(true);
+    });
+  }
+  const pollBtn = document.getElementById("exportPollBtn");
+  if (pollBtn) pollBtn.onclick = refreshExportStatus;
+  const openBtn = document.getElementById("exportOpenFolderBtn");
+  if (openBtn) {
+    openBtn.onclick = async () => {
+      await fetch("/api/export/open-folder", { method: "POST" });
+    };
+  }
+}
+
+async function init() {
+  loadBrandAndAudioPrefs();
+  wireBrandKitAndToolbar();
+  wireRhythmTab();
+  wireStudioTools();
+  wireExportTab();
+  renderTabs();
+  const [catData, localData, sfxMapData, recipesData, sfxLib] = await Promise.all([
+    fetch("/api/catalog").then((r) => r.json()),
+    fetch("/api/media/local").then((r) => r.json()),
+    fetch("/sfx-map.json").then((r) => r.json()).catch(() => ({})),
+    fetch("/recipes.json").then((r) => r.json()).catch(() => ({ sandboxes: [], recipes: [] })),
+    fetch("/api/sfx/list").then((r) => r.json()).catch(() => ({ items: [] }))
+  ]);
+  state.items = catData.items || [];
+  state.localMedia = localData.items || [];
+  state.sfxItems = sfxLib.items || [];
+  if (sfxMapData && sfxMapData.exact) state.sfxMap = sfxMapData;
+  if (recipesData && (recipesData.recipes || recipesData.sandboxes)) state.recipesData = recipesData;
+  renderTabs();
+  renderGrid();
+  if (state.items.length > 0) selectItem(state.items[0]);
+  const schedulePoll = async () => {
+    await pollStatus();
+    setTimeout(schedulePoll, state.connected ? 6000 : 8000);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollStatus();
+  });
+  schedulePoll();
+}
+
+init();

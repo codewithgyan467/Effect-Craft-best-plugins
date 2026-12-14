@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.pro-enhance",
+  "name": "Pro HDR, Sharpen & Low-Light",
+  "category": "Color",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Local tone-mapped HDR clarity, unsharp detail crispness, low-light shadow rescue and smart vibrance.",
+  "params": [
+    {"id": "preset", "name": "Enhance Mode", "type": "popup", "options": ["Natural Balance", "HDR Punch", "Vibrant Pop", "Low Light Rescue", "Crisp Sharpen"], "default": 1},
+    {"id": "clarity", "name": "HDR Clarity %", "type": "slider", "default": 45, "min": 0, "max": 100, "decimals": 1},
+    {"id": "sharpen", "name": "Detail Sharpen %", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1},
+    {"id": "vibrance", "name": "Color Vibrance %", "type": "slider", "default": 28, "min": -50, "max": 100, "decimals": 1},
+    {"id": "shadow_lift", "name": "Low-Light Lift %", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

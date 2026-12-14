@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "ecfx.thermal-vision",
+  "name": "Thermal & Predator IR",
+  "category": "Stylize",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Infrared thermal heatmap color ramp with palette cycling, shimmer noise and heat bloom.",
+  "params": [
+    {"id": "palette", "name": "Heat Palette", "type": "popup", "options": ["Predator IR", "Cyber Violet", "Toxic Acid", "Arctic Plasma"], "default": 0},
+    {"id": "contrast", "name": "Heat Contrast %", "type": "slider", "default": 125, "min": 40, "max": 250, "decimals": 1},
+    {"id": "shift", "name": "Phase Shift", "type": "slider", "default": 0, "min": -100, "max": 100, "decimals": 1},
+    {"id": "scan_noise", "name": "Sensor Noise", "type": "slider", "default": 16, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

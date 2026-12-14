@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.slit-scan",
+  "name": "Temporal & Spatial Slit-Scan Stretch",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Pixel-stretch curtain smears and optical wave warps across horizontal, vertical, diagonal, or radial slit profiles.",
+  "params": [
+    {"id": "mode", "name": "Scan Mode", "type": "popup", "options": ["Horizontal Curtain", "Vertical Waterfall", "Diagonal Prism", "Radial Tunnel"], "default": 0},
+    {"id": "split_pos", "name": "Split Position %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "stretch", "name": "Stretch Amount", "type": "slider", "default": 78, "min": 0, "max": 150, "sliderMax": 100, "decimals": 1},
+    {"id": "wave", "name": "Wave Curve", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mirror", "name": "Mirror Toggle", "type": "popup", "options": ["Clamp Hold", "Mirror Fold"], "default": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

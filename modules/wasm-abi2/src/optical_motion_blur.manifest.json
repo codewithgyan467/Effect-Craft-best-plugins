@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "temporal": { "inputs": ["prev", "cur", "next"], "radiusFrames": 1 },
+  "id": "ecfx.optical-motion-blur",
+  "name": "Optical-Flow Motion Blur (RSMB)",
+  "category": "Trending & VFX",
+  "version": "2.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "ABI-2 multi-frame Lucas-Kanade optical flow motion blur between t-1 and t+1 with edge preservation and graceful single-frame fallback.",
+  "params": [
+    { "id": "shutter_angle", "name": "Shutter Angle", "type": "slider", "default": 180, "min": 0, "max": 360, "decimals": 1 },
+    { "id": "flow_sensitivity", "name": "Flow Sensitivity", "type": "slider", "default": 100, "min": 10, "max": 300, "decimals": 1 },
+    { "id": "max_blur_px", "name": "Max Blur px", "type": "slider", "default": 28, "min": 1, "max": 80, "sliderMax": 60, "decimals": 1 },
+    { "id": "edge_preserve", "name": "Edge Preserve %", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "quality_samples", "name": "Quality Samples", "type": "slider", "default": 10, "min": 4, "max": 24, "decimals": 0 },
+    { "id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1 }
+  ]
+}

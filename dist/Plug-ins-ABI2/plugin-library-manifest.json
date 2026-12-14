@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "1.0.0",
+  "libraryId": "effectcraft-studio-abi2-temporal",
+  "name": "EffectCraft Studio ABI-2 Temporal Shaders",
+  "minHostVersion": "0.26.0",
+  "abiVersion": 2,
+  "toolchain": "AssemblyScript 0.28.21 (--optimizeLevel 3 --runtime stub)",
+  "zeroImportsVerified": true,
+  "generatedAt": "2026-12-14T14:11:27.613Z",
+  "plugins": [
+    {
+      "id": "ecfx.echo-trails",
+      "file": "ecfx.echo-trails.wasm",
+      "name": "Velocity-Gated Echo Trails",
+      "category": "Trending & VFX",
+      "version": "2.0.0",
+      "apiVersion": 2,
+      "temporal": {
+        "inputs": [
+          "prev",
+          "cur",
+          "next"
+        ],
+        "radiusFrames": 1
+      },
+      "bytes": 7194,
+      "sha256": "5fb2a7e392ed8c28d6ce56760778eb94383259223b710bd67d1f6d62e8288e91",
+      "zeroImports": true,
+      "exports": [
+        "memory",
+        "ec_api_version",
+        "ec_manifest_ptr",
+        "ec_manifest_len",
+        "ec_alloc",
+        "ec_render",
+        "ec_render_temporal",
+        "ec_set_temporal_frames"
+      ],
+      "params": [
+        {
+          "id": "trail_decay",
+          "name": "Trail Decay %",
+          "type": "slider",
+          "default": 68,
+          "min": 5,
+          "max": 95,
+          "decimals": 1
+        },
+        {
+          "id": "velocity_threshold",
+          "name": "Velocity Threshold",
+          "type": "slider",
+          "default": 16,
+          "min": 1,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "tint_start",
+          "name": "Trail Tint Start",
+          "type": "color",
+          "default": [
+            0.22,
+            0.74,
+            0.97,
+            1
+          ]
+        },
+        {
+          "id": "tint_end",
+          "name": "Trail Tint End",
+          "type": "color",
+          "default": [
+            0.93,
+            0.28,
+            0.6,
+            1
+          ]
+        },
+        {
+          "id": "blend_mode",
+          "name": "Blend Mode",
+          "type": "popup",
+          "options": [
+            "Screen",
+            "Additive",
+            "Normal"
+          ],
+          "default": 0
+        },
+        {
+          "id": "mix",
+          "name": "Mix",
+          "type": "slider",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "ecfx.optical-motion-blur",
+      "file": "ecfx.optical-motion-blur.wasm",
+      "name": "Optical-Flow Motion Blur (RSMB)",
+      "category": "Trending & VFX",
+      "version": "2.0.0",
+      "apiVersion": 2,
+      "temporal": {
+        "inputs": [
+          "prev",
+          "cur",
+          "next"
+        ],
+        "radiusFrames": 1
+      },
+      "bytes": 7587,
+      "sha256": "e0c12367c9a7d94817bc4bbb50755bc4c9bb4318d3a4f0f6987b2faffc382b55",
+      "zeroImports": true,
+      "exports": [
+        "memory",
+        "ec_api_version",
+        "ec_manifest_ptr",
+        "ec_manifest_len",
+        "ec_alloc",
+        "ec_render",
+        "ec_render_temporal",
+        "ec_set_temporal_frames"
+      ],
+      "params": [
+        {
+          "id": "shutter_angle",
+          "name": "Shutter Angle",
+          "type": "slider",
+          "default": 180,
+          "min": 0,
+          "max": 360,
+          "decimals": 1
+        },
+        {
+          "id": "flow_sensitivity",
+          "name": "Flow Sensitivity",
+          "type": "slider",
+          "default": 100,
+          "min": 10,
+          "max": 300,
+          "decimals": 1
+        },
+        {
+          "id": "max_blur_px",
+          "name": "Max Blur px",
+          "type": "slider",
+          "default": 28,
+          "min": 1,
+          "max": 80,
+          "sliderMax": 60,
+          "decimals": 1
+        },
+        {
+          "id": "edge_preserve",
+          "name": "Edge Preserve %",
+          "type": "slider",
+          "default": 65,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "quality_samples",
+          "name": "Quality Samples",
+          "type": "slider",
+          "default": 10,
+          "min": 4,
+          "max": 24,
+          "decimals": 0
+        },
+        {
+          "id": "mix",
+          "name": "Mix",
+          "type": "slider",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "ecfx.temporal-denoise",
+      "file": "ecfx.temporal-denoise.wasm",
+      "name": "Temporal Motion-Compensated Denoise",
+      "category": "Cinematography",
+      "version": "2.0.0",
+      "apiVersion": 2,
+      "temporal": {
+        "inputs": [
+          "prev",
+          "cur",
+          "next"
+        ],
+        "radiusFrames": 1
+      },
+      "bytes": 4180,
+      "sha256": "8eb3fc027acce4233966aedfd289751757b7ce9de436e40494b7e088da17ca4b",
+      "zeroImports": true,
+      "exports": [
+        "memory",
+        "ec_api_version",
+        "ec_manifest_ptr",
+        "ec_manifest_len",
+        "ec_alloc",
+        "ec_render",
+        "ec_render_temporal",
+        "ec_set_temporal_frames"
+      ],
+      "params": [
+        {
+          "id": "denoise_strength",
+          "name": "Denoise Strength %",
+          "type": "slider",
+          "default": 58,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "motion_threshold",
+          "name": "Motion Threshold",
+          "type": "slider",
+          "default": 24,
+          "min": 1,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "edge_preserve",
+          "name": "Edge Detail Preserve %",
+          "type": "slider",
+          "default": 72,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "deflicker",
+          "name": "Deflicker Amount %",
+          "type": "slider",
+          "default": 40,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "chroma_denoise",
+          "name": "Chroma Denoise %",
+          "type": "slider",
+          "default": 75,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "mix",
+          "name": "Mix",
+          "type": "slider",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "ecfx.true-datamosh",
+      "file": "ecfx.true-datamosh.wasm",
+      "name": "True Motion-Vector Datamosh",
+      "category": "Trending & VFX",
+      "version": "2.0.0",
+      "apiVersion": 2,
+      "temporal": {
+        "inputs": [
+          "prev",
+          "cur",
+          "next"
+        ],
+        "radiusFrames": 1
+      },
+      "bytes": 5578,
+      "sha256": "352f5f6bfd71652e7f16c1355723bc2297002cb6aa49f187754c4d7c3facf068",
+      "zeroImports": true,
+      "exports": [
+        "memory",
+        "ec_api_version",
+        "ec_manifest_ptr",
+        "ec_manifest_len",
+        "ec_alloc",
+        "ec_render",
+        "ec_render_temporal",
+        "ec_set_temporal_frames"
+      ],
+      "params": [
+        {
+          "id": "mosh_intensity",
+          "name": "Mosh Intensity %",
+          "type": "slider",
+          "default": 76,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "block_size",
+          "name": "Block Size px",
+          "type": "slider",
+          "default": 16,
+          "min": 4,
+          "max": 64,
+          "decimals": 0
+        },
+        {
+          "id": "vector_scale",
+          "name": "Vector Scale",
+          "type": "slider",
+          "default": 145,
+          "min": 10,
+          "max": 400,
+          "decimals": 1
+        },
+        {
+          "id": "freeze_hold",
+          "name": "Freeze Hold %",
+          "type": "slider",
+          "default": 62,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "chroma_drift",
+          "name": "Chroma Drift",
+          "type": "slider",
+          "default": 48,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        {
+          "id": "mix",
+          "name": "Mix",
+          "type": "slider",
+          "default": 100,
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      ]
+    }
+  ]
+}

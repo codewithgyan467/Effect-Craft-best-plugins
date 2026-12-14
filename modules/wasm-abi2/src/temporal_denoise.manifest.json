@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "temporal": { "inputs": ["prev", "cur", "next"], "radiusFrames": 1 },
+  "id": "ecfx.temporal-denoise",
+  "name": "Temporal Motion-Compensated Denoise",
+  "category": "Cinematography",
+  "version": "2.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Motion-weighted temporal luminance & chroma noise reduction across t-1, t, and t+1 with exposure deflicker stabilization.",
+  "params": [
+    { "id": "denoise_strength", "name": "Denoise Strength %", "type": "slider", "default": 58, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "motion_threshold", "name": "Motion Threshold", "type": "slider", "default": 24, "min": 1, "max": 100, "decimals": 1 },
+    { "id": "edge_preserve", "name": "Edge Detail Preserve %", "type": "slider", "default": 72, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "deflicker", "name": "Deflicker Amount %", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "chroma_denoise", "name": "Chroma Denoise %", "type": "slider", "default": 75, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1 }
+  ]
+}

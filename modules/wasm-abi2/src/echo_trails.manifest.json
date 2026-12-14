@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "temporal": { "inputs": ["prev", "cur", "next"], "radiusFrames": 1 },
+  "id": "ecfx.echo-trails",
+  "name": "Velocity-Gated Echo Trails",
+  "category": "Trending & VFX",
+  "version": "2.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Emits decayed gradient-tinted phosphor echo trails exclusively from moving pixels detected between t-1, t, and t+1 while keeping static regions sharp.",
+  "params": [
+    { "id": "trail_decay", "name": "Trail Decay %", "type": "slider", "default": 68, "min": 5, "max": 95, "decimals": 1 },
+    { "id": "velocity_threshold", "name": "Velocity Threshold", "type": "slider", "default": 16, "min": 1, "max": 100, "decimals": 1 },
+    { "id": "tint_start", "name": "Trail Tint Start", "type": "color", "default": [0.22, 0.74, 0.97, 1.0] },
+    { "id": "tint_end", "name": "Trail Tint End", "type": "color", "default": [0.93, 0.28, 0.60, 1.0] },
+    { "id": "blend_mode", "name": "Blend Mode", "type": "popup", "options": ["Screen", "Additive", "Normal"], "default": 0 },
+    { "id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1 }
+  ]
+}

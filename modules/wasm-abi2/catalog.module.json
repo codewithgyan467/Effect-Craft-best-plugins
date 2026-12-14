@@ -1,0 +1,122 @@
+[
+  {
+    "id": "vfx_optical_motion_blur",
+    "name": "Optical-Flow Motion Blur (RSMB)",
+    "category": "Trending & VFX",
+    "kind": "vfx",
+    "role": "ABI-2 Temporal VFX",
+    "desc": "Multi-frame optical-flow directional motion blur (t-1 to t+1) with edge preservation — silky ReelSmoothMotionBlur look.",
+    "guide": {
+      "summary": "Computes per-pixel velocity vectors across neighboring frames and applies shutter-accurate motion blur to moving subjects.",
+      "layersInfo": "Applies ABI-2 ecfx.optical-motion-blur.wasm directly onto your selected footage or Adjustment Layer.",
+      "howToUse": "Dial Shutter Angle (180 deg = cinema standard), Flow Sensitivity, and Max Blur px, then click Apply to Comp.",
+      "proTip": "Enable Edge Preserve above 60% on handheld shots so spinning foreground subjects never smear background text."
+    },
+    "schema": [
+      { "key": "shutterAngle", "label": "Shutter Angle deg", "type": "range", "def": 180, "min": 0, "max": 360, "step": 10, "group": "Effects & Polish", "hint": "Controls how strong the optical motion smear stretches across frames.", "simpleLabel": "Blur Shutter Angle", "simple": true },
+      { "key": "flowSens", "label": "Flow Sensitivity", "type": "range", "def": 100, "min": 10, "max": 300, "step": 5, "group": "Effects & Polish", "hint": "How easily pixel motion triggers streak blur.", "simpleLabel": "Motion Sensitivity", "simple": true },
+      { "key": "maxBlurPx", "label": "Max Blur px", "type": "range", "def": 28, "min": 2, "max": 80, "step": 2, "group": "Effects & Polish", "hint": "Caps maximum blur streak distance in pixels.", "simpleLabel": "Max Blur Distance", "simple": true },
+      { "key": "edgePreserve", "label": "Edge Preserve %", "type": "range", "def": 65, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Protects sharp foreground outlines from halo bleeding.", "simpleLabel": "Edge Protect %", "simple": false },
+      { "key": "samples", "label": "Quality Samples", "type": "range", "def": 10, "min": 4, "max": 24, "step": 2, "group": "Effects & Polish", "hint": "Higher samples give smoother trails at moderate render cost.", "simpleLabel": "Quality Steps", "simple": false },
+      { "key": "mix", "label": "Mix %", "type": "range", "def": 100, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Blends optical motion blur with original source footage.", "simpleLabel": "Effect Strength %", "simple": true }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_radial_zoom_blur/0.png",
+      "/previews/vfx_radial_zoom_blur/1.png",
+      "/previews/vfx_radial_zoom_blur/2.png",
+      "/previews/vfx_radial_zoom_blur/3.png"
+    ]
+  },
+  {
+    "id": "cine_temporal_denoise",
+    "name": "Temporal Motion Denoise & Deflicker",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "ABI-2 Temporal Grade",
+    "desc": "Motion-compensated multi-frame grain & chroma noise cleaner with automatic exposure deflicker stabilizer.",
+    "guide": {
+      "summary": "Cleans low-light sensor noise and LED/timelapse brightness flicker using t-1, t, and t+1 temporal weighting.",
+      "layersInfo": "Applies ABI-2 ecfx.temporal-denoise.wasm onto the active video layer or top Adjustment Layer.",
+      "howToUse": "Set Denoise Strength % and Deflicker Amount %, keeping Edge Detail Preserve around 70% to avoid plastic skin.",
+      "proTip": "Raise Chroma Denoise to 85% while keeping Denoise Strength moderate to strip ugly purple/green shadow blotches."
+    },
+    "schema": [
+      { "key": "denoiseStrength", "label": "Denoise Strength %", "type": "range", "def": 58, "min": 0, "max": 100, "step": 4, "group": "Effects & Polish", "hint": "Overall temporal + spatial noise smoothing power.", "simpleLabel": "Clean Strength %", "simple": true },
+      { "key": "motionThreshold", "label": "Motion Threshold", "type": "range", "def": 24, "min": 2, "max": 100, "step": 2, "group": "Effects & Polish", "hint": "Prevents ghosting on fast-moving subjects between frames.", "simpleLabel": "Motion Protect", "simple": false },
+      { "key": "edgeDetailPreserve", "label": "Edge Detail Preserve %", "type": "range", "def": 72, "min": 0, "max": 100, "step": 4, "group": "Effects & Polish", "hint": "Preserves sharp hair, eyes, and textures.", "simpleLabel": "Keep Detail %", "simple": true },
+      { "key": "deflickerAmount", "label": "Deflicker Amount %", "type": "range", "def": 40, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Evens out frame-to-frame LED or timelapse flicker.", "simpleLabel": "Deflicker %", "simple": true },
+      { "key": "chromaDenoise", "label": "Chroma Denoise %", "type": "range", "def": 75, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Targets color speckle stronger than luma grain.", "simpleLabel": "Color Noise Clean %", "simple": false },
+      { "key": "mix", "label": "Mix %", "type": "range", "def": 100, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Blends cleaned signal back with original plate.", "simpleLabel": "Effect Strength %", "simple": true }
+    ],
+    "beforeFrame": "/previews/_baseline_mountain.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_blur_dissolve/0.png",
+      "/previews/trn_blur_dissolve/1.png",
+      "/previews/trn_blur_dissolve/2.png",
+      "/previews/trn_blur_dissolve/3.png"
+    ]
+  },
+  {
+    "id": "vfx_true_datamosh",
+    "name": "True Motion-Vector Datamosh",
+    "category": "Trending & VFX",
+    "kind": "vfx",
+    "role": "ABI-2 Temporal VFX",
+    "desc": "Authentic codec P-frame macroblock advection driven by real inter-frame motion vectors, freeze holds & chroma drift.",
+    "guide": {
+      "summary": "Warps frame macroblocks along real displacement vectors between t-1 and t for true music-video datamosh melts.",
+      "layersInfo": "Applies ABI-2 ecfx.true-datamosh.wasm onto selected footage or transition bridge.",
+      "howToUse": "Pick Block Size px (16 = classic MPEG), adjust Vector Scale & Freeze Hold %, then apply across your transition.",
+      "proTip": "Keyframe Mix from 0 -> 100 -> 0 across 18 frames at an edit cut to blend two clips seamlessly with organic pixel smear."
+    },
+    "schema": [
+      { "key": "moshIntensity", "label": "Mosh Intensity %", "type": "range", "def": 76, "min": 0, "max": 100, "step": 4, "group": "Effects & Polish", "hint": "Controls how many blocks carry over motion vectors.", "simpleLabel": "Mosh Amount %", "simple": true },
+      { "key": "blockSize", "label": "Block Size px", "type": "range", "def": 16, "min": 4, "max": 64, "step": 2, "group": "Effects & Polish", "hint": "Macroblock grid size in pixels.", "simpleLabel": "Block Size px", "simple": true },
+      { "key": "vectorScale", "label": "Vector Scale %", "type": "range", "def": 145, "min": 10, "max": 400, "step": 10, "group": "Effects & Polish", "hint": "Multiplies how far moving blocks melt across screen.", "simpleLabel": "Stretch Distance", "simple": true },
+      { "key": "freezeHold", "label": "Freeze Hold %", "type": "range", "def": 62, "min": 0, "max": 100, "step": 4, "group": "Effects & Polish", "hint": "P-frame pixel retention ratio vs live frame.", "simpleLabel": "Freeze Hold %", "simple": false },
+      { "key": "chromaDrift", "label": "Chroma Drift %", "type": "range", "def": 48, "min": 0, "max": 100, "step": 4, "group": "Effects & Polish", "hint": "Offsets color planes relative to luma macroblocks.", "simpleLabel": "Color Drift %", "simple": false },
+      { "key": "mix", "label": "Mix %", "type": "range", "def": 100, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Wet/dry blend of datamosh pass.", "simpleLabel": "Effect Strength %", "simple": true }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_vhs_crt/0.png",
+      "/previews/vfx_vhs_crt/1.png",
+      "/previews/vfx_vhs_crt/2.png",
+      "/previews/vfx_vhs_crt/3.png"
+    ]
+  },
+  {
+    "id": "vfx_echo_trails",
+    "name": "Velocity-Gated Echo Trails",
+    "category": "Trending & VFX",
+    "kind": "vfx",
+    "role": "ABI-2 Temporal VFX",
+    "desc": "Glowing gradient-tinted phosphor trails emitted only by moving subjects while keeping static backgrounds crystal sharp.",
+    "guide": {
+      "summary": "Detects temporal pixel velocity and builds smooth dual-tinted echoes behind dancers, cars, or kinetic objects.",
+      "layersInfo": "Applies ABI-2 ecfx.echo-trails.wasm to your selected clip with Screen or Additive trail blending.",
+      "howToUse": "Set Trail Decay %, Velocity Threshold, and Start/End tint colors to match your brand or edit palette.",
+      "proTip": "Lower Velocity Threshold to 10 on darker clips so even subtle hand gestures leave neon trails."
+    },
+    "schema": [
+      { "key": "trailDecay", "label": "Trail Decay %", "type": "range", "def": 68, "min": 5, "max": 95, "step": 5, "group": "Effects & Polish", "hint": "Higher values make echo trails linger longer behind motion.", "simpleLabel": "Trail Length %", "simple": true },
+      { "key": "velThresh", "label": "Velocity Threshold", "type": "range", "def": 16, "min": 1, "max": 100, "step": 2, "group": "Effects & Polish", "hint": "Minimum movement needed to emit a trail.", "simpleLabel": "Motion Sensitivity", "simple": true },
+      { "key": "tintStart", "label": "Trail Tint Start", "type": "color", "def": "#38BDF8", "group": "Colors", "hint": "Initial color of trailing echo glow.", "simpleLabel": "Trail Start Color", "simple": true },
+      { "key": "tintEnd", "label": "Trail Tint End", "type": "color", "def": "#EC4899", "group": "Colors", "hint": "Tail fade color of distant echoes.", "simpleLabel": "Trail End Color", "simple": true },
+      { "key": "blendMode", "label": "Blend Mode", "type": "select", "def": "Screen", "options": ["Screen", "Additive", "Normal"], "group": "Effects & Polish", "hint": "How trails composite over moving frames.", "simpleLabel": "Blend Mode", "simple": false },
+      { "key": "mix", "label": "Mix %", "type": "range", "def": 100, "min": 0, "max": 100, "step": 5, "group": "Effects & Polish", "hint": "Wet/dry opacity blend.", "simpleLabel": "Effect Strength %", "simple": true }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_clone_tunnel_echo/0.png",
+      "/previews/tpl_clone_tunnel_echo/1.png",
+      "/previews/tpl_clone_tunnel_echo/2.png",
+      "/previews/tpl_clone_tunnel_echo/3.png"
+    ]
+  }
+]

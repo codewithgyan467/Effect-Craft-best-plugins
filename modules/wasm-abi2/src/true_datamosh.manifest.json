@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "temporal": { "inputs": ["prev", "cur", "next"], "radiusFrames": 1 },
+  "id": "ecfx.true-datamosh",
+  "name": "True Motion-Vector Datamosh",
+  "category": "Trending & VFX",
+  "version": "2.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Block motion-vector P-frame datamosh that advects macroblocks from t-1 using inter-frame displacement, freeze hold, and chroma plane drift.",
+  "params": [
+    { "id": "mosh_intensity", "name": "Mosh Intensity %", "type": "slider", "default": 76, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "block_size", "name": "Block Size px", "type": "slider", "default": 16, "min": 4, "max": 64, "decimals": 0 },
+    { "id": "vector_scale", "name": "Vector Scale", "type": "slider", "default": 145, "min": 10, "max": 400, "decimals": 1 },
+    { "id": "freeze_hold", "name": "Freeze Hold %", "type": "slider", "default": 62, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "chroma_drift", "name": "Chroma Drift", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1 },
+    { "id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1 }
+  ]
+}

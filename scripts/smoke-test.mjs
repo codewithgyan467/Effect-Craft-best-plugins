@@ -107,8 +107,11 @@ function testEs3Files() {
 function testCatalogAndAssets() {
   const coreCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "catalog.json"), "utf8"));
   const abi2Catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "modules", "wasm-abi2", "catalog.module.json"), "utf8"));
-  if (coreCatalog.length < 251) throw new Error(`Expected >=251 core presets, got ${coreCatalog.length}`);
+  if (coreCatalog.length < 267) throw new Error(`Expected >=267 core presets, got ${coreCatalog.length}`);
   if (abi2Catalog.length !== 4) throw new Error(`Expected 4 ABI-2 presets, got ${abi2Catalog.length}`);
+
+  const tplCount = coreCatalog.filter((x) => x.category === "Templates").length;
+  if (tplCount !== 91) throw new Error(`Expected 91 Templates, got ${tplCount}`);
 
   const ids = new Set();
   for (const item of [...coreCatalog, ...abi2Catalog]) {
@@ -117,12 +120,32 @@ function testCatalogAndAssets() {
     if (!Array.isArray(item.schema)) throw new Error(`Missing schema array for ${item.id}`);
   }
 
+  const flagship16 = [
+    "tpl_wiki_callout", "tpl_redacted_doc", "tpl_case_file_folder", "tpl_revenue_odometer",
+    "tpl_reddit_story_card", "tpl_tier_list_board", "tpl_creator_lanyard_id", "tpl_launch_countdown",
+    "tpl_apple_bento_grid", "tpl_us_vs_them_card", "tpl_review_stars_card", "tpl_price_slash_promo",
+    "tpl_depth_photo_pop", "tpl_physics_word_drop", "tpl_3d_device_hero", "tpl_avatar_commentary"
+  ];
+  const byId = new Map(coreCatalog.map((x) => [x.id, x]));
+  for (const fid of flagship16) {
+    const it = byId.get(fid);
+    if (!it) throw new Error(`Missing flagship template: ${fid}`);
+    const simpleCnt = it.schema.filter((f) => f.simple).length;
+    if (simpleCnt > 5) throw new Error(`Template ${fid} exceeds 5 Mode: Simple controls (${simpleCnt})`);
+    if (!it.schema.every((f) => typeof f.hint === "string" && f.hint.length > 0)) {
+      throw new Error(`Template ${fid} has control missing plain-English hint`);
+    }
+  }
+
   const sfxDir = path.join(ROOT, "assets", "sfx");
   const sfxManifest = JSON.parse(fs.readFileSync(path.join(sfxDir, "manifest.json"), "utf8"));
   for (const s of sfxManifest) {
     if (!fs.existsSync(path.join(sfxDir, s.file))) throw new Error(`Missing SFX asset: ${s.file}`);
   }
   const sfxMap = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "sfx-map.json"), "utf8"));
+  for (const fid of flagship16) {
+    if (!sfxMap.exact?.[fid]) throw new Error(`Missing sfx-map entry for ${fid}`);
+  }
   for (const fn of [...Object.values(sfxMap.exact || {}), ...Object.values(sfxMap.categories || {})]) {
     if (!fs.existsSync(path.join(sfxDir, fn))) throw new Error(`Missing mapped SFX asset: ${fn}`);
   }
@@ -210,8 +233,17 @@ async function testGatewayProfiles() {
     const catA = await fetch(baseA + "/catalog.json").then((r) => r.json());
     const capsA = await fetch(baseA + "/api/host/capabilities").then((r) => r.json());
     const modsA = await fetch(baseA + "/api/modules").then((r) => r.json());
-    if (catA.length !== 251 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
-      throw new Error("v0.10.0 baseline mismatch");
+    const htmlA = await fetch(baseA + "/").then((r) => r.text());
+    const appJsA = await fetch(baseA + "/app.js").then((r) => r.text());
+    if (catA.length !== 267 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
+      throw new Error(`v0.10.0 baseline mismatch: cat=${catA.length}`);
+    }
+    if (!htmlA.includes('id="recentStrip"') || !appJsA.includes("ec_studio_favorites_v1") || !appJsA.includes("ec_studio_recent_v1") || !appJsA.includes("favFilterChip")) {
+      throw new Error("Favorites / Recently Used UI wiring missing in Visual Browser");
+    }
+    const jsxHub = fs.readFileSync(path.join(ROOT, "dist", "Scripts", "ScriptUI Panels", "EffectCraft Studio Hub.jsx"), "utf8");
+    if (!jsxHub.includes("loadPanelFavorites") || !jsxHub.includes('"Favorites"')) {
+      throw new Error("Favorites UI wiring missing in ScriptUI Hub panel");
     }
     srvA.close();
     srvA = null;
@@ -235,7 +267,7 @@ async function testGatewayProfiles() {
     }
     const catB = await fetch(baseB + "/catalog.json").then((r) => r.json());
     const modsB = await fetch(baseB + "/api/modules").then((r) => r.json());
-    if (catB.length !== 255 || modsB.modules.filter((m) => m.active).length !== 5) {
+    if (catB.length !== 271 || modsB.modules.filter((m) => m.active).length !== 5) {
       throw new Error(`v0.26.0 profile mismatch: cat=${catB.length}, active=${modsB.modules.filter((m) => m.active).length}`);
     }
 
@@ -308,7 +340,7 @@ async function testGatewayProfiles() {
     }).then((r) => r.json());
     if (!dirPlan.ok || dirPlan.steps.length < 3) throw new Error("Director dry-run planner failed");
 
-    return `v0.10.0 (251 presets, 0 active) & v0.26.0 (255 presets, 5 active), AI dry-run pid=${aiDone.pid}, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
+    return `v0.10.0 (267 presets / 91 Templates, 0 active) & v0.26.0 (271 presets, 5 active), AI dry-run pid=${aiDone.pid}, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
   } finally {
     if (srvA) srvA.close();
     if (srvB) srvB.close();

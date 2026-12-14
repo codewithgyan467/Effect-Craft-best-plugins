@@ -1,8 +1,16 @@
 {
   "name": "effectcraft-studio-suite",
   "version": "1.0.0",
-  "description": "All-in-one open-source WASM effect plug-ins, 1-click ScriptUI Hub, and CapCut-style Visual Preview Browser for EffectCraft.",
-  "main": "preview-browser/server.mjs",
+  "description": "Free open-source EffectCraft plugin suite: 49 native zero-import WASM shaders, 271 motion-graphics presets & 91 1-click templates, CapCut-style visual preview browser, 65 CC0 SFX, Beat-Sync, Brand Kit & local AI/3D Pro Studios.",
+  "main": "launch-studio.mjs",
+  "homepage": "https://github.com/codewithgyan467/Effect-Craft-best-plugins#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codewithgyan467/Effect-Craft-best-plugins.git"
+  },
+  "bugs": {
+    "url": "https://github.com/codewithgyan467/Effect-Craft-best-plugins/issues"
+  },
   "scripts": {
     "start": "node launch-studio.mjs",
     "test": "node scripts/smoke-test.mjs",
@@ -16,10 +24,25 @@
   },
   "keywords": [
     "effectcraft",
-    "wasm",
-    "plugins",
+    "effectcraft-plugins",
+    "after-effects-alternative",
+    "extendscript",
+    "scriptui",
     "motion-graphics",
-    "vfx"
+    "video-editing",
+    "wasm",
+    "assemblyscript",
+    "rust-wasm",
+    "vfx-shaders",
+    "motion-templates",
+    "kinetic-typography",
+    "documentary-editing",
+    "reels-templates",
+    "threejs",
+    "matterjs",
+    "whisper-captions",
+    "local-ai",
+    "mcp"
   ],
   "license": "MIT",
   "type": "module",

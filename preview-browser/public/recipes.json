@@ -40,7 +40,7 @@
       "brandKit": { "font": "Georgia", "primaryColor": "#F8FAFC", "accentColor": "#FACC15" },
       "steps": [
         { "title": "1. Grade & Look", "presets": ["cine_kodak_2383"] },
-        { "title": "2. Titles & Graphics", "presets": ["tpl_magnates_chapter", "tpl_vox_highlighter", "tpl_red_string", "tpl_breaking_news", "tpl_lemmino_doc"] },
+        { "title": "2. Titles & Graphics", "presets": ["tpl_magnates_chapter", "tpl_vox_highlighter", "tpl_red_string", "tpl_breaking_news", "tpl_lemmino_doc", "tpl_wiki_callout", "tpl_redacted_doc", "tpl_case_file_folder", "tpl_revenue_odometer"] },
         { "title": "3. Motion & Emphasis", "presets": ["mot_hand_circle"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_doc_magnates_drone.wav", "sfx_doc_marker_swipe.wav", "sfx_doc_pin_thwack.wav", "sfx_doc_news_teletype.wav", "sfx_paper_rip.wav"] }
       ]
@@ -53,7 +53,7 @@
       "brandKit": { "font": "Impact", "primaryColor": "#FFFFFF", "accentColor": "#38BDF8" },
       "steps": [
         { "title": "1. Opening & Hook", "presets": ["tpl_devin_hook", "tpl_instagram_reel_overlay"] },
-        { "title": "2. Titles & Graphics", "presets": ["tpl_hormozi_captions", "tpl_ios_notification", "tpl_imessage_thread"] },
+        { "title": "2. Titles & Graphics", "presets": ["tpl_hormozi_captions", "tpl_ios_notification", "tpl_imessage_thread", "tpl_reddit_story_card", "tpl_depth_photo_pop", "tpl_creator_lanyard_id", "tpl_physics_word_drop"] },
         { "title": "3. Transitions & Pop", "presets": ["trn_whip_zoom", "mot_pop_overshoot"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_whoosh_fast.wav", "sfx_ui_pop.wav", "sfx_tech_ios_ping.wav", "sfx_tech_imessage_send.wav"] }
       ]
@@ -92,7 +92,7 @@
       "brandKit": { "font": "Inter", "primaryColor": "#F8FAFC", "accentColor": "#0EA5E9" },
       "steps": [
         { "title": "1. Polish & Look", "presets": ["sty_saas_promo_pack"] },
-        { "title": "2. UI & Product Cards", "presets": ["tpl_saas_dashboard", "tpl_saas_button_click", "tpl_saas_toggle_switch", "tpl_saas_pricing", "tpl_saas_login_prompt", "tpl_liquid_glass_hud"] },
+        { "title": "2. UI & Product Cards", "presets": ["tpl_saas_dashboard", "tpl_saas_button_click", "tpl_saas_toggle_switch", "tpl_saas_pricing", "tpl_saas_login_prompt", "tpl_liquid_glass_hud", "tpl_apple_bento_grid", "tpl_us_vs_them_card", "tpl_review_stars_card", "tpl_3d_device_hero", "tpl_price_slash_promo"] },
         { "title": "3. Title Reveal", "presets": ["type_mask_reveal_up"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_ui_click.wav", "sfx_tech_toggle_switch.wav", "sfx_tech_money_counter.wav", "sfx_keystroke_tick.wav"] }
       ]
@@ -105,7 +105,7 @@
       "brandKit": { "font": "Impact", "primaryColor": "#FFFFFF", "accentColor": "#22C55E" },
       "steps": [
         { "title": "1. Grade & Punch", "presets": ["vfx_cyber_glitch", "sty_freeze_pop"] },
-        { "title": "2. Creator Overlays", "presets": ["tpl_reaction_pip_frame", "tpl_vs_matchup_split", "tpl_top3_countdown_list"] },
+        { "title": "2. Creator Overlays", "presets": ["tpl_reaction_pip_frame", "tpl_vs_matchup_split", "tpl_top3_countdown_list", "tpl_tier_list_board", "tpl_avatar_commentary", "tpl_launch_countdown"] },
         { "title": "3. Call To Action", "presets": ["tpl_youtube_sub_pill"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_meme_vine_boom.wav", "sfx_meme_record_scratch.wav", "sfx_vfx_sub_bell.wav", "sfx_meme_airhorn.wav"] }
       ]

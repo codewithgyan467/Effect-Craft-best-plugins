@@ -24884,6 +24884,2402 @@
     ]
   },
   {
+    "id": "tpl_wiki_callout",
+    "name": "Wikipedia / Article 3D Zoom & Highlight",
+    "category": "Templates",
+    "kind": "vox",
+    "role": "Editorial / Doc",
+    "desc": "Archival 3D article card with URL header, smooth camera dolly tilt, and sweeping animated highlight bar over key text.",
+    "guide": {
+      "summary": "Builds a sleek documentary Wikipedia/article cutout in 3D space with camera push-in onto the key highlighted quote.",
+      "layersInfo": "Dark vignette plate + 3D Article Card + Header/URL bar + Highlighted Phrase + Animated Marker Sweep + 3D Dolly Camera.",
+      "howToUse": "Customize Article Title, Highlight Phrase, Body Snippet, Marker Color, and Camera Push Speed in Simple mode.",
+      "proTip": "Switch Card Bg Color to #F4EFE6 for warm investigative archival print vibes or leave crisp white #F8FAFC for modern essays."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Article Title",
+        "type": "text",
+        "def": "THE INTERNET ARCHIVE",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main encyclopedia or news article headline.",
+        "simpleLabel": "Article Title"
+      },
+      {
+        "key": "highlightPhrase",
+        "label": "Highlight Phrase",
+        "type": "text",
+        "def": "CHANGED EVERYTHING FOREVER",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Key sentence highlighted by the sweeping marker.",
+        "simpleLabel": "Highlight Phrase"
+      },
+      {
+        "key": "bodySnippet",
+        "label": "Body Snippet",
+        "type": "text",
+        "def": "An unexpected shift in open protocols unlocked global creation at scale.",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Short supporting paragraph shown on the article card.",
+        "simpleLabel": "Body Snippet"
+      },
+      {
+        "key": "accentColor",
+        "label": "Marker Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Sweeping highlighter bar color behind the phrase.",
+        "simpleLabel": "Marker Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Camera Push Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Controls 3D camera push-in speed and highlight sweep pace.",
+        "simpleLabel": "Camera Push Speed"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Georgia",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Font face used across article typography.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Card Surface Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Background color of the article page sheet.",
+        "simpleLabel": "Card Surface Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Body Ink Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Primary dark ink color on the article sheet.",
+        "simpleLabel": "Body Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Header Accent Color",
+        "type": "color",
+        "def": "#1E293B",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Color of header divider rules and URL text.",
+        "simpleLabel": "Header Accent Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Card Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Uniformly scales article sheet dimensions.",
+        "simpleLabel": "Card Scale %"
+      },
+      {
+        "key": "bgBlur",
+        "label": "Backdrop Blur px",
+        "type": "range",
+        "def": 14,
+        "min": 0,
+        "max": 60,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Blur depth on background footage.",
+        "simpleLabel": "Backdrop Blur px"
+      },
+      {
+        "key": "bgDark",
+        "label": "Backdrop Dim %",
+        "type": "range",
+        "def": 58,
+        "min": 0,
+        "max": 90,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Dimming overlay so bright white article card pops.",
+        "simpleLabel": "Backdrop Dim %"
+      },
+      {
+        "key": "enableShadow",
+        "label": "3D Drop Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft shadow behind the floating article sheet.",
+        "simpleLabel": "3D Drop Shadow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_wiki_callout/0.png",
+      "/previews/tpl_wiki_callout/1.png",
+      "/previews/tpl_wiki_callout/2.png",
+      "/previews/tpl_wiki_callout/3.png"
+    ]
+  },
+  {
+    "id": "tpl_redacted_doc",
+    "name": "Declassified Redacted File Reveal",
+    "category": "Templates",
+    "kind": "paper",
+    "role": "Mystery / Doc",
+    "desc": "Weathered parchment classified file with staggered redaction bars wiping off sequentially (or locking blacked out) + 12fps jitter.",
+    "guide": {
+      "summary": "Classic crime & mystery declassified document reveal with 3 censored lines controlled by Unredact / Redact toggle.",
+      "layersInfo": "Dark backdrop + Parchment Sheet (ecfx.paper-collage + 12fps) + Classified Banner + 3 Text Lines + Staggered Black Censor Bars.",
+      "howToUse": "Customize Header, Lines 1-2, Reveal Mode, and Paper Warmth slider.",
+      "proTip": "Pair with Crisp Paper Rip SFX right as the document enters frame."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Document Header",
+        "type": "text",
+        "def": "TOP SECRET // DECLASSIFIED",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Classified top header banner printed on the file.",
+        "simpleLabel": "Document Header"
+      },
+      {
+        "key": "line1",
+        "label": "Line 1",
+        "type": "text",
+        "def": "SUBJECT: OPERATION AURORA",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "First classified line underneath the redaction bar.",
+        "simpleLabel": "Line 1"
+      },
+      {
+        "key": "line2",
+        "label": "Line 2",
+        "type": "text",
+        "def": "LOCATION: SECTOR 09 · VERIFIED",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Second classified detail line.",
+        "simpleLabel": "Line 2"
+      },
+      {
+        "key": "revealMode",
+        "label": "Reveal Mode",
+        "type": "select",
+        "def": "Unredact (Slide Off)",
+        "options": [
+          "Unredact (Slide Off)",
+          "Stay Redacted"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Choose whether censor bars slide open to reveal text or blackout.",
+        "simpleLabel": "Reveal Mode"
+      },
+      {
+        "key": "paperWarmth",
+        "label": "Paper Warmth",
+        "type": "range",
+        "def": 38,
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adjusts archival paper warmth and ink texture grain.",
+        "simpleLabel": "Paper Warmth"
+      },
+      {
+        "key": "line3",
+        "label": "Line 3",
+        "type": "text",
+        "def": "STATUS: CLEARANCE GRANTED",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Third classified status line.",
+        "simpleLabel": "Line 3"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Courier New",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Monospace typewriter font family.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Parchment Color",
+        "type": "color",
+        "def": "#EFE6D2",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Paper sheet background hex color.",
+        "simpleLabel": "Parchment Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Ink Color",
+        "type": "color",
+        "def": "#111827",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Primary dark ink text color.",
+        "simpleLabel": "Ink Color"
+      },
+      {
+        "key": "accentColor",
+        "label": "Stamp Accent Color",
+        "type": "color",
+        "def": "#DC2626",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Classified stamp border/fill color.",
+        "simpleLabel": "Stamp Accent Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Ink Color",
+        "type": "color",
+        "def": "#111827",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback ink color.",
+        "simpleLabel": "Primary Ink Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Wipe Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Playback speed of redaction bar wipe animation.",
+        "simpleLabel": "Wipe Speed"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Sheet Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft drop shadow beneath paper file.",
+        "simpleLabel": "Sheet Shadow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_redacted_doc/0.png",
+      "/previews/tpl_redacted_doc/1.png",
+      "/previews/tpl_redacted_doc/2.png",
+      "/previews/tpl_redacted_doc/3.png"
+    ]
+  },
+  {
+    "id": "tpl_case_file_folder",
+    "name": "Top-Secret Dossier Folder Open",
+    "category": "Templates",
+    "kind": "paper",
+    "role": "Investigation",
+    "desc": "Manila dossier tab folder sliding up with pinned evidence photo, typed subject bio rows, and slamming CONFIDENTIAL ink stamp.",
+    "guide": {
+      "summary": "Investigative dossier presentation pairing a pinned evidence mugshot with typed dossier facts and animated rubber stamp impact.",
+      "layersInfo": "Dark backdrop + Manila Folder Tab & Card + Pinned Photo Slot + Bio Rows + Slamming Bordered Stamp.",
+      "howToUse": "Drop Evidence Photo, enter Subject Name & Bio Details separated by '|', and customize Stamp Text & Color.",
+      "proTip": "Combine with 'Doc Pin Thwack' Auto-SFX so the red CONFIDENTIAL stamp hits cleanly on the beat."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Subject Name",
+        "type": "text",
+        "def": "AGENT V. MERCER",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Name printed beside the pinned evidence photo.",
+        "simpleLabel": "Subject Name"
+      },
+      {
+        "key": "bioRows",
+        "label": "Bio Details (pipe-separated)",
+        "type": "text",
+        "def": "ID: 8492-X|STATUS: ACTIVE|ORIGIN: UNKNOWN",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Enter up to 3 details separated by | bars.",
+        "simpleLabel": "Bio Details (pipe-separated)"
+      },
+      {
+        "key": "stampText",
+        "label": "Stamp Text",
+        "type": "text",
+        "def": "CONFIDENTIAL",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Bold uppercase ink stamp slammed over the dossier.",
+        "simpleLabel": "Stamp Text"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Evidence Photo",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Optional photo or video evidence clip clipped into the dossier frame.",
+        "simpleLabel": "Evidence Photo"
+      },
+      {
+        "key": "accentColor",
+        "label": "Stamp Color",
+        "type": "color",
+        "def": "#EF4444",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Rubber stamp ink color.",
+        "simpleLabel": "Stamp Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Courier New",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Typewriter font face for dossier metadata.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Manila Folder Color",
+        "type": "color",
+        "def": "#D6C29F",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Warm folder cardstock background color.",
+        "simpleLabel": "Manila Folder Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Dossier Ink Color",
+        "type": "color",
+        "def": "#1F2937",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Dark charcoal ink text color.",
+        "simpleLabel": "Dossier Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Ink Color",
+        "type": "color",
+        "def": "#1F2937",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Ink Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Folder Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales entire dossier folder up or down.",
+        "simpleLabel": "Folder Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Slam Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Adjusts folder slide and rubber stamp impact speed.",
+        "simpleLabel": "Slam Speed"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Folder Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft drop shadow underneath the dossier folder.",
+        "simpleLabel": "Folder Shadow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_case_file_folder/0.png",
+      "/previews/tpl_case_file_folder/1.png",
+      "/previews/tpl_case_file_folder/2.png",
+      "/previews/tpl_case_file_folder/3.png"
+    ]
+  },
+  {
+    "id": "tpl_revenue_odometer",
+    "name": "Mechanical Money / Metric Odometer",
+    "category": "Templates",
+    "kind": "bars",
+    "role": "Finance / Doc",
+    "desc": "Masked multi-digit slot-wheel odometer card rolling cleanly from zero to target number with growth delta badge & label.",
+    "guide": {
+      "summary": "Builds an animated mechanical financial/KPI odometer counter card with rolling number expression and emerald growth pill.",
+      "layersInfo": "Dark Plate + Odometer Housing Card + Live Rolling Number Display + Growth Delta Pill + Metric Label.",
+      "howToUse": "Set Prefix ($ / +), Target Value, Delta Pill (+42.8%), Metric Label & Accent Color.",
+      "proTip": "Great for MagnatesMedia business breakdowns — Auto-SFX drops crisp mechanical counter clicks automatically."
+    },
+    "schema": [
+      {
+        "key": "prefix",
+        "label": "Prefix ($ / +)",
+        "type": "text",
+        "def": "$",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Currency symbol or sign placed before the number.",
+        "simpleLabel": "Prefix ($ / +)"
+      },
+      {
+        "key": "targetValue",
+        "label": "Target Value",
+        "type": "text",
+        "def": "128,450",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Destination value (commas supported) where the wheel settles.",
+        "simpleLabel": "Target Value"
+      },
+      {
+        "key": "deltaText",
+        "label": "Delta Pill (+42%)",
+        "type": "text",
+        "def": "+42.8%",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Growth or change badge shown next to the counter.",
+        "simpleLabel": "Delta Pill (+42%)"
+      },
+      {
+        "key": "metricLabel",
+        "label": "Metric Label",
+        "type": "text",
+        "def": "ANNUAL RECURRING REVENUE",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Descriptor label shown beneath the rolling odometer.",
+        "simpleLabel": "Metric Label"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#22C55E",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Growth badge & border highlight accent.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Montserrat",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Numeric display font family.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Card Fill Color",
+        "type": "color",
+        "def": "#0B1120",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Dark odometer housing fill color.",
+        "simpleLabel": "Card Fill Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Digit Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Color of rolling counter digits.",
+        "simpleLabel": "Digit Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Text Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Card Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales odometer card dimensions.",
+        "simpleLabel": "Card Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Roll Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls odometer rolling speed.",
+        "simpleLabel": "Roll Speed x"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Card Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft floating drop shadow.",
+        "simpleLabel": "Card Shadow"
+      },
+      {
+        "key": "enableGlow",
+        "label": "Accent Glow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Outer glow on growth pill & housing border.",
+        "simpleLabel": "Accent Glow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_revenue_odometer/0.png",
+      "/previews/tpl_revenue_odometer/1.png",
+      "/previews/tpl_revenue_odometer/2.png",
+      "/previews/tpl_revenue_odometer/3.png"
+    ]
+  },
+  {
+    "id": "tpl_reddit_story_card",
+    "name": "Reddit / Forum Story Post Card",
+    "category": "Templates",
+    "kind": "social",
+    "role": "Faceless / Social",
+    "desc": "Clean Dark/Light social forum story post card with subreddit pill, animated upvote counter column, headline & comments badge.",
+    "guide": {
+      "summary": "Built for viral faceless storytelling & thread narration Reels with dark or light theme modes and spring pop entrance.",
+      "layersInfo": "Atmospheric backdrop + Rounded Forum Card + Upvote Column & Orange Arrow + Subreddit Badge + Story Title + Comments Pill.",
+      "howToUse": "Customize Subreddit Tag, Post Headline, Upvotes Text, Theme (Dark/Light) & Accent Color.",
+      "proTip": "Follow with CaptionKit SRT voiceover subtitles underneath while keeping this post card pinned in the upper half."
+    },
+    "schema": [
+      {
+        "key": "subreddit",
+        "label": "Subreddit / Tag",
+        "type": "text",
+        "def": "r/NoStupidQuestions",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Forum community badge shown at top left.",
+        "simpleLabel": "Subreddit / Tag"
+      },
+      {
+        "key": "headline",
+        "label": "Post Headline",
+        "type": "text",
+        "def": "What is an unspoken rule everyone agrees on?",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Bold story thread question or title.",
+        "simpleLabel": "Post Headline"
+      },
+      {
+        "key": "upvotesText",
+        "label": "Upvotes Text",
+        "type": "text",
+        "def": "24.8k",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Displayed vote count on left reaction bar.",
+        "simpleLabel": "Upvotes Text"
+      },
+      {
+        "key": "themeMode",
+        "label": "Theme",
+        "type": "select",
+        "def": "Dark",
+        "options": [
+          "Dark",
+          "Light"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Toggle between Dark Night Mode and Crisp Light Forum card.",
+        "simpleLabel": "Theme"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FF4500",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Upvote arrow & subreddit accent highlight.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "authorTag",
+        "label": "Author & Timestamp",
+        "type": "text",
+        "def": "u/midnight_editor · 4h ago",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Sub-metadata author line next to subreddit.",
+        "simpleLabel": "Author & Timestamp"
+      },
+      {
+        "key": "commentsText",
+        "label": "Comments Badge",
+        "type": "text",
+        "def": "1.9k Comments",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Comment counter pill on footer.",
+        "simpleLabel": "Comments Badge"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Typography font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Custom Card Bg",
+        "type": "color",
+        "def": "#11131A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Custom card fill (overrides Dark default).",
+        "simpleLabel": "Custom Card Bg"
+      },
+      {
+        "key": "textColor",
+        "label": "Custom Ink Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Custom headline ink color.",
+        "simpleLabel": "Custom Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Card Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scale factor for the post card.",
+        "simpleLabel": "Card Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Pop Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls card spring entrance timing.",
+        "simpleLabel": "Pop Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_reddit_story_card/0.png",
+      "/previews/tpl_reddit_story_card/1.png",
+      "/previews/tpl_reddit_story_card/2.png",
+      "/previews/tpl_reddit_story_card/3.png"
+    ]
+  },
+  {
+    "id": "tpl_tier_list_board",
+    "name": "S–F Tier List Ranking Board",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Gaming / Ranking",
+    "desc": "5-row color-coded S/A/B/C/F tier ranking board where badges & media tiles fly in sequentially and snap into assigned rows.",
+    "guide": {
+      "summary": "Builds an authentic TierMaker-style ranking board for commentary, tech reviews, and gaming tier lists.",
+      "layersInfo": "Dark Board Header + 5 Tier Rows (S, A, B, C, F) + Staggered Overshoot Ranking Badges/Media Tokens.",
+      "howToUse": "Enter pipe-separated Item Labels (e.g. GLOW|SHAKE|ROTO|CUT) and matching Item Tiers (e.g. S|A|B|F).",
+      "proTip": "Swap Media Slot A to place a framed product or character icon onto your top ranked badge!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Board Title",
+        "type": "text",
+        "def": "ALL-TIME EDITING TIER LIST",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Header title spanning top of the tier board.",
+        "simpleLabel": "Board Title"
+      },
+      {
+        "key": "itemLabels",
+        "label": "Item Labels (pipe-separated)",
+        "type": "text",
+        "def": "GLOW|SHAKE|ROTO|CUT",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Up to 5 ranked item names separated by |.",
+        "simpleLabel": "Item Labels (pipe-separated)"
+      },
+      {
+        "key": "itemTiers",
+        "label": "Item Tiers (S|A|B|C|F)",
+        "type": "text",
+        "def": "S|A|B|F",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Matching target tier letters separated by |.",
+        "simpleLabel": "Item Tiers (S|A|B|C|F)"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Media Slot A",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Optional thumbnail artwork embedded into Badge #1.",
+        "simpleLabel": "Media Slot A"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Stagger Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Controls how fast badges fly into their tier rows.",
+        "simpleLabel": "Stagger Speed"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Impact",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Typography font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Board Surface Color",
+        "type": "color",
+        "def": "#090B10",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Row background fill color.",
+        "simpleLabel": "Board Surface Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Title Ink Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Header & badge text color.",
+        "simpleLabel": "Title Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback ink color.",
+        "simpleLabel": "Primary Text Color"
+      },
+      {
+        "key": "accentColor",
+        "label": "Highlight Border",
+        "type": "color",
+        "def": "#F43F5E",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Accent outline color for S-tier hero card.",
+        "simpleLabel": "Highlight Border"
+      },
+      {
+        "key": "cardScale",
+        "label": "Board Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 160,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Uniformly scales tier board size.",
+        "simpleLabel": "Board Scale %"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Row Shadows",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Subtle shadow depth between tier cards.",
+        "simpleLabel": "Row Shadows"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_tier_list_board/0.png",
+      "/previews/tpl_tier_list_board/1.png",
+      "/previews/tpl_tier_list_board/2.png",
+      "/previews/tpl_tier_list_board/3.png"
+    ]
+  },
+  {
+    "id": "tpl_creator_lanyard_id",
+    "name": "Swinging 3D Creator ID Badge",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Creator Intro",
+    "desc": "Top-anchored lanyard strap with frosted vertical creator pass swinging via damped pendulum physics, avatar slot, handle & role tag.",
+    "guide": {
+      "summary": "Dynamic podcast & creator intro card swinging down cleanly on a lanyard strap with realistic pendulum decay.",
+      "layersInfo": "Dark backdrop + Top Pivot Lanyard Strap + Vertical Creator ID Pass + Framed Avatar + Name, Handle & Role Badge.",
+      "howToUse": "Customize Creator Name, Handle, Role Tag, Avatar Media, and Accent Color.",
+      "proTip": "Leave Avatar Media empty to showcase your bundled starter portrait or use Media Board -> Pin Media."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Creator Name",
+        "type": "text",
+        "def": "ALEX MERCER",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Large display name on the ID badge.",
+        "simpleLabel": "Creator Name"
+      },
+      {
+        "key": "handleText",
+        "label": "Handle (@name)",
+        "type": "text",
+        "def": "@alexmercer",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Social handle shown below the name.",
+        "simpleLabel": "Handle (@name)"
+      },
+      {
+        "key": "roleTag",
+        "label": "Role Tag",
+        "type": "text",
+        "def": "CREATIVE DIRECTOR",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Colored pill tag at the bottom of the pass.",
+        "simpleLabel": "Role Tag"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Avatar Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Creator headshot or portrait clip cropped into badge frame.",
+        "simpleLabel": "Avatar Media"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Lanyard trim & role pill accent color.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Font face used on pass typography.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Pass Fill Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Card surface background color.",
+        "simpleLabel": "Pass Fill Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Name Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Ink color for creator display name.",
+        "simpleLabel": "Name Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback ink color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Badge Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 170,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales ID pass width & height.",
+        "simpleLabel": "Badge Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Swing Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Pendulum frequency & entrance timing.",
+        "simpleLabel": "Swing Speed x"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Pass Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft drop shadow behind swinging badge.",
+        "simpleLabel": "Pass Shadow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_creator_lanyard_id/0.png",
+      "/previews/tpl_creator_lanyard_id/1.png",
+      "/previews/tpl_creator_lanyard_id/2.png",
+      "/previews/tpl_creator_lanyard_id/3.png"
+    ]
+  },
+  {
+    "id": "tpl_launch_countdown",
+    "name": "Split-Flap / Neon Countdown Timer",
+    "category": "Templates",
+    "kind": "type",
+    "role": "Challenge / Drop",
+    "desc": "Live expression-driven MM:SS countdown clock with split-flap housing or Neon outline mode and urgency final-5s pulse.",
+    "guide": {
+      "summary": "Accurate expression-driven countdown timer card tailored for challenge timers, product drops, and high-stakes intros.",
+      "layersInfo": "Dark plate + Countdown Housing/Neon Border + Split Divider + Live MM:SS Countdown Expression + Deep Glow.",
+      "howToUse": "Set Start Seconds, Timer Label, Style (Split-Flap or Neon), Accent Color, and Glow Strength.",
+      "proTip": "Set Start Seconds to 10 or 5 for short vertical hooks — the numbers pulse automatically during the final 5 seconds!"
+    },
+    "schema": [
+      {
+        "key": "startSeconds",
+        "label": "Start Seconds",
+        "type": "range",
+        "def": 30,
+        "min": 5,
+        "max": 600,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Initial countdown seconds shown when clip starts.",
+        "simpleLabel": "Start Seconds"
+      },
+      {
+        "key": "headline",
+        "label": "Timer Label",
+        "type": "text",
+        "def": "DROP STARTS IN",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Short uppercase header above countdown numbers.",
+        "simpleLabel": "Timer Label"
+      },
+      {
+        "key": "styleMode",
+        "label": "Style",
+        "type": "select",
+        "def": "Split-Flap",
+        "options": [
+          "Split-Flap",
+          "Neon"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Choose mechanical split-flap boxes or sleek neon frame.",
+        "simpleLabel": "Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Timer border and glow highlight tint.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "glowStrength",
+        "label": "Glow Strength",
+        "type": "range",
+        "def": 60,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Optional optical glow around bright countdown digits.",
+        "simpleLabel": "Glow Strength"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Courier New",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Timer monospace display font.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Housing Fill Color",
+        "type": "color",
+        "def": "#090D16",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Background color inside timer boxes.",
+        "simpleLabel": "Housing Fill Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Digit Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main clock digit fill color.",
+        "simpleLabel": "Digit Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Text Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Timer Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales countdown frame cleanly.",
+        "simpleLabel": "Timer Scale %"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Drop Shadow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft floating shadow beneath timer boxes.",
+        "simpleLabel": "Drop Shadow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_launch_countdown/0.png",
+      "/previews/tpl_launch_countdown/1.png",
+      "/previews/tpl_launch_countdown/2.png",
+      "/previews/tpl_launch_countdown/3.png"
+    ]
+  },
+  {
+    "id": "tpl_apple_bento_grid",
+    "name": "Apple Keynote 5-Tile Bento Grid",
+    "category": "Templates",
+    "kind": "glass",
+    "role": "SaaS / Keynote",
+    "desc": "Asymmetric 5-tile keynote bento showcase (hero media tile, bold KPI tile, 2 feature tiles, bottom highlight banner) with frosted edges.",
+    "guide": {
+      "summary": "Signature Apple event feature summary bento layout animating smoothly tile-by-tile with crisp rounded glass cards.",
+      "layersInfo": "Dark Plate + 5 Staggered Frosted Bento Tiles (Hero Photo, Stat KPI, Feature 1, Feature 2, Bottom Banner).",
+      "howToUse": "Set Hero Stat, Feature 1 & 2 text, drop Hero Media Slot image/video, and tune Accent Color.",
+      "proTip": "Pair with 'Apple Smooth' motion feel or add a SaaS CTA button after all 5 tiles settle."
+    },
+    "schema": [
+      {
+        "key": "heroStat",
+        "label": "Hero Stat",
+        "type": "text",
+        "def": "10x FASTER",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Large headline stat displayed in the top-right KPI tile.",
+        "simpleLabel": "Hero Stat"
+      },
+      {
+        "key": "feat1",
+        "label": "Feature 1",
+        "type": "text",
+        "def": "Zero Cloud Lag",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Concise feature callout inside middle tile 1.",
+        "simpleLabel": "Feature 1"
+      },
+      {
+        "key": "feat2",
+        "label": "Feature 2",
+        "type": "text",
+        "def": "4K 60fps Export",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Concise feature callout inside middle tile 2.",
+        "simpleLabel": "Feature 2"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Hero Media Slot",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Visual product screenshot or footage clipped inside the tall Hero tile.",
+        "simpleLabel": "Hero Media Slot"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "KPI gradient border & highlight color.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "bottomTitle",
+        "label": "Highlight Banner",
+        "type": "text",
+        "def": "BUILT FOR CREATORS · EFFECTCRAFT STUDIO",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Wide summary line at the bottom of the grid.",
+        "simpleLabel": "Highlight Banner"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Clean geometric Keynote typography font.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Tile Surface Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Card surface fill color.",
+        "simpleLabel": "Tile Surface Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Text Ink Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Headline ink color across tiles.",
+        "simpleLabel": "Text Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback ink color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Grid Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 160,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales entire 5-tile grid cleanly.",
+        "simpleLabel": "Grid Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Stagger Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls sequential tile pop cadence.",
+        "simpleLabel": "Stagger Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_apple_bento_grid/0.png",
+      "/previews/tpl_apple_bento_grid/1.png",
+      "/previews/tpl_apple_bento_grid/2.png",
+      "/previews/tpl_apple_bento_grid/3.png"
+    ]
+  },
+  {
+    "id": "tpl_us_vs_them_card",
+    "name": "\"Us vs. Them\" Checklist Comparison",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Commercial / Ad",
+    "desc": "Side-by-side high-converting ad table comparing your brand's green checkmarks against a muted competitor column with red X marks.",
+    "guide": {
+      "summary": "Proven direct-response commercial comparison checklist highlighting clear product wins sequentially.",
+      "layersInfo": "Dark backdrop + Left Highlighted Brand Column (Checkmarks) + Right Competitor Column (Red X) + Sequential Feature Rows.",
+      "howToUse": "Enter Our Brand Name, Competitor Label, Rows separated by '|', and Primary / Accent Colors.",
+      "proTip": "Keep row names short (2–3 words each) so green checks and red X badges line up cleanly in 9:16 Reels."
+    },
+    "schema": [
+      {
+        "key": "ourBrand",
+        "label": "Our Brand Name",
+        "type": "text",
+        "def": "EFFECTCRAFT",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Header title for left winning column.",
+        "simpleLabel": "Our Brand Name"
+      },
+      {
+        "key": "theirBrand",
+        "label": "Competitor Label",
+        "type": "text",
+        "def": "OTHERS",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Header title for right muted column.",
+        "simpleLabel": "Competitor Label"
+      },
+      {
+        "key": "rowsText",
+        "label": "Rows (pipe-separated)",
+        "type": "text",
+        "def": "4K Native Speed|No Monthly Fee|1-Click Templates|Local Privacy",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Up to 4 comparison feature rows separated by |.",
+        "simpleLabel": "Rows (pipe-separated)"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Brand headline & row text ink color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#22C55E",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight column outline and checkmark color.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Comparison table typography font.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Column Card Color",
+        "type": "color",
+        "def": "#0B101B",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Card surface background color.",
+        "simpleLabel": "Column Card Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Row Ink Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Feature label text color.",
+        "simpleLabel": "Row Ink Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Table Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 165,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Uniform scale of both comparison columns.",
+        "simpleLabel": "Table Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Reveal Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls staggered row animation speed.",
+        "simpleLabel": "Reveal Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_us_vs_them_card/0.png",
+      "/previews/tpl_us_vs_them_card/1.png",
+      "/previews/tpl_us_vs_them_card/2.png",
+      "/previews/tpl_us_vs_them_card/3.png"
+    ]
+  },
+  {
+    "id": "tpl_review_stars_card",
+    "name": "5-Star Social Proof Testimonial",
+    "category": "Templates",
+    "kind": "glass",
+    "role": "Ads / Social Proof",
+    "desc": "Frosted customer testimonial card with sequentially bouncing 5-star row, bold review quote, avatar slot & Verified Buyer badge.",
+    "guide": {
+      "summary": "Builds high-trust social proof ad cards with animated popping stars, reviewer avatar, quote body & verified badge pill.",
+      "layersInfo": "Dark Plate + Frosted Review Card + 5 Bouncing Star Icons + Quote Body + Avatar Slot + Verified Buyer Pill.",
+      "howToUse": "Edit Quote Text, Reviewer Name, Star Count (1-5), Verified Badge Text & Star Accent Color.",
+      "proTip": "Swap Reviewer Avatar slot via Media Board -> Pin Media to feature real creator portraits cleanly."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Quote Text",
+        "type": "text",
+        "def": "\"Cut my editing time in half on every single client reel.\"",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main customer quote displayed across center of card.",
+        "simpleLabel": "Quote Text"
+      },
+      {
+        "key": "reviewerName",
+        "label": "Reviewer Name",
+        "type": "text",
+        "def": "Maya Lin · Creative Producer",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Reviewer attribution name shown beside avatar.",
+        "simpleLabel": "Reviewer Name"
+      },
+      {
+        "key": "starCount",
+        "label": "Star Count (1-5)",
+        "type": "range",
+        "def": 5,
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Number of gold rating stars shown at top of card.",
+        "simpleLabel": "Star Count (1-5)"
+      },
+      {
+        "key": "badgeText",
+        "label": "Verified Badge Text",
+        "type": "text",
+        "def": "VERIFIED BUYER",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Trust pill badge placed beside reviewer name.",
+        "simpleLabel": "Verified Badge Text"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Color applied to the animated rating stars.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Reviewer Avatar",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": false,
+        "hint": "Circular headshot avatar slot.",
+        "simpleLabel": "Reviewer Avatar"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Quote and attribution font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Card Fill Color",
+        "type": "color",
+        "def": "#111827",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Card surface fill color.",
+        "simpleLabel": "Card Fill Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Quote Ink Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main review text ink color.",
+        "simpleLabel": "Quote Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback ink color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Card Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 170,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales overall testimonial card dimensions.",
+        "simpleLabel": "Card Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Pop Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Speed of the staggered 5-star spring reveal.",
+        "simpleLabel": "Pop Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_review_stars_card/0.png",
+      "/previews/tpl_review_stars_card/1.png",
+      "/previews/tpl_review_stars_card/2.png",
+      "/previews/tpl_review_stars_card/3.png"
+    ]
+  },
+  {
+    "id": "tpl_price_slash_promo",
+    "name": "Flash Sale Price-Slash Slam",
+    "category": "Templates",
+    "kind": "box",
+    "role": "E-Commerce / Promo",
+    "desc": "High-converting e-commerce offer lockup: original price gets crossed out by an animated Trim-Path slash before discounted price slams in with glow.",
+    "guide": {
+      "summary": "Classic direct-response e-commerce price drop graphic featuring animated strike-through slash, scale slam & CTA pill.",
+      "layersInfo": "Dark Plate + Offer Pill + Old Price + Trim-Path Diagonal Slash + Discounted Sale Price Slam + Deep Glow + CTA Button.",
+      "howToUse": "Set Old Price, Sale Price, Offer Badge, CTA Label, and Accent Color.",
+      "proTip": "Auto-SFX automatically drops a punchy Impact Boom right when the discounted price hits scale 100%."
+    },
+    "schema": [
+      {
+        "key": "oldPrice",
+        "label": "Old Price ($99)",
+        "type": "text",
+        "def": "$99",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Original retail price shown before diagonal slash.",
+        "simpleLabel": "Old Price ($99)"
+      },
+      {
+        "key": "salePrice",
+        "label": "Sale Price ($29)",
+        "type": "text",
+        "def": "$29",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Discounted offer price slamming in at center.",
+        "simpleLabel": "Sale Price ($29)"
+      },
+      {
+        "key": "offerBadge",
+        "label": "Offer Badge (FLASH SALE)",
+        "type": "text",
+        "def": "FLASH SALE",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Top alert pill above prices.",
+        "simpleLabel": "Offer Badge (FLASH SALE)"
+      },
+      {
+        "key": "ctaLabel",
+        "label": "CTA Label",
+        "type": "text",
+        "def": "GET INSTANT ACCESS",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Bottom action pill button label.",
+        "simpleLabel": "CTA Label"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#F43F5E",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Diagonal slash line, offer badge & CTA highlight color.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Impact",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Bold display font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Backdrop Tint",
+        "type": "color",
+        "def": "#09090B",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Dark promo scrim tint.",
+        "simpleLabel": "Backdrop Tint"
+      },
+      {
+        "key": "textColor",
+        "label": "Sale Price Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main sale price fill color.",
+        "simpleLabel": "Sale Price Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Lockup Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 175,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales promotional price lockup proportions.",
+        "simpleLabel": "Lockup Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Slam Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls strike-through slash and price slam speed.",
+        "simpleLabel": "Slam Speed x"
+      },
+      {
+        "key": "enableGlow",
+        "label": "Deep Optical Glow",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Applies ecfx.deep-glow to the discounted sale price.",
+        "simpleLabel": "Deep Optical Glow"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_price_slash_promo/0.png",
+      "/previews/tpl_price_slash_promo/1.png",
+      "/previews/tpl_price_slash_promo/2.png",
+      "/previews/tpl_price_slash_promo/3.png"
+    ]
+  },
+  {
+    "id": "tpl_depth_photo_pop",
+    "name": "AI Depth 3D Photo Pop-Out",
+    "category": "Templates",
+    "kind": "parallax",
+    "role": "3D Depth Showcase",
+    "desc": "3-plane 3D depth parallax photo pop-out (blurred bokeh background, center 3D title, cutout foreground) — works standalone OR with AI Sidecar depth passes.",
+    "guide": {
+      "summary": "Creates instant multi-plane 3D parallax photo depth with camera dolly and blurred bokeh background even when no AI model weights are installed.",
+      "layersInfo": "3D Blurred Bokeh Background + 3D Center Headline + Foreground Subject Plate (+ optional AI Depth Pass matte) + 3D Dolly Camera.",
+      "howToUse": "Drop any Photo Media, type Headline Text, optionally attach an AI Depth / Matte PNG, and adjust Bg Bokeh & Camera Speed.",
+      "proTip": "Enable 'Local AI Sidecar' in Modules to generate exact Video Depth Anything maps for Pixel-Perfect Text-Behind-Subject."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Headline Text",
+        "type": "text",
+        "def": "BEYOND DEPTH",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Oversized 3D headline sandwiched cleanly behind the foreground plane.",
+        "simpleLabel": "Headline Text"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Photo Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Hero photo used for both blurred backdrop and popped foreground.",
+        "simpleLabel": "Photo Media"
+      },
+      {
+        "key": "depthPath",
+        "label": "Depth / Matte (Optional)",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Optional grayscale depth map generated by AI Sidecar.",
+        "simpleLabel": "Depth / Matte (Optional)"
+      },
+      {
+        "key": "bokehStrength",
+        "label": "Bg Bokeh Strength",
+        "type": "range",
+        "def": 18,
+        "min": 0,
+        "max": 60,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Soft lens blur applied behind subject and title.",
+        "simpleLabel": "Bg Bokeh Strength"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Camera Dolly Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Speed of the smooth 3D camera push-in.",
+        "simpleLabel": "Camera Dolly Speed"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Montserrat",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Font face for sandwiched 3D headline.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Headline Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main headline fill color.",
+        "simpleLabel": "Headline Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Text Ink Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Alias for headline color.",
+        "simpleLabel": "Text Ink Color"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Optional subtle text glow accent.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "bgColor",
+        "label": "Backdrop Tint",
+        "type": "color",
+        "def": "#090D16",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Fallback solid backdrop tint.",
+        "simpleLabel": "Backdrop Tint"
+      },
+      {
+        "key": "zStep",
+        "label": "3D Plane Z Gap px",
+        "type": "range",
+        "def": 260,
+        "min": 80,
+        "max": 500,
+        "step": 20,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Z-depth separation distance between background, text, and foreground.",
+        "simpleLabel": "3D Plane Z Gap px"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_depth_photo_pop/0.png",
+      "/previews/tpl_depth_photo_pop/1.png",
+      "/previews/tpl_depth_photo_pop/2.png",
+      "/previews/tpl_depth_photo_pop/3.png"
+    ]
+  },
+  {
+    "id": "tpl_physics_word_drop",
+    "name": "Gravity Word & Logo Pile-Up",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Physics Showcase",
+    "desc": "Drops 3–6 bold word pills from above top edge onto a configurable floor Y with damped gravity-bounce physics keyframes & natural tilt.",
+    "guide": {
+      "summary": "Standalone kinetic gravity word drop using multi-bounce analytical restitution keyframes (upgradable inside the Matter.js Physics Sandbox).",
+      "layersInfo": "Dark backdrop + Staggered Pill & Text Rigs + Damped Floor-Bounce Keyframes.",
+      "howToUse": "Enter 3-6 pipe-separated Words, tune Bounciness %, Floor Height %, Pill Color & Text Color.",
+      "proTip": "Want custom walls or explosion blasts? Enable '3D & Physics' in Modules and click 'Pull Selected Layers' in the Matter.js Physics Sandbox."
+    },
+    "schema": [
+      {
+        "key": "wordsText",
+        "label": "Words (pipe-separated)",
+        "type": "text",
+        "def": "CREATE|EDIT|SHIP|VIRAL",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "3 to 6 punchy words or tags separated by |.",
+        "simpleLabel": "Words (pipe-separated)"
+      },
+      {
+        "key": "bounciness",
+        "label": "Bounciness %",
+        "type": "range",
+        "def": 52,
+        "min": 0,
+        "max": 90,
+        "step": 4,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Bounce restitution percentage upon hitting floor Y.",
+        "simpleLabel": "Bounciness %"
+      },
+      {
+        "key": "floorY",
+        "label": "Floor Height %",
+        "type": "range",
+        "def": 78,
+        "min": 40,
+        "max": 95,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Vertical screen percentage where dropped words land.",
+        "simpleLabel": "Floor Height %"
+      },
+      {
+        "key": "bgColor",
+        "label": "Pill Color",
+        "type": "color",
+        "def": "#1E293B",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Background pill capsule color behind words.",
+        "simpleLabel": "Pill Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Text Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Display text color inside each pill.",
+        "simpleLabel": "Text Color"
+      },
+      {
+        "key": "accentColor",
+        "label": "Border Accent",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Outline stroke highlight on word pills.",
+        "simpleLabel": "Border Accent"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Impact",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Bold display font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Gravity Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Multiplier controlling fall and bounce speed.",
+        "simpleLabel": "Gravity Speed x"
+      },
+      {
+        "key": "enableShadow",
+        "label": "Pill Shadows",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Soft drop shadows under bouncing word pills.",
+        "simpleLabel": "Pill Shadows"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_physics_word_drop/0.png",
+      "/previews/tpl_physics_word_drop/1.png",
+      "/previews/tpl_physics_word_drop/2.png",
+      "/previews/tpl_physics_word_drop/3.png"
+    ]
+  },
+  {
+    "id": "tpl_3d_device_hero",
+    "name": "3D Phone / Laptop Screen Hero",
+    "category": "Templates",
+    "kind": "glass",
+    "role": "3D Device Showcase",
+    "desc": "Beveled 3D Phone or Laptop screen hero with smooth Y/X perspective rotation, animated Light Sweep glass reflection & side callout badges.",
+    "guide": {
+      "summary": "Frames any app screen recording or photo inside a rotating 3D Phone or Laptop mockup with specular reflection & feature badges.",
+      "layersInfo": "Dark Plate + 3D Device Bezel Rig + Screen Media + ecfx.light-sweep Glare + 2 Floating Callout Badges.",
+      "howToUse": "Choose Phone or Laptop, select Screen Media clip, edit Callout 1 & 2 text, and set Accent Color.",
+      "proTip": "For real .glb device meshes, enable '3D & Physics' in Modules and load any .glb inside the Three.js 3D Stage."
+    },
+    "schema": [
+      {
+        "key": "deviceStyle",
+        "label": "Device Style",
+        "type": "select",
+        "def": "Phone",
+        "options": [
+          "Phone",
+          "Laptop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Switch between 9:16 vertical Phone and 16:9 Laptop frame.",
+        "simpleLabel": "Device Style"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Screen Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "App screen recording or UI image shown inside the device bezel.",
+        "simpleLabel": "Screen Media"
+      },
+      {
+        "key": "callout1",
+        "label": "Callout 1",
+        "type": "text",
+        "def": "60FPS REALTIME",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Floating left feature badge beside the 3D device.",
+        "simpleLabel": "Callout 1"
+      },
+      {
+        "key": "callout2",
+        "label": "Callout 2",
+        "type": "text",
+        "def": "ZERO LATENCY",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Floating right feature badge beside the 3D device.",
+        "simpleLabel": "Callout 2"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Bezel glow, callout badge border & specular glint hue.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Typography font for callout labels.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Bezel Frame Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Device body bezel finish color.",
+        "simpleLabel": "Bezel Frame Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Callout Text Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Text ink inside floating badges.",
+        "simpleLabel": "Callout Text Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#F8FAFC",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "cardScale",
+        "label": "Device Scale %",
+        "type": "range",
+        "def": 100,
+        "min": 60,
+        "max": 165,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Scales 3D device mockup frame size.",
+        "simpleLabel": "Device Scale %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Orbit Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Speed of the 3D device orbit sweep.",
+        "simpleLabel": "Orbit Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_3d_device_hero/0.png",
+      "/previews/tpl_3d_device_hero/1.png",
+      "/previews/tpl_3d_device_hero/2.png",
+      "/previews/tpl_3d_device_hero/3.png"
+    ]
+  },
+  {
+    "id": "tpl_avatar_commentary",
+    "name": "2D Talking Avatar Commentary Stage",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Character Showcase",
+    "desc": "Corner commentary avatar with optional matte cleanup, gentle idle breathing motion, audio-reactive equalizer bar, and popping topic speech bubble.",
+    "guide": {
+      "summary": "Builds a complete faceless commentary / reaction stage with full-bleed background footage, animated avatar frame & reaction bubble.",
+      "layersInfo": "Background Gameplay/Footage + Corner Avatar Frame (+ Breathing/Matte Cleanup) + Audio Speech Pulse Bar + Topic Speech Bubble.",
+      "howToUse": "Set Background Clip, Avatar Media, Reaction Text, Corner Position, and Accent Color.",
+      "proTip": "Enable '3D & Physics' in Modules to connect separated Head/Hair/Eyes/Mouth artwork via the Modular 2D Character Auto-Rigger."
+    },
+    "schema": [
+      {
+        "key": "mediaPath",
+        "label": "Background Clip",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Full-screen commentary gameplay or story backdrop.",
+        "simpleLabel": "Background Clip"
+      },
+      {
+        "key": "avatarMedia",
+        "label": "Avatar Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "PNG avatar, mascot, or talking headshot placed in the chosen corner.",
+        "simpleLabel": "Avatar Media"
+      },
+      {
+        "key": "headline",
+        "label": "Reaction / Topic Text",
+        "type": "text",
+        "def": "WAIT FOR THE TWIST",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Speech bubble commentary line popping beside your avatar.",
+        "simpleLabel": "Reaction / Topic Text"
+      },
+      {
+        "key": "cornerPos",
+        "label": "Corner Position",
+        "type": "select",
+        "def": "Bottom-Left",
+        "options": [
+          "Bottom-Left",
+          "Bottom-Right",
+          "Top-Right"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Corner screen quadrant for the avatar host.",
+        "simpleLabel": "Corner Position"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#22C55E",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Speech bar & avatar rim accent color.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "cleanupMatte",
+        "label": "Spill Suppress + De-Fringe",
+        "type": "toggle",
+        "def": false,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Applies ecfx.spill-lightwrap and ecfx.matte-defringe onto avatar.",
+        "simpleLabel": "Spill Suppress + De-Fringe"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Poppins",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Speech bubble font face.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "bgColor",
+        "label": "Bubble Surface Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Speech bubble fill color.",
+        "simpleLabel": "Bubble Surface Color"
+      },
+      {
+        "key": "textColor",
+        "label": "Bubble Ink Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Reaction bubble typography color.",
+        "simpleLabel": "Bubble Ink Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Brand Kit fallback text color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Bubble Pop Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls entry speed of the speech bubble.",
+        "simpleLabel": "Bubble Pop Speed x"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_avatar_commentary/0.png",
+      "/previews/tpl_avatar_commentary/1.png",
+      "/previews/tpl_avatar_commentary/2.png",
+      "/previews/tpl_avatar_commentary/3.png"
+    ]
+  },
+  {
     "id": "sty_easy_roto",
     "name": "Easy Rotoscope Cutout",
     "category": "Creator Styles",

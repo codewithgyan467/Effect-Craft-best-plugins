@@ -269,7 +269,7 @@ if (onlySet && fs.existsSync(CATALOG_PATH)) {
   const prevById = new Map(prev.map((x) => [x.id, x]));
   catalog = catalog.map((x) => {
     const old = prevById.get(x.id);
-    return (!onlySet.has(x.id) && old) ? { ...x, frames: old.frames || x.frames, ok: old.ok } : x;
+    return (!onlySet.has(x.id) && old) ? { ...x, schema: old.schema || x.schema, frames: old.frames || x.frames, ok: old.ok } : x;
   });
 }
 fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog, null, 2), "utf8");

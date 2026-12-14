@@ -1,9 +1,22 @@
 const CATEGORIES = ["All", "Templates", "Creator Styles", "Typography", "Motion & Rig", "Cinematography", "Trending & VFX", "Transitions"];
+const FAV_STORAGE_KEY = "ec_studio_favorites_v1";
+const RECENT_STORAGE_KEY = "ec_studio_recent_v1";
+const MAX_RECENT_ITEMS = 12;
+const PRO_SHOWCASE_HOOKS = {
+  tpl_depth_photo_pop: { modId: "ai-sidecar", label: "Open in Local AI Sidecar (Depth Map)" },
+  tpl_physics_word_drop: { modId: "studio-3d-physics", label: "Edit in Matter.js Physics Sandbox" },
+  tpl_3d_device_hero: { modId: "studio-3d-physics", label: "Open in Three.js 3D Stage (.glb)" },
+  tpl_avatar_commentary: { modId: "studio-3d-physics", label: "Open Modular 2D Character Rigger" }
+};
 
 const state = {
   view: "presets",
   items: [],
   category: "All",
+  listFilter: "",
+  favorites: [],
+  recentIds: [],
+  recentCollapsed: false,
   query: "",
   selected: null,
   connected: false,
@@ -98,6 +111,7 @@ const el = {
   undoBtn: document.getElementById("undoBtn"),
   catTabs: document.getElementById("catTabs"),
   searchInput: document.getElementById("searchInput"),
+  recentStrip: document.getElementById("recentStrip"),
   cardGrid: document.getElementById("cardGrid"),
   inspCat: document.getElementById("inspCat"),
   inspRole: document.getElementById("inspRole"),
@@ -175,12 +189,15 @@ function resolveBrandKitOverrides(item, ov) {
   const eligible = (item.category === "Templates" || item.category === "Typography" || String(item.id).startsWith("cap_"));
   if (!eligible) return ov;
   const out = { ...ov };
-  if (state.brandKit.font) out.brandFont = state.brandKit.font;
+  if (state.brandKit.font) {
+    out.brandFont = state.brandKit.font;
+    out.fontFamily = state.brandKit.font;
+  }
 
   const touched = state.touchedById[item.id] || {};
   const schema = Array.isArray(item.schema) ? item.schema : [];
   const hasTextKey = schema.some((f) => f.key === "textColor" || f.key === "inkColor");
-  const primaryTargets = new Set(["primaryCol", "textColor", "inkColor", "leftColor", "btnColor", "barColor", "winColor"]);
+  const primaryTargets = new Set(["primaryCol", "primaryColor", "textColor", "inkColor", "leftColor", "btnColor", "barColor", "winColor"]);
   const accentTargets = new Set(["accentColor", "accentCol", "accentColor2", "highlightColor", "subColor", "glowColor", "sweepColor", "extrudeColor", "dotColor", "ringColor", "orbitColor", "borderColor", "rightColor", "pinColor", "beamColor"]);
 
   for (const f of schema) {
@@ -459,6 +476,19 @@ function renderCustomForm(item) {
     };
     el.customDynamicFields.appendChild(moreBtn);
   }
+
+  const hook = PRO_SHOWCASE_HOOKS[item.id];
+  if (hook && state.modulesPayload && Array.isArray(state.modulesPayload.modules)) {
+    const activeMod = state.modulesPayload.modules.find((m) => m.id === hook.modId && m.active && m.viewId);
+    if (activeMod) {
+      const hookBtn = document.createElement("button");
+      hookBtn.type = "button";
+      hookBtn.className = "btn secondary pro-module-hook-btn";
+      hookBtn.textContent = hook.label;
+      hookBtn.onclick = () => switchView(activeMod.viewId);
+      el.customDynamicFields.appendChild(hookBtn);
+    }
+  }
 }
 
 function updatePinnedUi() {
@@ -496,6 +526,114 @@ function selectItem(item, livePng = null) {
   document.querySelectorAll(".card").forEach((c) => {
     c.classList.toggle("selected", c.dataset.id === item.id);
   });
+  document.querySelectorAll(".recent-chip").forEach((c) => {
+    c.classList.toggle("selected", c.dataset.id === item.id);
+  });
+}
+
+function isFavorite(id) {
+  return state.favorites.includes(id);
+}
+
+function saveFavorites() {
+  try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(state.favorites)); } catch {}
+}
+
+function saveRecentIds() {
+  try { localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(state.recentIds)); } catch {}
+}
+
+function toggleFavorite(id) {
+  if (!id) return;
+  if (isFavorite(id)) {
+    state.favorites = state.favorites.filter((x) => x !== id);
+  } else {
+    state.favorites = [id, ...state.favorites.filter((x) => x !== id)];
+  }
+  saveFavorites();
+  renderTabs();
+  renderGrid();
+}
+
+function recordRecentPreset(id) {
+  if (!id) return;
+  state.recentIds = [id, ...state.recentIds.filter((x) => x !== id)].slice(0, MAX_RECENT_ITEMS);
+  saveRecentIds();
+  renderRecentStrip();
+  renderTabs();
+  if (state.listFilter === "recent") renderGrid();
+}
+
+function renderRecentStrip() {
+  const host = el.recentStrip;
+  if (!host) return;
+  const byId = new Map(state.items.map((x) => [x.id, x]));
+  const resolved = state.recentIds.map((id) => byId.get(id)).filter(Boolean);
+  if (resolved.length === 0) {
+    host.classList.add("hidden");
+    host.innerHTML = "";
+    return;
+  }
+  host.classList.remove("hidden");
+  host.classList.toggle("collapsed", state.recentCollapsed);
+  host.innerHTML = "";
+
+  const head = document.createElement("div");
+  head.className = "recent-strip-head";
+  const title = document.createElement("span");
+  title.className = "recent-strip-title";
+  title.textContent = `Recently Used (${resolved.length})`;
+
+  const actions = document.createElement("div");
+  actions.className = "recent-strip-actions";
+
+  const collapseBtn = document.createElement("button");
+  collapseBtn.type = "button";
+  collapseBtn.className = "recent-strip-btn";
+  collapseBtn.textContent = state.recentCollapsed ? "Show" : "Hide";
+  collapseBtn.onclick = () => {
+    state.recentCollapsed = !state.recentCollapsed;
+    renderRecentStrip();
+  };
+
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "recent-strip-btn";
+  clearBtn.textContent = "Clear";
+  clearBtn.onclick = () => {
+    state.recentIds = [];
+    saveRecentIds();
+    if (state.listFilter === "recent") state.listFilter = "";
+    renderRecentStrip();
+    renderTabs();
+    renderGrid();
+  };
+
+  actions.appendChild(collapseBtn);
+  actions.appendChild(clearBtn);
+  head.appendChild(title);
+  head.appendChild(actions);
+  host.appendChild(head);
+
+  const listRow = document.createElement("div");
+  listRow.className = "recent-strip-list";
+  for (const it of resolved) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.dataset.id = it.id;
+    chip.className = `recent-chip ${state.selected && state.selected.id === it.id ? "selected" : ""}`;
+    chip.title = `${it.name} (${it.category})`;
+    const thumb = document.createElement("img");
+    thumb.src = it.frames?.[2] || it.frames?.[0] || "/previews/_baseline.png";
+    thumb.alt = it.name;
+    const lbl = document.createElement("span");
+    lbl.textContent = it.name;
+    chip.appendChild(thumb);
+    chip.appendChild(lbl);
+    chip.onclick = () => selectItem(it);
+    listRow.appendChild(chip);
+  }
+  host.appendChild(listRow);
 }
 
 function renderTabs() {
@@ -505,6 +643,7 @@ function renderTabs() {
       ? state.items.length
       : state.items.filter((it) => it.category === cat).length;
     const b = document.createElement("button");
+    b.type = "button";
     b.className = `tab ${state.category === cat ? "active" : ""}`;
     b.textContent = state.items.length > 0 ? `${cat} (${cnt})` : cat;
     b.onclick = () => {
@@ -514,11 +653,45 @@ function renderTabs() {
     };
     el.catTabs.appendChild(b);
   }
+
+  const div = document.createElement("span");
+  div.className = "tabs-divider";
+  el.catTabs.appendChild(div);
+
+  const favCnt = state.favorites.filter((id) => state.items.some((it) => it.id === id)).length;
+  const favBtn = document.createElement("button");
+  favBtn.type = "button";
+  favBtn.id = "favFilterChip";
+  favBtn.className = `tab filter-chip fav-chip ${state.listFilter === "favorites" ? "active" : ""}`;
+  favBtn.textContent = `\u2605 Favorites (${favCnt})`;
+  favBtn.onclick = () => {
+    state.listFilter = state.listFilter === "favorites" ? "" : "favorites";
+    renderTabs();
+    renderGrid();
+  };
+  el.catTabs.appendChild(favBtn);
+
+  const recCnt = state.recentIds.filter((id) => state.items.some((it) => it.id === id)).length;
+  const recBtn = document.createElement("button");
+  recBtn.type = "button";
+  recBtn.id = "recentFilterChip";
+  recBtn.className = `tab filter-chip recent-chip-tab ${state.listFilter === "recent" ? "active" : ""}`;
+  recBtn.textContent = `Recent (${recCnt})`;
+  recBtn.onclick = () => {
+    state.listFilter = state.listFilter === "recent" ? "" : "recent";
+    renderTabs();
+    renderGrid();
+  };
+  el.catTabs.appendChild(recBtn);
 }
 
 function filtered() {
   const q = state.query.trim().toLowerCase();
-  return state.items.filter((it) => {
+  const favSet = state.listFilter === "favorites" ? new Set(state.favorites) : null;
+  const recOrder = state.listFilter === "recent" ? new Map(state.recentIds.map((id, i) => [id, i])) : null;
+  const out = state.items.filter((it) => {
+    if (favSet && !favSet.has(it.id)) return false;
+    if (recOrder && !recOrder.has(it.id)) return false;
     if (state.category !== "All" && it.category !== state.category) return false;
     if (q) {
       const hay = `${it.name} ${it.desc} ${it.role || ""} ${it.guide?.summary || ""} ${it.guide?.layersInfo || ""}`.toLowerCase();
@@ -526,6 +699,10 @@ function filtered() {
     }
     return true;
   });
+  if (recOrder) {
+    out.sort((a, b) => recOrder.get(a.id) - recOrder.get(b.id));
+  }
+  return out;
 }
 
 let activeHoverTimers = [];
@@ -539,6 +716,34 @@ function renderGrid() {
   clearHoverTimers();
   const list = filtered();
   el.cardGrid.innerHTML = "";
+  if (list.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "grid-empty-state";
+    const msg = document.createElement("p");
+    if (state.listFilter === "favorites") {
+      msg.textContent = "No favorites starred in this filter yet. Click the \u2606 star on any preset card to save it here.";
+    } else if (state.listFilter === "recent") {
+      msg.textContent = "No recently used presets in this filter yet. Preview or apply a preset to track it automatically.";
+    } else {
+      msg.textContent = "No presets match your current category or search.";
+    }
+    empty.appendChild(msg);
+    if (state.listFilter) {
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn secondary";
+      resetBtn.textContent = "Show All Matching Presets";
+      resetBtn.onclick = () => {
+        state.listFilter = "";
+        renderTabs();
+        renderGrid();
+      };
+      empty.appendChild(resetBtn);
+    }
+    el.cardGrid.appendChild(empty);
+    return;
+  }
+
   const frag = document.createDocumentFragment();
   for (const it of list) {
     const card = document.createElement("div");
@@ -556,12 +761,26 @@ function renderGrid() {
     badge.className = "thumb-badge";
     badge.textContent = it.category;
 
+    const isFav = isFavorite(it.id);
+    const starBtn = document.createElement("button");
+    starBtn.type = "button";
+    starBtn.className = `fav-star-btn ${isFav ? "active" : ""}`;
+    starBtn.setAttribute("aria-label", isFav ? "Remove from Favorites" : "Save to Favorites");
+    starBtn.title = isFav ? "Remove from Favorites" : "Save to Favorites";
+    starBtn.textContent = isFav ? "\u2605" : "\u2606";
+    starBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      toggleFavorite(it.id);
+    });
+
     const rtag = document.createElement("span");
     rtag.className = "role-tag";
     rtag.textContent = roleTagShort(it);
 
     wrap.appendChild(img);
     wrap.appendChild(badge);
+    wrap.appendChild(starBtn);
     wrap.appendChild(rtag);
 
     const meta = document.createElement("div");
@@ -687,6 +906,7 @@ async function previewLiveSelected() {
       });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || "Live preview failed");
+      recordRecentPreset(state.selected.id);
       selectItem(state.selected, d);
       setStatus("Showing Before / After on your video — timeline untouched.");
     } catch (err) {
@@ -719,6 +939,7 @@ async function applySelected() {
       });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || "Apply failed");
+      recordRecentPreset(state.selected.id);
       setStatus(d.message || `Applied ${state.selected.name}.`);
       pollStatus(true);
     } catch (err) {
@@ -732,6 +953,7 @@ async function refreshCatalogFromServer() {
   const catData = await fetch("/api/catalog").then((r) => r.json());
   state.items = catData.items || [];
   renderTabs();
+  renderRecentStrip();
   renderGrid();
   if (state.selected) {
     const updated = state.items.find((x) => x.id === state.selected.id);
@@ -1842,6 +2064,20 @@ function loadBrandAndAudioPrefs() {
     const rawSfx = localStorage.getItem("ecStudio.autoSfx");
     if (rawSfx) Object.assign(state.autoSfx, JSON.parse(rawSfx));
   } catch {}
+  try {
+    const rawFav = localStorage.getItem(FAV_STORAGE_KEY);
+    if (rawFav) {
+      const arr = JSON.parse(rawFav);
+      if (Array.isArray(arr)) state.favorites = arr.filter((x) => typeof x === "string");
+    }
+  } catch {}
+  try {
+    const rawRec = localStorage.getItem(RECENT_STORAGE_KEY);
+    if (rawRec) {
+      const arr = JSON.parse(rawRec);
+      if (Array.isArray(arr)) state.recentIds = arr.filter((x) => typeof x === "string").slice(0, MAX_RECENT_ITEMS);
+    }
+  } catch {}
   syncBrandKitUi();
   syncAutoSfxUi();
 }
@@ -2647,6 +2883,7 @@ async function init() {
     renderModulesNav();
   }
   renderTabs();
+  renderRecentStrip();
   renderGrid();
   if (state.items.length > 0) selectItem(state.items[0]);
   const schedulePoll = async () => {

@@ -126,6 +126,12 @@
     return { key: key, label: label, type: "select", def: defVal, options: options, group: grp || "Effects & Polish" };
   }
   function fMedia(key, label) { return { key: key, label: label, type: "media", def: "", group: "Media Slots" }; }
+  function fHint(field, isSimple, hintText, sLabel) {
+    field.simple = !!isSimple;
+    if (hintText) field.hint = hintText;
+    field.simpleLabel = sLabel || field.label;
+    return field;
+  }
 
   // ---------------------------------------------------------------------------
   // Host & Optimization Helpers (cached imports, easing, styles)
@@ -573,7 +579,7 @@
   }
 
   function addTextLayer(c, opts) {
-    var bf = vStr("brandFont", "");
+    var bf = vStr("brandFont", vStr("fontFamily", ""));
     if (bf && opts && !opts.font) opts.font = bf;
     var res = app.run("layer.newText", opts);
     return findLayerByIdOrName(c, res && res.layer, opts.name);
@@ -14215,6 +14221,1528 @@
       }
     },
 
+    // === 16 FLAGSHIP STORYTELLING, VIRAL, SAAS & PRO-SHOWCASE TEMPLATES ===
+    {
+      id: "tpl_wiki_callout",
+      name: "Wikipedia / Article 3D Zoom & Highlight",
+      category: "Templates",
+      kind: "vox",
+      role: "Editorial / Doc",
+      colors: [[0.98, 0.80, 0.08, 1], [0.97, 0.98, 0.99, 1]],
+      desc: "Archival 3D article card with URL header, smooth camera dolly tilt, and sweeping animated highlight bar over key text.",
+      guide: {
+        summary: "Builds a sleek documentary Wikipedia/article cutout in 3D space with camera push-in onto the key highlighted quote.",
+        layersInfo: "Dark vignette plate + 3D Article Card + Header/URL bar + Highlighted Phrase + Animated Marker Sweep + 3D Dolly Camera.",
+        howToUse: "Customize Article Title, Highlight Phrase, Body Snippet, Marker Color, and Camera Push Speed in Simple mode.",
+        proTip: "Switch Card Bg Color to #F4EFE6 for warm investigative archival print vibes or leave crisp white #F8FAFC for modern essays."
+      },
+      schema: [
+        fHint(fText("headline", "Article Title", "THE INTERNET ARCHIVE"), true, "Main encyclopedia or news article headline."),
+        fHint(fText("highlightPhrase", "Highlight Phrase", "CHANGED EVERYTHING FOREVER"), true, "Key sentence highlighted by the sweeping marker."),
+        fHint(fText("bodySnippet", "Body Snippet", "An unexpected shift in open protocols unlocked global creation at scale."), true, "Short supporting paragraph shown on the article card."),
+        fHint(fColor("accentColor", "Marker Color", "#FACC15"), true, "Sweeping highlighter bar color behind the phrase."),
+        fHint(fNum("animSpeed", "Camera Push Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Controls 3D camera push-in speed and highlight sweep pace."),
+        fHint(fText("fontFamily", "Font Family", "Georgia"), false, "Font face used across article typography."),
+        fHint(fColor("bgColor", "Card Surface Color", "#F8FAFC"), false, "Background color of the article page sheet."),
+        fHint(fColor("textColor", "Body Ink Color", "#0F172A"), false, "Primary dark ink color on the article sheet."),
+        fHint(fColor("primaryColor", "Header Accent Color", "#1E293B"), false, "Color of header divider rules and URL text."),
+        fHint(fNum("cardScale", "Card Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Uniformly scales article sheet dimensions."),
+        fHint(fNum("bgBlur", "Backdrop Blur px", 14, 0, 60, 2, "Effects & Polish"), false, "Blur depth on background footage."),
+        fHint(fNum("bgDark", "Backdrop Dim %", 58, 0, 90, 2, "Effects & Polish"), false, "Dimming overlay so bright white article card pops."),
+        fHint(fBool("enableShadow", "3D Drop Shadow", true), false, "Soft shadow behind the floating article sheet.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var cw = Math.round(u * 0.86 * scF);
+        var ch = Math.round(u * 0.56 * scF);
+        var accHex = vColHex("accentColor", "#FACC15");
+        var paperHex = vColHex("bgColor", "#F8FAFC");
+        var inkHex = vColHex("textColor", "#0F172A");
+        var subInkHex = vColHex("primaryColor", "#1E293B");
+
+        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 14, defDark: 58 });
+
+        var rig = addNullRig(c, cx, cy, "Wiki Article 3D Rig");
+        rig.threeDLayer = true;
+
+        var sheet = addShapeLayer(c, { kind: "rounded", name: "Wiki Article Page", size: [cw, ch], fill: paperHex, stroke: "#CBD5E1", strokeWidth: 2 });
+        sheet.parent = rig;
+        sheet.threeDLayer = true;
+        sheet.transform.position.setValue([0, 0, 0]);
+        maybeDropShadow(sheet, true);
+
+        var urlBar = addShapeLayer(c, { kind: "rounded", name: "Wiki URL Strip", size: [Math.round(cw * 0.90), Math.max(18, Math.round(ch * 0.11))], fill: "#E2E8F0" });
+        urlBar.parent = rig;
+        urlBar.threeDLayer = true;
+        urlBar.transform.position.setValue([0, -Math.round(ch * 0.38), -2]);
+
+        var urlTxt = addTextLayer(c, { text: "en.wikipedia.org/wiki/Archive", name: "Wiki URL Label", size: Math.max(8, Math.round(cw * 0.026)), fill: subInkHex, justify: "left" });
+        urlTxt.parent = rig;
+        urlTxt.threeDLayer = true;
+        urlTxt.transform.position.setValue([-Math.round(cw * 0.41), -Math.round(ch * 0.37), -3]);
+
+        var titleTxt = addTextLayer(c, { text: vStr("headline", "THE INTERNET ARCHIVE"), name: "Article Title", size: Math.max(14, Math.round(cw * 0.056)), fill: inkHex, justify: "left" });
+        titleTxt.parent = rig;
+        titleTxt.threeDLayer = true;
+        titleTxt.transform.position.setValue([-Math.round(cw * 0.43), -Math.round(ch * 0.21), -4]);
+
+        var bodyStr = vStr("bodySnippet", "An unexpected shift in open protocols unlocked global creation at scale.");
+        var bodyTxt = addTextLayer(c, { text: bodyStr.slice(0, 64), name: "Article Snippet", size: Math.max(10, Math.round(cw * 0.032)), fill: "#475569", justify: "left" });
+        bodyTxt.parent = rig;
+        bodyTxt.threeDLayer = true;
+        bodyTxt.transform.position.setValue([-Math.round(cw * 0.43), -Math.round(ch * 0.04), -4]);
+
+        var hlW = Math.round(cw * 0.84);
+        var hlH = Math.max(22, Math.round(cw * 0.088));
+        var hlBar = addShapeLayer(c, { kind: "rect", name: "Wiki Highlighter Sweep", size: [hlW, hlH], fill: accHex });
+        hlBar.parent = rig;
+        hlBar.threeDLayer = true;
+        hlBar.transform.anchorPoint.setValue([-hlW * 0.5, 0]);
+        hlBar.transform.position.setValue([-Math.round(cw * 0.42), Math.round(ch * 0.16), -4]);
+        hlBar.transform.scale.setValueAtTime(t0, [0, 100, 100]);
+        hlBar.transform.scale.setValueAtTime(t0 + speedDur(0.45), [100, 100, 100]);
+        easeAll(hlBar.transform.scale, 86, 75);
+
+        var hlTxt = addTextLayer(c, { text: vStr("highlightPhrase", "CHANGED EVERYTHING FOREVER"), name: "Wiki Highlight Phrase", size: Math.max(12, Math.round(cw * 0.044)), fill: inkHex, justify: "left" });
+        hlTxt.parent = rig;
+        hlTxt.threeDLayer = true;
+        hlTxt.transform.position.setValue([-Math.round(cw * 0.40), Math.round(ch * 0.19), -6]);
+
+        rig.transform.yRotation.setValueAtTime(t0, -10);
+        rig.transform.yRotation.setValueAtTime(t0 + speedDur(1.4), 3);
+        easeAll(rig.transform.yRotation, 80, 80);
+
+        var cam = c.layers.addCamera("Wiki 3D Camera", [cx, cy]);
+        var baseZ = -Math.round(c.width * 0.92);
+        safeSetValue(c, cam.transform.pointOfInterest, [cx, cy, 0]);
+        cam.transform.position.setValueAtTime(t0, [cx - 60, cy + 30, baseZ]);
+        cam.transform.position.setValueAtTime(t0 + speedDur(1.4), [cx + 20, cy + Math.round(ch * 0.08), Math.round(baseZ * 0.72)]);
+        easeAll(cam.transform.position, 82, 82);
+        return "Created Wikipedia / Article 3D Zoom & Highlight template.";
+      }
+    },
+    {
+      id: "tpl_redacted_doc",
+      name: "Declassified Redacted File Reveal",
+      category: "Templates",
+      kind: "paper",
+      role: "Mystery / Doc",
+      colors: [[0.94, 0.90, 0.82, 1], [0.86, 0.15, 0.15, 1]],
+      desc: "Weathered parchment classified file with staggered redaction bars wiping off sequentially (or locking blacked out) + 12fps jitter.",
+      guide: {
+        summary: "Classic crime & mystery declassified document reveal with 3 censored lines controlled by Unredact / Redact toggle.",
+        layersInfo: "Dark backdrop + Parchment Sheet (ecfx.paper-collage + 12fps) + Classified Banner + 3 Text Lines + Staggered Black Censor Bars.",
+        howToUse: "Customize Header, Lines 1-2, Reveal Mode, and Paper Warmth slider.",
+        proTip: "Pair with Crisp Paper Rip SFX right as the document enters frame."
+      },
+      schema: [
+        fHint(fText("headline", "Document Header", "TOP SECRET // DECLASSIFIED"), true, "Classified top header banner printed on the file."),
+        fHint(fText("line1", "Line 1", "SUBJECT: OPERATION AURORA"), true, "First classified line underneath the redaction bar."),
+        fHint(fText("line2", "Line 2", "LOCATION: SECTOR 09 · VERIFIED"), true, "Second classified detail line."),
+        fHint(fSel("revealMode", "Reveal Mode", "Unredact (Slide Off)", ["Unredact (Slide Off)", "Stay Redacted"], "Layout & Motion"), true, "Choose whether censor bars slide open to reveal text or blackout."),
+        fHint(fNum("paperWarmth", "Paper Warmth", 38, 0, 100, 4, "Effects & Polish"), true, "Adjusts archival paper warmth and ink texture grain."),
+        fHint(fText("line3", "Line 3", "STATUS: CLEARANCE GRANTED"), false, "Third classified status line."),
+        fHint(fText("fontFamily", "Font Family", "Courier New"), false, "Monospace typewriter font family."),
+        fHint(fColor("bgColor", "Parchment Color", "#EFE6D2"), false, "Paper sheet background hex color."),
+        fHint(fColor("textColor", "Ink Color", "#111827"), false, "Primary dark ink text color."),
+        fHint(fColor("accentColor", "Stamp Accent Color", "#DC2626"), false, "Classified stamp border/fill color."),
+        fHint(fColor("primaryColor", "Primary Ink Color", "#111827"), false, "Brand Kit fallback ink color."),
+        fHint(fNum("animSpeed", "Wipe Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Playback speed of redaction bar wipe animation."),
+        fHint(fBool("enableShadow", "Sheet Shadow", true), false, "Soft drop shadow beneath paper file.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var w = Math.round(u * 0.84);
+        var h = Math.round(u * 0.62);
+        var accHex = vColHex("accentColor", "#DC2626");
+        var paperHex = vColHex("bgColor", "#EFE6D2");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#111827"));
+        var warmth = vNum("paperWarmth", 38, 0, 100);
+        var unredact = vSelIndex("revealMode", ["Unredact (Slide Off)", "Stay Redacted"], 0) === 0;
+
+        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 12, defDark: 74 });
+
+        var rig = addNullRig(c, cx, cy, "Redacted File Rig");
+        var sheet = addShapeLayer(c, { kind: "rect", name: "Declassified Parchment", size: [w, h], fill: paperHex, stroke: "#B4A387", strokeWidth: 2 });
+        sheet.parent = rig;
+        sheet.transform.position.setValue([0, 0]);
+        maybeDropShadow(sheet, true);
+        if (hasPluginLoaded("ecfx.paper-collage")) {
+          try { safeAddEffect(sheet, "ecfx.paper-collage", { 1: Math.round(35 + warmth * 0.5), 2: 20, 3: warmth, 4: 22, 5: 12 }); } catch (ignore) {}
+        }
+        try { var pt = sheet.effect.addProperty("ec.time.posterizetime"); pt.property(1).setValue(12); } catch (ignore) {}
+
+        var stamp = addTextLayer(c, { text: vStr("headline", "TOP SECRET // DECLASSIFIED"), name: "Classified Header", size: Math.max(12, Math.round(w * 0.048)), fill: accHex, justify: "left" });
+        stamp.parent = rig;
+        stamp.transform.position.setValue([-Math.round(w * 0.42), -Math.round(h * 0.30)]);
+
+        var lines = [
+          vStr("line1", "SUBJECT: OPERATION AURORA"),
+          vStr("line2", "LOCATION: SECTOR 09 · VERIFIED"),
+          vStr("line3", "STATUS: CLEARANCE GRANTED")
+        ];
+        var barW = Math.round(w * 0.80);
+        var barH = Math.max(20, Math.round(w * 0.068));
+
+        for (var i = 0; i < lines.length; i++) {
+          var ly = -Math.round(h * 0.08) + i * Math.round(h * 0.19);
+          var tx = addTextLayer(c, { text: lines[i], name: "Classified Line " + (i + 1), size: Math.max(11, Math.round(w * 0.040)), fill: inkHex, justify: "left" });
+          tx.parent = rig;
+          tx.transform.position.setValue([-Math.round(w * 0.40), ly + Math.round(barH * 0.24)]);
+
+          var bar = addShapeLayer(c, { kind: "rect", name: "Redaction Bar " + (i + 1), size: [barW, barH], fill: "#09090B" });
+          bar.parent = rig;
+          bar.transform.anchorPoint.setValue([barW * 0.5, 0]);
+          bar.transform.position.setValue([Math.round(barW * 0.5 - w * 0.41), ly]);
+          var ts = t0 + speedDur(0.22 + i * 0.28);
+          if (unredact) {
+            bar.transform.scale.setValueAtTime(ts, [100, 100]);
+            bar.transform.scale.setValueAtTime(ts + speedDur(0.32), [0, 100]);
+          } else {
+            bar.transform.scale.setValueAtTime(ts, [0, 100]);
+            bar.transform.scale.setValueAtTime(ts + speedDur(0.26), [100, 100]);
+          }
+          easeAll(bar.transform.scale, 86, 76);
+        }
+
+        rig.transform.rotation.setValue(-1.5);
+        return "Created Declassified Redacted File Reveal (" + (unredact ? "Unredact" : "Redact") + ").";
+      }
+    },
+    {
+      id: "tpl_case_file_folder",
+      name: "Top-Secret Dossier Folder Open",
+      category: "Templates",
+      kind: "paper",
+      role: "Investigation",
+      colors: [[0.84, 0.76, 0.62, 1], [0.94, 0.27, 0.27, 1]],
+      desc: "Manila dossier tab folder sliding up with pinned evidence photo, typed subject bio rows, and slamming CONFIDENTIAL ink stamp.",
+      guide: {
+        summary: "Investigative dossier presentation pairing a pinned evidence mugshot with typed dossier facts and animated rubber stamp impact.",
+        layersInfo: "Dark backdrop + Manila Folder Tab & Card + Pinned Photo Slot + Bio Rows + Slamming Bordered Stamp.",
+        howToUse: "Drop Evidence Photo, enter Subject Name & Bio Details separated by '|', and customize Stamp Text & Color.",
+        proTip: "Combine with 'Doc Pin Thwack' Auto-SFX so the red CONFIDENTIAL stamp hits cleanly on the beat."
+      },
+      schema: [
+        fHint(fText("headline", "Subject Name", "AGENT V. MERCER"), true, "Name printed beside the pinned evidence photo."),
+        fHint(fText("bioRows", "Bio Details (pipe-separated)", "ID: 8492-X|STATUS: ACTIVE|ORIGIN: UNKNOWN"), true, "Enter up to 3 details separated by | bars."),
+        fHint(fText("stampText", "Stamp Text", "CONFIDENTIAL"), true, "Bold uppercase ink stamp slammed over the dossier."),
+        fHint(fMedia("mediaPath", "Evidence Photo"), true, "Optional photo or video evidence clip clipped into the dossier frame."),
+        fHint(fColor("accentColor", "Stamp Color", "#EF4444"), true, "Rubber stamp ink color."),
+        fHint(fText("fontFamily", "Font Family", "Courier New"), false, "Typewriter font face for dossier metadata."),
+        fHint(fColor("bgColor", "Manila Folder Color", "#D6C29F"), false, "Warm folder cardstock background color."),
+        fHint(fColor("textColor", "Dossier Ink Color", "#1F2937"), false, "Dark charcoal ink text color."),
+        fHint(fColor("primaryColor", "Primary Ink Color", "#1F2937"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Folder Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Scales entire dossier folder up or down."),
+        fHint(fNum("animSpeed", "Slam Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Adjusts folder slide and rubber stamp impact speed."),
+        fHint(fBool("enableShadow", "Folder Shadow", true), false, "Soft drop shadow underneath the dossier folder.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var w = Math.round(u * 0.84 * scF);
+        var h = Math.round(u * 0.58 * scF);
+        var manilaHex = vColHex("bgColor", "#D6C29F");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#1F2937"));
+        var accHex = vColHex("accentColor", "#EF4444");
+
+        ensurePlateMedia(c, "06_dark_academia.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 10, defDark: 62 });
+
+        var rig = addNullRig(c, cx, cy, "Dossier Folder Rig");
+        var tabW = Math.round(w * 0.34);
+        var tab = addShapeLayer(c, { kind: "rounded", name: "Dossier Tab", size: [tabW, Math.round(h * 0.16)], fill: manilaHex });
+        tab.parent = rig;
+        tab.transform.position.setValue([-Math.round(w * 0.31), -Math.round(h * 0.48)]);
+
+        var folder = addShapeLayer(c, { kind: "rounded", name: "Dossier Card", size: [w, h], fill: manilaHex, stroke: "#9C8460", strokeWidth: 2 });
+        folder.parent = rig;
+        folder.transform.position.setValue([0, 0]);
+        maybeDropShadow(folder, true);
+
+        var pw = Math.round(w * 0.32);
+        var ph = Math.round(h * 0.62);
+        var px = -Math.round(w * 0.27);
+        var py = -Math.round(h * 0.04);
+        var frameBg = addShapeLayer(c, { kind: "rect", name: "Evidence Photo Backing", size: [pw + 12, ph + 12], fill: "#F8FAFC" });
+        frameBg.parent = rig;
+        frameBg.transform.position.setValue([px, py]);
+        frameBg.transform.rotation.setValue(-3);
+        maybeDropShadow(frameBg, true);
+
+        var phLayer = importMediaToComp(c, resolveMediaSlot("mediaPath", "04_street_portrait.jpg"), false);
+        if (phLayer) {
+          phLayer.parent = frameBg;
+          phLayer.transform.position.setValue([0, 0]);
+          fitBox(phLayer, pw, ph);
+        }
+
+        var nameTxt = addTextLayer(c, { text: vStr("headline", "AGENT V. MERCER"), name: "Dossier Subject Name", size: Math.max(12, Math.round(w * 0.048)), fill: inkHex, justify: "left" });
+        nameTxt.parent = rig;
+        nameTxt.transform.position.setValue([-Math.round(w * 0.02), -Math.round(h * 0.22)]);
+
+        var bioList = vStr("bioRows", "ID: 8492-X|STATUS: ACTIVE|ORIGIN: UNKNOWN").split("|");
+        for (var bi = 0; bi < Math.min(3, bioList.length); bi++) {
+          var rowT = String(bioList[bi]).replace(/^\s+|\s+$/g, "");
+          if (!rowT) continue;
+          var bt = addTextLayer(c, { text: rowT, name: "Dossier Bio " + (bi + 1), size: Math.max(9, Math.round(w * 0.032)), fill: "#374151", justify: "left" });
+          bt.parent = rig;
+          bt.transform.position.setValue([-Math.round(w * 0.02), -Math.round(h * 0.06) + bi * Math.round(h * 0.13)]);
+        }
+
+        var stRig = addNullRig(c, Math.round(w * 0.18), Math.round(h * 0.24), "Dossier Stamp Rig");
+        stRig.parent = rig;
+        var stBox = addShapeLayer(c, { kind: "rounded", name: "Stamp Frame", size: [Math.round(w * 0.44), Math.round(h * 0.18)], fill: false, stroke: accHex, strokeWidth: 4 });
+        stBox.parent = stRig;
+        stBox.transform.position.setValue([0, 0]);
+        var stTxt = addTextLayer(c, { text: vStr("stampText", "CONFIDENTIAL"), name: "Stamp Label", size: Math.max(10, Math.round(w * 0.044)), fill: accHex, justify: "center" });
+        stTxt.parent = stRig;
+        stTxt.transform.position.setValue([0, Math.round(h * 0.035)]);
+        stRig.transform.rotation.setValue(-11);
+
+        var tSlam = t0 + speedDur(0.42);
+        stRig.transform.opacity.setValueAtTime(Math.max(0, tSlam - 0.02), 0);
+        stRig.transform.opacity.setValueAtTime(tSlam + 0.06, 94);
+        stRig.transform.scale.setValueAtTime(tSlam, [230, 230]);
+        stRig.transform.scale.setValueAtTime(tSlam + speedDur(0.14), [96, 96]);
+        stRig.transform.scale.setValueAtTime(tSlam + speedDur(0.24), [100, 100]);
+        easeAll(stRig.transform.scale, 88, 70);
+
+        rig.transform.position.setValueAtTime(t0, [cx, cy + Math.round(u * 0.14)]);
+        rig.transform.position.setValueAtTime(t0 + speedDur(0.36), [cx, cy]);
+        easeAll(rig.transform.position, 86, 76);
+        return "Created Top-Secret Dossier Folder Open.";
+      }
+    },
+    {
+      id: "tpl_revenue_odometer",
+      name: "Mechanical Money / Metric Odometer",
+      category: "Templates",
+      kind: "bars",
+      role: "Finance / Doc",
+      colors: [[0.13, 0.77, 0.37, 1], [0.04, 0.07, 0.13, 1]],
+      desc: "Masked multi-digit slot-wheel odometer card rolling cleanly from zero to target number with growth delta badge & label.",
+      guide: {
+        summary: "Builds an animated mechanical financial/KPI odometer counter card with rolling number expression and emerald growth pill.",
+        layersInfo: "Dark Plate + Odometer Housing Card + Live Rolling Number Display + Growth Delta Pill + Metric Label.",
+        howToUse: "Set Prefix ($ / +), Target Value, Delta Pill (+42.8%), Metric Label & Accent Color.",
+        proTip: "Great for MagnatesMedia business breakdowns — Auto-SFX drops crisp mechanical counter clicks automatically."
+      },
+      schema: [
+        fHint(fText("prefix", "Prefix ($ / +)", "$"), true, "Currency symbol or sign placed before the number."),
+        fHint(fText("targetValue", "Target Value", "128,450"), true, "Destination value (commas supported) where the wheel settles."),
+        fHint(fText("deltaText", "Delta Pill (+42%)", "+42.8%"), true, "Growth or change badge shown next to the counter."),
+        fHint(fText("metricLabel", "Metric Label", "ANNUAL RECURRING REVENUE"), true, "Descriptor label shown beneath the rolling odometer."),
+        fHint(fColor("accentColor", "Accent Color", "#22C55E"), true, "Growth badge & border highlight accent."),
+        fHint(fText("fontFamily", "Font Family", "Montserrat"), false, "Numeric display font family."),
+        fHint(fColor("bgColor", "Card Fill Color", "#0B1120"), false, "Dark odometer housing fill color."),
+        fHint(fColor("textColor", "Digit Color", "#F8FAFC"), false, "Color of rolling counter digits."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#F8FAFC"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Card Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Scales odometer card dimensions."),
+        fHint(fNum("animSpeed", "Roll Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls odometer rolling speed."),
+        fHint(fBool("enableShadow", "Card Shadow", true), false, "Soft floating drop shadow."),
+        fHint(fBool("enableGlow", "Accent Glow", true), false, "Outer glow on growth pill & housing border.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var w = Math.round(u * 0.82 * scF);
+        var h = Math.round(u * 0.42 * scF);
+        var accHex = vColHex("accentColor", "#22C55E");
+        var bgHex = vColHex("bgColor", "#0B1120");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 20, defDark: 72 });
+
+        var rig = addNullRig(c, cx, cy, "Revenue Odometer Rig");
+        var card = addShapeLayer(c, { kind: "rounded", name: "Odometer Card Housing", size: [w, h], fill: bgHex, stroke: accHex, strokeWidth: 3 });
+        card.parent = rig;
+        card.transform.position.setValue([0, 0]);
+        maybeDropShadow(card, true);
+
+        var targetStr = vStr("targetValue", "128,450");
+        var numClean = Number(targetStr.replace(/[^0-9.]/g, ""));
+        if (isNaN(numClean) || numClean <= 0) numClean = 128450;
+        var prefStr = vStr("prefix", "$");
+
+        var numLayer = addTextLayer(c, { text: prefStr + targetStr, name: "Odometer Counter", size: Math.max(20, Math.round(w * 0.135)), fill: inkHex, justify: "center" });
+        numLayer.parent = rig;
+        numLayer.transform.position.setValue([-Math.round(w * 0.08), -Math.round(h * 0.02)]);
+        var durSec = speedDur(1.35);
+        var exprOdo =
+          "var t = clamp((time - inPoint) / " + durSec.toFixed(3) + ", 0, 1);\n" +
+          "var e = 1 - Math.pow(1 - t, 3);\n" +
+          "var v = Math.round(" + numClean + " * e);\n" +
+          "var s = String(v);\n" +
+          "var out = ''; var cnt = 0;\n" +
+          "for (var i = s.length - 1; i >= 0; i--) { out = s.charAt(i) + out; cnt++; if (cnt % 3 === 0 && i > 0) out = ',' + out; }\n" +
+          JSON.stringify(prefStr) + " + out;";
+        try { safeSetTextExpression(numLayer, exprOdo); } catch (ignore) {}
+
+        var pillW = Math.round(w * 0.24);
+        var pillH = Math.max(24, Math.round(h * 0.22));
+        var pill = addShapeLayer(c, { kind: "rounded", name: "Delta Growth Pill", size: [pillW, pillH], fill: accHex });
+        pill.parent = rig;
+        pill.transform.position.setValue([Math.round(w * 0.30), -Math.round(h * 0.06)]);
+        maybeOuterGlow(pill, true);
+        var dTxt = addTextLayer(c, { text: vStr("deltaText", "+42.8%"), name: "Delta Label", size: Math.max(10, Math.round(w * 0.038)), fill: "#052E16", justify: "center" });
+        dTxt.parent = rig;
+        dTxt.transform.position.setValue([Math.round(w * 0.30), -Math.round(h * 0.035)]);
+
+        var lbl = addTextLayer(c, { text: vStr("metricLabel", "ANNUAL RECURRING REVENUE"), name: "Odometer Metric Title", size: Math.max(9, Math.round(w * 0.034)), fill: "#94A3B8", justify: "center" });
+        lbl.parent = rig;
+        lbl.transform.position.setValue([0, Math.round(h * 0.27)]);
+
+        rig.transform.scale.setValueAtTime(t0, [86, 86]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.28), [104, 104]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.44), [100, 100]);
+        easeAll(rig.transform.scale, 86, 75);
+        return "Created Mechanical Money / Metric Odometer.";
+      }
+    },
+    {
+      id: "tpl_reddit_story_card",
+      name: "Reddit / Forum Story Post Card",
+      category: "Templates",
+      kind: "social",
+      role: "Faceless / Social",
+      colors: [[1.0, 0.27, 0.0, 1], [0.07, 0.08, 0.10, 1]],
+      desc: "Clean Dark/Light social forum story post card with subreddit pill, animated upvote counter column, headline & comments badge.",
+      guide: {
+        summary: "Built for viral faceless storytelling & thread narration Reels with dark or light theme modes and spring pop entrance.",
+        layersInfo: "Atmospheric backdrop + Rounded Forum Card + Upvote Column & Orange Arrow + Subreddit Badge + Story Title + Comments Pill.",
+        howToUse: "Customize Subreddit Tag, Post Headline, Upvotes Text, Theme (Dark/Light) & Accent Color.",
+        proTip: "Follow with CaptionKit SRT voiceover subtitles underneath while keeping this post card pinned in the upper half."
+      },
+      schema: [
+        fHint(fText("subreddit", "Subreddit / Tag", "r/NoStupidQuestions"), true, "Forum community badge shown at top left."),
+        fHint(fText("headline", "Post Headline", "What is an unspoken rule everyone agrees on?"), true, "Bold story thread question or title."),
+        fHint(fText("upvotesText", "Upvotes Text", "24.8k"), true, "Displayed vote count on left reaction bar."),
+        fHint(fSel("themeMode", "Theme", "Dark", ["Dark", "Light"], "Colors"), true, "Toggle between Dark Night Mode and Crisp Light Forum card."),
+        fHint(fColor("accentColor", "Accent Color", "#FF4500"), true, "Upvote arrow & subreddit accent highlight."),
+        fHint(fText("authorTag", "Author & Timestamp", "u/midnight_editor · 4h ago"), false, "Sub-metadata author line next to subreddit."),
+        fHint(fText("commentsText", "Comments Badge", "1.9k Comments"), false, "Comment counter pill on footer."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Typography font face."),
+        fHint(fColor("bgColor", "Custom Card Bg", "#11131A"), false, "Custom card fill (overrides Dark default)."),
+        fHint(fColor("textColor", "Custom Ink Color", "#F8FAFC"), false, "Custom headline ink color."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Card Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Scale factor for the post card."),
+        fHint(fNum("animSpeed", "Pop Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls card spring entrance timing.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.48;
+        var w = Math.round(u * 0.84 * scF);
+        var h = Math.round(u * 0.44 * scF);
+        var isLight = vSelIndex("themeMode", ["Dark", "Light"], 0) === 1;
+        var accHex = vColHex("accentColor", "#FF4500");
+        var cardHex = isLight ? "#F8FAFC" : vColHex("bgColor", "#11131A");
+        var inkHex = isLight ? "#0F172A" : vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+
+        ensurePlateMedia(c, "09_urban_clouds_loop.mp4", { pad: 20, applyBackdropOptics: true, defBlur: 18, defDark: 55 });
+
+        var rig = addNullRig(c, cx, cy, "Reddit Story Rig");
+        var card = addShapeLayer(c, { kind: "rounded", name: "Forum Story Card", size: [w, h], fill: cardHex, stroke: isLight ? "#CBD5E1" : "#27272A", strokeWidth: 2 });
+        card.parent = rig;
+        card.transform.position.setValue([0, 0]);
+        maybeDropShadow(card, true);
+
+        var voteBg = addShapeLayer(c, { kind: "rounded", name: "Upvote Strip", size: [Math.round(w * 0.13), Math.round(h * 0.78)], fill: isLight ? "#E2E8F0" : "#181B24" });
+        voteBg.parent = rig;
+        voteBg.transform.position.setValue([-Math.round(w * 0.39), 0]);
+
+        var upTxt = addTextLayer(c, { text: "▲\n" + vStr("upvotesText", "24.8k"), name: "Upvote Counter", size: Math.max(10, Math.round(w * 0.034)), fill: accHex, justify: "center" });
+        upTxt.parent = rig;
+        upTxt.transform.position.setValue([-Math.round(w * 0.39), -Math.round(h * 0.02)]);
+
+        var metaStr = vStr("subreddit", "r/NoStupidQuestions") + " · " + vStr("authorTag", "u/midnight_editor · 4h");
+        var metaTxt = addTextLayer(c, { text: metaStr, name: "Forum Meta", size: Math.max(9, Math.round(w * 0.028)), fill: isLight ? "#475569" : "#94A3B8", justify: "left" });
+        metaTxt.parent = rig;
+        metaTxt.transform.position.setValue([-Math.round(w * 0.28), -Math.round(h * 0.25)]);
+
+        var headTxt = addTextLayer(c, { text: vStr("headline", "What is an unspoken rule everyone agrees on?"), name: "Forum Story Title", size: Math.max(13, Math.round(w * 0.044)), fill: inkHex, justify: "left" });
+        headTxt.parent = rig;
+        headTxt.transform.position.setValue([-Math.round(w * 0.28), 0]);
+
+        var cPill = addShapeLayer(c, { kind: "rounded", name: "Comments Pill", size: [Math.round(w * 0.26), Math.max(20, Math.round(h * 0.16))], fill: isLight ? "#E2E8F0" : "#1F2937" });
+        cPill.parent = rig;
+        cPill.transform.position.setValue([-Math.round(w * 0.15), Math.round(h * 0.28)]);
+        var cTxt = addTextLayer(c, { text: vStr("commentsText", "1.9k Comments"), name: "Comments Text", size: Math.max(8, Math.round(w * 0.026)), fill: isLight ? "#334155" : "#CBD5E1", justify: "center" });
+        cTxt.parent = rig;
+        cTxt.transform.position.setValue([-Math.round(w * 0.15), Math.round(h * 0.30)]);
+
+        rig.transform.scale.setValueAtTime(t0, [82, 82]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.24), [104, 104]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.40), [100, 100]);
+        easeAll(rig.transform.scale, 86, 74);
+        return "Created Reddit / Forum Story Post Card (" + (isLight ? "Light" : "Dark") + ").";
+      }
+    },
+    {
+      id: "tpl_tier_list_board",
+      name: "S–F Tier List Ranking Board",
+      category: "Templates",
+      kind: "box",
+      role: "Gaming / Ranking",
+      colors: [[0.97, 0.44, 0.44, 1], [0.98, 0.80, 0.08, 1]],
+      desc: "5-row color-coded S/A/B/C/F tier ranking board where badges & media tiles fly in sequentially and snap into assigned rows.",
+      guide: {
+        summary: "Builds an authentic TierMaker-style ranking board for commentary, tech reviews, and gaming tier lists.",
+        layersInfo: "Dark Board Header + 5 Tier Rows (S, A, B, C, F) + Staggered Overshoot Ranking Badges/Media Tokens.",
+        howToUse: "Enter pipe-separated Item Labels (e.g. GLOW|SHAKE|ROTO|CUT) and matching Item Tiers (e.g. S|A|B|F).",
+        proTip: "Swap Media Slot A to place a framed product or character icon onto your top ranked badge!"
+      },
+      schema: [
+        fHint(fText("headline", "Board Title", "ALL-TIME EDITING TIER LIST"), true, "Header title spanning top of the tier board."),
+        fHint(fText("itemLabels", "Item Labels (pipe-separated)", "GLOW|SHAKE|ROTO|CUT"), true, "Up to 5 ranked item names separated by |."),
+        fHint(fText("itemTiers", "Item Tiers (S|A|B|C|F)", "S|A|B|F"), true, "Matching target tier letters separated by |."),
+        fHint(fMedia("mediaPath", "Media Slot A"), true, "Optional thumbnail artwork embedded into Badge #1."),
+        fHint(fNum("animSpeed", "Stagger Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Controls how fast badges fly into their tier rows."),
+        fHint(fText("fontFamily", "Font Family", "Impact"), false, "Typography font face."),
+        fHint(fColor("bgColor", "Board Surface Color", "#090B10"), false, "Row background fill color."),
+        fHint(fColor("textColor", "Title Ink Color", "#FFFFFF"), false, "Header & badge text color."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#FFFFFF"), false, "Brand Kit fallback ink color."),
+        fHint(fColor("accentColor", "Highlight Border", "#F43F5E"), false, "Accent outline color for S-tier hero card."),
+        fHint(fNum("cardScale", "Board Scale %", 100, 60, 160, 5, "Layout & Motion"), false, "Uniformly scales tier board size."),
+        fHint(fBool("enableShadow", "Row Shadows", true), false, "Subtle shadow depth between tier cards.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.54;
+        var bw = Math.round(u * 0.86 * scF);
+        var rowH = Math.round(u * 0.125 * scF);
+        var bgHex = vColHex("bgColor", "#090B10");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#FFFFFF"));
+        var tiers = [
+          { key: "S", col: "#F87171" },
+          { key: "A", col: "#FB923C" },
+          { key: "B", col: "#FACC15" },
+          { key: "C", col: "#4ADE80" },
+          { key: "F", col: "#60A5FA" }
+        ];
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 22, defDark: 78 });
+
+        var rig = addNullRig(c, cx, cy, "Tier Board Rig");
+        var headY = -Math.round(rowH * 3.15);
+        addTextLayer(c, { text: vStr("headline", "ALL-TIME EDITING TIER LIST"), name: "Tier Board Header", size: Math.max(14, Math.round(bw * 0.056)), fill: inkHex, justify: "center", position: [cx, cy + headY] });
+
+        var rowYMap = {};
+        var rowColCount = { S: 0, A: 0, B: 0, C: 0, F: 0 };
+        var boxW = Math.round(rowH * 1.12);
+        for (var r = 0; r < tiers.length; r++) {
+          var ry = -Math.round(rowH * 2.15) + r * (rowH + 6);
+          rowYMap[tiers[r].key] = ry;
+
+          var rowBg = addShapeLayer(c, { kind: "rect", name: "Tier Row " + tiers[r].key, size: [bw, rowH], fill: bgHex, stroke: "#1E293B", strokeWidth: 2 });
+          rowBg.parent = rig;
+          rowBg.transform.position.setValue([0, ry]);
+
+          var tagBox = addShapeLayer(c, { kind: "rect", name: "Tier Key " + tiers[r].key, size: [boxW, rowH], fill: tiers[r].col });
+          tagBox.parent = rig;
+          tagBox.transform.position.setValue([-Math.round(bw * 0.5 - boxW * 0.5), ry]);
+
+          var tagTxt = addTextLayer(c, { text: tiers[r].key, name: "Tier Letter " + tiers[r].key, size: Math.max(14, Math.round(rowH * 0.48)), fill: "#09090B", justify: "center" });
+          tagTxt.parent = rig;
+          tagTxt.transform.position.setValue([-Math.round(bw * 0.5 - boxW * 0.5), ry + Math.round(rowH * 0.14)]);
+        }
+
+        var labels = vStr("itemLabels", "GLOW|SHAKE|ROTO|CUT").split("|");
+        var tierChoices = vStr("itemTiers", "S|A|B|F").toUpperCase().split("|");
+        var tokenW = Math.round(rowH * 1.35);
+        var tokenH = Math.round(rowH * 0.78);
+
+        for (var i = 0; i < Math.min(5, labels.length); i++) {
+          var lbl = String(labels[i]).replace(/^\s+|\s+$/g, "");
+          if (!lbl) continue;
+          var tk = String(tierChoices[i] || "A").replace(/[^SABCF]/g, "") || "A";
+          if (rowYMap[tk] === undefined) tk = "A";
+          var colIdx = rowColCount[tk] || 0;
+          rowColCount[tk] = colIdx + 1;
+
+          var destX = -Math.round(bw * 0.5 - boxW - 18 - tokenW * 0.5) + colIdx * (tokenW + 10);
+          var destY = rowYMap[tk];
+          var tokRig = addNullRig(c, destX, destY, "Tier Token Rig " + (i + 1));
+          tokRig.parent = rig;
+
+          var badge = addShapeLayer(c, { kind: "rounded", name: "Tier Badge " + lbl, size: [tokenW, tokenH], fill: "#1E293B", stroke: vColHex("accentColor", "#F43F5E"), strokeWidth: 2 });
+          badge.parent = tokRig;
+          badge.transform.position.setValue([0, 0]);
+          maybeDropShadow(badge, true);
+
+          if (i === 0 && vStr("mediaPath", "")) {
+            var mThumb = importMediaToComp(c, resolveMediaSlot("mediaPath", "02_leica_camera.jpg"), false);
+            if (mThumb) {
+              mThumb.parent = badge;
+              mThumb.transform.position.setValue([0, 0]);
+              fitBox(mThumb, tokenW - 6, tokenH - 6);
+            }
+          }
+
+          var bt = addTextLayer(c, { text: lbl, name: "Badge Label " + lbl, size: Math.max(9, Math.round(tokenH * 0.34)), fill: "#FFFFFF", justify: "center" });
+          bt.parent = tokRig;
+          bt.transform.position.setValue([0, Math.round(tokenH * 0.12)]);
+
+          var tIn = t0 + speedDur(0.16 + i * 0.20);
+          tokRig.transform.scale.setValueAtTime(tIn, [175, 175]);
+          tokRig.transform.scale.setValueAtTime(tIn + speedDur(0.18), [94, 94]);
+          tokRig.transform.scale.setValueAtTime(tIn + speedDur(0.28), [100, 100]);
+          tokRig.transform.opacity.setValueAtTime(Math.max(0, tIn - 0.02), 0);
+          tokRig.transform.opacity.setValueAtTime(tIn + 0.04, 100);
+          easeAll(tokRig.transform.scale, 86, 74);
+        }
+        return "Created S–F Tier List Ranking Board.";
+      }
+    },
+    {
+      id: "tpl_creator_lanyard_id",
+      name: "Swinging 3D Creator ID Badge",
+      category: "Templates",
+      kind: "box",
+      role: "Creator Intro",
+      colors: [[0.22, 0.74, 0.97, 1], [0.06, 0.09, 0.16, 1]],
+      desc: "Top-anchored lanyard strap with frosted vertical creator pass swinging via damped pendulum physics, avatar slot, handle & role tag.",
+      guide: {
+        summary: "Dynamic podcast & creator intro card swinging down cleanly on a lanyard strap with realistic pendulum decay.",
+        layersInfo: "Dark backdrop + Top Pivot Lanyard Strap + Vertical Creator ID Pass + Framed Avatar + Name, Handle & Role Badge.",
+        howToUse: "Customize Creator Name, Handle, Role Tag, Avatar Media, and Accent Color.",
+        proTip: "Leave Avatar Media empty to showcase your bundled starter portrait or use Media Board -> Pin Media."
+      },
+      schema: [
+        fHint(fText("headline", "Creator Name", "ALEX MERCER"), true, "Large display name on the ID badge."),
+        fHint(fText("handleText", "Handle (@name)", "@alexmercer"), true, "Social handle shown below the name."),
+        fHint(fText("roleTag", "Role Tag", "CREATIVE DIRECTOR"), true, "Colored pill tag at the bottom of the pass."),
+        fHint(fMedia("mediaPath", "Avatar Media"), true, "Creator headshot or portrait clip cropped into badge frame."),
+        fHint(fColor("accentColor", "Accent Color", "#38BDF8"), true, "Lanyard trim & role pill accent color."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Font face used on pass typography."),
+        fHint(fColor("bgColor", "Pass Fill Color", "#0F172A"), false, "Card surface background color."),
+        fHint(fColor("textColor", "Name Color", "#F8FAFC"), false, "Ink color for creator display name."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback ink color."),
+        fHint(fNum("cardScale", "Badge Scale %", 100, 60, 170, 5, "Layout & Motion"), false, "Scales ID pass width & height."),
+        fHint(fNum("animSpeed", "Swing Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Pendulum frequency & entrance timing."),
+        fHint(fBool("enableShadow", "Pass Shadow", true), false, "Soft drop shadow behind swinging badge.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var passW = Math.round(u * 0.46 * scF);
+        var passH = Math.round(u * 0.68 * scF);
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var bgHex = vColHex("bgColor", "#0F172A");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+
+        ensurePlateMedia(c, "07_tokyo_dusk.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 22, defDark: 66 });
+
+        var anchorY = Math.round(c.height * 0.08);
+        var rig = addNullRig(c, cx, anchorY, "Creator Lanyard Pivot");
+
+        var strapH = Math.round(u * 0.22 * scF);
+        var strap = addShapeLayer(c, { kind: "rect", name: "Lanyard Strap", size: [Math.max(16, Math.round(passW * 0.14)), strapH], fill: accHex });
+        strap.parent = rig;
+        strap.transform.position.setValue([0, Math.round(strapH * 0.42)]);
+
+        var cardCy = strapH + Math.round(passH * 0.48);
+        var card = addShapeLayer(c, { kind: "rounded", name: "Creator ID Card", size: [passW, passH], fill: bgHex, stroke: accHex, strokeWidth: 3 });
+        card.parent = rig;
+        card.transform.position.setValue([0, cardCy]);
+        maybeDropShadow(card, true);
+
+        var avSize = Math.round(passW * 0.52);
+        var avLayer = importMediaToComp(c, resolveMediaSlot("mediaPath", "04_street_portrait.jpg"), false);
+        if (avLayer) {
+          avLayer.parent = rig;
+          avLayer.transform.position.setValue([0, cardCy - Math.round(passH * 0.16)]);
+          fitBox(avLayer, avSize, avSize);
+        }
+
+        var nm = addTextLayer(c, { text: vStr("headline", "ALEX MERCER"), name: "Badge Creator Name", size: Math.max(12, Math.round(passW * 0.098)), fill: inkHex, justify: "center" });
+        nm.parent = rig;
+        nm.transform.position.setValue([0, cardCy + Math.round(passH * 0.14)]);
+
+        var hd = addTextLayer(c, { text: vStr("handleText", "@alexmercer"), name: "Badge Handle", size: Math.max(9, Math.round(passW * 0.068)), fill: accHex, justify: "center" });
+        hd.parent = rig;
+        hd.transform.position.setValue([0, cardCy + Math.round(passH * 0.24)]);
+
+        var rolePill = addShapeLayer(c, { kind: "rounded", name: "Role Tag Pill", size: [Math.round(passW * 0.72), Math.max(20, Math.round(passH * 0.10))], fill: accHex });
+        rolePill.parent = rig;
+        rolePill.transform.position.setValue([0, cardCy + Math.round(passH * 0.37)]);
+        var roleTxt = addTextLayer(c, { text: vStr("roleTag", "CREATIVE DIRECTOR"), name: "Badge Role Label", size: Math.max(8, Math.round(passW * 0.052)), fill: "#09090B", justify: "center" });
+        roleTxt.parent = rig;
+        roleTxt.transform.position.setValue([0, cardCy + Math.round(passH * 0.395)]);
+
+        rig.transform.position.setValueAtTime(t0, [cx, -Math.round(u * 0.35)]);
+        rig.transform.position.setValueAtTime(t0 + speedDur(0.42), [cx, anchorY]);
+        easeAll(rig.transform.position, 86, 75);
+
+        if (rig.transform.rotation && rig.transform.rotation.canSetExpression) {
+          var spd = vNum("animSpeed", 1.0, 0.4, 2.5);
+          rig.transform.rotation.expression = "var t = Math.max(0, time - inPoint); Math.sin(t * " + (5.4 * spd).toFixed(2) + ") * 24 * Math.exp(-t * 1.85);";
+        }
+        return "Created Swinging 3D Creator ID Badge.";
+      }
+    },
+    {
+      id: "tpl_launch_countdown",
+      name: "Split-Flap / Neon Countdown Timer",
+      category: "Templates",
+      kind: "type",
+      role: "Challenge / Drop",
+      colors: [[0.22, 0.74, 0.97, 1], [0.04, 0.06, 0.10, 1]],
+      desc: "Live expression-driven MM:SS countdown clock with split-flap housing or Neon outline mode and urgency final-5s pulse.",
+      guide: {
+        summary: "Accurate expression-driven countdown timer card tailored for challenge timers, product drops, and high-stakes intros.",
+        layersInfo: "Dark plate + Countdown Housing/Neon Border + Split Divider + Live MM:SS Countdown Expression + Deep Glow.",
+        howToUse: "Set Start Seconds, Timer Label, Style (Split-Flap or Neon), Accent Color, and Glow Strength.",
+        proTip: "Set Start Seconds to 10 or 5 for short vertical hooks — the numbers pulse automatically during the final 5 seconds!"
+      },
+      schema: [
+        fHint(fNum("startSeconds", "Start Seconds", 30, 5, 600, 5, "Layout & Motion"), true, "Initial countdown seconds shown when clip starts."),
+        fHint(fText("headline", "Timer Label", "DROP STARTS IN"), true, "Short uppercase header above countdown numbers."),
+        fHint(fSel("styleMode", "Style", "Split-Flap", ["Split-Flap", "Neon"], "Effects & Polish"), true, "Choose mechanical split-flap boxes or sleek neon frame."),
+        fHint(fColor("accentColor", "Accent Color", "#38BDF8"), true, "Timer border and glow highlight tint."),
+        fHint(fNum("glowStrength", "Glow Strength", 60, 0, 100, 5, "Effects & Polish"), true, "Optional optical glow around bright countdown digits."),
+        fHint(fText("fontFamily", "Font Family", "Courier New"), false, "Timer monospace display font."),
+        fHint(fColor("bgColor", "Housing Fill Color", "#090D16"), false, "Background color inside timer boxes."),
+        fHint(fColor("textColor", "Digit Color", "#F8FAFC"), false, "Main clock digit fill color."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#F8FAFC"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Timer Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Scales countdown frame cleanly."),
+        fHint(fBool("enableShadow", "Drop Shadow", true), false, "Soft floating shadow beneath timer boxes.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var w = Math.round(u * 0.72 * scF);
+        var h = Math.round(u * 0.34 * scF);
+        var isNeon = vSelIndex("styleMode", ["Split-Flap", "Neon"], 0) === 1;
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var bgHex = vColHex("bgColor", "#090D16");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+        var startSec = Math.round(vNum("startSeconds", 30, 5, 600));
+        var glowAmt = vNum("glowStrength", 60, 0, 100);
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 76 });
+
+        var rig = addNullRig(c, cx, cy, "Countdown Rig");
+        var box = addShapeLayer(c, {
+          kind: "rounded",
+          name: isNeon ? "Neon Timer Frame" : "Split-Flap Housing",
+          size: [w, h],
+          fill: isNeon ? false : bgHex,
+          stroke: accHex,
+          strokeWidth: isNeon ? 5 : 3
+        });
+        box.parent = rig;
+        box.transform.position.setValue([0, 0]);
+        maybeDropShadow(box, true);
+
+        if (!isNeon) {
+          var split = addShapeLayer(c, { kind: "rect", name: "Split-Flap Seam", size: [w - 8, 3], fill: "#020617" });
+          split.parent = rig;
+          split.transform.position.setValue([0, 0]);
+        }
+
+        var lbl = addTextLayer(c, { text: vStr("headline", "DROP STARTS IN"), name: "Timer Header", size: Math.max(10, Math.round(w * 0.056)), fill: accHex, justify: "center" });
+        lbl.parent = rig;
+        lbl.transform.position.setValue([0, -Math.round(h * 0.64)]);
+
+        var mm0 = Math.floor(startSec / 60);
+        var ss0 = startSec % 60;
+        var initTxt = (mm0 < 10 ? "0" + mm0 : String(mm0)) + ":" + (ss0 < 10 ? "0" + ss0 : String(ss0));
+        var clock = addTextLayer(c, { text: initTxt, name: "Countdown Digits", size: Math.max(24, Math.round(h * 0.56)), fill: isNeon ? accHex : inkHex, justify: "center" });
+        clock.parent = rig;
+        clock.transform.position.setValue([0, Math.round(h * 0.16)]);
+
+        var cExpr =
+          "var rem = Math.max(0, Math.ceil(" + startSec + " - (time - inPoint)));\n" +
+          "var mm = Math.floor(rem / 60);\n" +
+          "var ss = rem % 60;\n" +
+          "(mm < 10 ? '0' + mm : String(mm)) + ':' + (ss < 10 ? '0' + ss : String(ss));";
+        try { safeSetTextExpression(clock, cExpr); } catch (ignore) {}
+
+        if (rig.transform.scale && rig.transform.scale.canSetExpression) {
+          rig.transform.scale.expression = "var rem = " + startSec + " - (time - inPoint); (rem <= 5 && rem > 0) ? [100 + Math.abs(Math.sin(time * Math.PI * 2)) * 8, 100 + Math.abs(Math.sin(time * Math.PI * 2)) * 8] : [100, 100];";
+        }
+
+        if (glowAmt > 5 && hasPluginLoaded("ecfx.deep-glow")) {
+          try { safeAddEffect(clock, "ecfx.deep-glow", { 1: 45, 2: 32, 3: Math.round(glowAmt * 1.8), 4: 60, 5: 24, 6: 100, 7: 0, 8: glowAmt }); } catch (ignore) {}
+        }
+        return "Created " + (isNeon ? "Neon" : "Split-Flap") + " Countdown Timer (" + initTxt + ").";
+      }
+    },
+    {
+      id: "tpl_apple_bento_grid",
+      name: "Apple Keynote 5-Tile Bento Grid",
+      category: "Templates",
+      kind: "glass",
+      role: "SaaS / Keynote",
+      colors: [[0.22, 0.74, 0.97, 1], [0.06, 0.09, 0.16, 1]],
+      desc: "Asymmetric 5-tile keynote bento showcase (hero media tile, bold KPI tile, 2 feature tiles, bottom highlight banner) with frosted edges.",
+      guide: {
+        summary: "Signature Apple event feature summary bento layout animating smoothly tile-by-tile with crisp rounded glass cards.",
+        layersInfo: "Dark Plate + 5 Staggered Frosted Bento Tiles (Hero Photo, Stat KPI, Feature 1, Feature 2, Bottom Banner).",
+        howToUse: "Set Hero Stat, Feature 1 & 2 text, drop Hero Media Slot image/video, and tune Accent Color.",
+        proTip: "Pair with 'Apple Smooth' motion feel or add a SaaS CTA button after all 5 tiles settle."
+      },
+      schema: [
+        fHint(fText("heroStat", "Hero Stat", "10x FASTER"), true, "Large headline stat displayed in the top-right KPI tile."),
+        fHint(fText("feat1", "Feature 1", "Zero Cloud Lag"), true, "Concise feature callout inside middle tile 1."),
+        fHint(fText("feat2", "Feature 2", "4K 60fps Export"), true, "Concise feature callout inside middle tile 2."),
+        fHint(fMedia("mediaPath", "Hero Media Slot"), true, "Visual product screenshot or footage clipped inside the tall Hero tile."),
+        fHint(fColor("accentColor", "Accent Color", "#38BDF8"), true, "KPI gradient border & highlight color."),
+        fHint(fText("bottomTitle", "Highlight Banner", "BUILT FOR CREATORS · EFFECTCRAFT STUDIO"), false, "Wide summary line at the bottom of the grid."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Clean geometric Keynote typography font."),
+        fHint(fColor("bgColor", "Tile Surface Color", "#0F172A"), false, "Card surface fill color."),
+        fHint(fColor("textColor", "Text Ink Color", "#F8FAFC"), false, "Headline ink color across tiles."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback ink color."),
+        fHint(fNum("cardScale", "Grid Scale %", 100, 60, 160, 5, "Layout & Motion"), false, "Scales entire 5-tile grid cleanly."),
+        fHint(fNum("animSpeed", "Stagger Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls sequential tile pop cadence.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var bw = Math.round(u * 0.86 * scF);
+        var bh = Math.round(u * 0.72 * scF);
+        var gap = Math.max(8, Math.round(u * 0.022));
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var tileHex = vColHex("bgColor", "#0F172A");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+
+        ensurePlateMedia(c, "07_tokyo_dusk.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 24, defDark: 78 });
+
+        var rig = addNullRig(c, cx, cy, "Bento Grid Rig");
+        var leftW = Math.round((bw - gap) * 0.46);
+        var rightW = bw - gap - leftW;
+        var topRowH = Math.round((bh - gap * 2) * 0.74);
+        var botH = bh - gap * 2 - topRowH;
+        var subH = Math.round((topRowH - gap) * 0.5);
+
+        var specs = [
+          { name: "Bento Hero Media Tile", x: -Math.round((bw - leftW) * 0.5), y: -Math.round((bh - topRowH) * 0.5), w: leftW, h: topRowH, text: "", col: tileHex, brd: accHex, hasMedia: true },
+          { name: "Bento KPI Stat Tile", x: Math.round((bw - rightW) * 0.5), y: -Math.round(bh * 0.5 - subH * 0.5), w: rightW, h: subH, text: vStr("heroStat", "10x FASTER"), col: tileHex, brd: accHex, isAcc: true },
+          { name: "Bento Feature 1 Tile", x: Math.round((bw - rightW) * 0.5 - rightW * 0.26), y: -Math.round(bh * 0.5 - subH - gap - subH * 0.5), w: Math.round((rightW - gap) * 0.5), h: subH, text: vStr("feat1", "Zero Cloud Lag"), col: tileHex, brd: "#334155" },
+          { name: "Bento Feature 2 Tile", x: Math.round((bw - rightW) * 0.5 + rightW * 0.26), y: -Math.round(bh * 0.5 - subH - gap - subH * 0.5), w: Math.round((rightW - gap) * 0.5), h: subH, text: vStr("feat2", "4K 60fps Export"), col: tileHex, brd: "#334155" },
+          { name: "Bento Bottom Banner", x: 0, y: Math.round(bh * 0.5 - botH * 0.5), w: bw, h: botH, text: vStr("bottomTitle", "BUILT FOR CREATORS · EFFECTCRAFT STUDIO"), col: tileHex, brd: "#334155" }
+        ];
+
+        for (var i = 0; i < specs.length; i++) {
+          var sp = specs[i];
+          var tileRig = addNullRig(c, sp.x, sp.y, sp.name + " Rig");
+          tileRig.parent = rig;
+          var card = addShapeLayer(c, { kind: "rounded", name: sp.name, size: [sp.w, sp.h], fill: sp.col, stroke: sp.brd, strokeWidth: sp.isAcc ? 3 : 2 });
+          card.parent = tileRig;
+          card.transform.position.setValue([0, 0]);
+          maybeDropShadow(card, true);
+
+          if (sp.hasMedia) {
+            var hm = importMediaToComp(c, resolveMediaSlot("mediaPath", "02_leica_camera.jpg"), false);
+            if (hm) {
+              hm.parent = card;
+              hm.transform.position.setValue([0, 0]);
+              fitBox(hm, sp.w - 8, sp.h - 8);
+            }
+          }
+          if (sp.text) {
+            var fs = sp.isAcc ? Math.max(16, Math.round(sp.w * 0.14)) : Math.max(10, Math.round(Math.min(sp.w, sp.h) * 0.19));
+            var txt = addTextLayer(c, { text: sp.text, name: sp.name + " Text", size: fs, fill: sp.isAcc ? accHex : inkHex, justify: "center" });
+            txt.parent = tileRig;
+            txt.transform.position.setValue([0, Math.round(fs * 0.3)]);
+          }
+
+          var ts = t0 + speedDur(0.06 + i * 0.08);
+          tileRig.transform.scale.setValueAtTime(ts, [88, 88]);
+          tileRig.transform.scale.setValueAtTime(ts + speedDur(0.32), [100, 100]);
+          tileRig.transform.opacity.setValueAtTime(ts, 0);
+          tileRig.transform.opacity.setValueAtTime(ts + speedDur(0.18), 100);
+          easeAll(tileRig.transform.scale, 86, 78);
+        }
+        return "Created Apple Keynote 5-Tile Bento Grid.";
+      }
+    },
+    {
+      id: "tpl_us_vs_them_card",
+      name: "\"Us vs. Them\" Checklist Comparison",
+      category: "Templates",
+      kind: "box",
+      role: "Commercial / Ad",
+      colors: [[0.13, 0.77, 0.37, 1], [0.93, 0.27, 0.27, 1]],
+      desc: "Side-by-side high-converting ad table comparing your brand's green checkmarks against a muted competitor column with red X marks.",
+      guide: {
+        summary: "Proven direct-response commercial comparison checklist highlighting clear product wins sequentially.",
+        layersInfo: "Dark backdrop + Left Highlighted Brand Column (Checkmarks) + Right Competitor Column (Red X) + Sequential Feature Rows.",
+        howToUse: "Enter Our Brand Name, Competitor Label, Rows separated by '|', and Primary / Accent Colors.",
+        proTip: "Keep row names short (2–3 words each) so green checks and red X badges line up cleanly in 9:16 Reels."
+      },
+      schema: [
+        fHint(fText("ourBrand", "Our Brand Name", "EFFECTCRAFT"), true, "Header title for left winning column."),
+        fHint(fText("theirBrand", "Competitor Label", "OTHERS"), true, "Header title for right muted column."),
+        fHint(fText("rowsText", "Rows (pipe-separated)", "4K Native Speed|No Monthly Fee|1-Click Templates|Local Privacy"), true, "Up to 4 comparison feature rows separated by |."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), true, "Brand headline & row text ink color."),
+        fHint(fColor("accentColor", "Accent Color", "#22C55E"), true, "Highlight column outline and checkmark color."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Comparison table typography font."),
+        fHint(fColor("bgColor", "Column Card Color", "#0B101B"), false, "Card surface background color."),
+        fHint(fColor("textColor", "Row Ink Color", "#F8FAFC"), false, "Feature label text color."),
+        fHint(fNum("cardScale", "Table Scale %", 100, 60, 165, 5, "Layout & Motion"), false, "Uniform scale of both comparison columns."),
+        fHint(fNum("animSpeed", "Reveal Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls staggered row animation speed.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var colW = Math.round(u * 0.41 * scF);
+        var colH = Math.round(u * 0.62 * scF);
+        var gap = Math.round(u * 0.04 * scF);
+        var accHex = vColHex("accentColor", "#22C55E");
+        var pHex = vColHex("primaryColor", vColHex("textColor", "#F8FAFC"));
+        var cardHex = vColHex("bgColor", "#0B101B");
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 76 });
+
+        var rig = addNullRig(c, cx, cy, "Us vs Them Rig");
+        var lx = -Math.round(colW * 0.5 + gap * 0.5);
+        var rx = Math.round(colW * 0.5 + gap * 0.5);
+
+        var usCard = addShapeLayer(c, { kind: "rounded", name: "Us Highlight Column", size: [colW, colH], fill: cardHex, stroke: accHex, strokeWidth: 3 });
+        usCard.parent = rig;
+        usCard.transform.position.setValue([lx, 0]);
+        maybeDropShadow(usCard, true);
+
+        var themCard = addShapeLayer(c, { kind: "rounded", name: "Them Muted Column", size: [colW, Math.round(colH * 0.94)], fill: cardHex, stroke: "#334155", strokeWidth: 2 });
+        themCard.parent = rig;
+        themCard.transform.position.setValue([rx, 0]);
+        themCard.transform.opacity.setValue(85);
+
+        addTextLayer(c, { text: vStr("ourBrand", "EFFECTCRAFT"), name: "Us Header", size: Math.max(11, Math.round(colW * 0.10)), fill: accHex, justify: "center", position: [cx + lx, cy - Math.round(colH * 0.34)] });
+        addTextLayer(c, { text: vStr("theirBrand", "OTHERS"), name: "Them Header", size: Math.max(10, Math.round(colW * 0.092)), fill: "#94A3B8", justify: "center", position: [cx + rx, cy - Math.round(colH * 0.32)] });
+
+        var rows = vStr("rowsText", "4K Native Speed|No Monthly Fee|1-Click Templates|Local Privacy").split("|");
+        for (var i = 0; i < Math.min(4, rows.length); i++) {
+          var rowTxt = String(rows[i]).replace(/^\s+|\s+$/g, "");
+          if (!rowTxt) continue;
+          var ry = -Math.round(colH * 0.12) + i * Math.round(colH * 0.18);
+          var ts = t0 + speedDur(0.14 + i * 0.14);
+
+          var lT = addTextLayer(c, { text: "+ " + rowTxt, name: "Us Row " + (i + 1), size: Math.max(9, Math.round(colW * 0.068)), fill: pHex, justify: "center" });
+          lT.parent = rig;
+          lT.transform.position.setValue([lx, ry]);
+          lT.transform.opacity.setValueAtTime(ts, 0);
+          lT.transform.opacity.setValueAtTime(ts + speedDur(0.16), 100);
+
+          var rT = addTextLayer(c, { text: "x  " + rowTxt, name: "Them Row " + (i + 1), size: Math.max(9, Math.round(colW * 0.066)), fill: "#EF4444", justify: "center" });
+          rT.parent = rig;
+          rT.transform.position.setValue([rx, ry]);
+          rT.transform.opacity.setValueAtTime(ts, 0);
+          rT.transform.opacity.setValueAtTime(ts + speedDur(0.16), 75);
+        }
+
+        rig.transform.scale.setValueAtTime(t0, [88, 88]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.32), [100, 100]);
+        easeAll(rig.transform.scale, 86, 76);
+        return "Created 'Us vs. Them' Checklist Comparison Card.";
+      }
+    },
+    {
+      id: "tpl_review_stars_card",
+      name: "5-Star Social Proof Testimonial",
+      category: "Templates",
+      kind: "glass",
+      role: "Ads / Social Proof",
+      colors: [[0.98, 0.80, 0.08, 1], [0.07, 0.09, 0.15, 1]],
+      desc: "Frosted customer testimonial card with sequentially bouncing 5-star row, bold review quote, avatar slot & Verified Buyer badge.",
+      guide: {
+        summary: "Builds high-trust social proof ad cards with animated popping stars, reviewer avatar, quote body & verified badge pill.",
+        layersInfo: "Dark Plate + Frosted Review Card + 5 Bouncing Star Icons + Quote Body + Avatar Slot + Verified Buyer Pill.",
+        howToUse: "Edit Quote Text, Reviewer Name, Star Count (1-5), Verified Badge Text & Star Accent Color.",
+        proTip: "Swap Reviewer Avatar slot via Media Board -> Pin Media to feature real creator portraits cleanly."
+      },
+      schema: [
+        fHint(fText("headline", "Quote Text", "\"Cut my editing time in half on every single client reel.\""), true, "Main customer quote displayed across center of card."),
+        fHint(fText("reviewerName", "Reviewer Name", "Maya Lin · Creative Producer"), true, "Reviewer attribution name shown beside avatar."),
+        fHint(fNum("starCount", "Star Count (1-5)", 5, 1, 5, 1, "Layout & Motion"), true, "Number of gold rating stars shown at top of card."),
+        fHint(fText("badgeText", "Verified Badge Text", "VERIFIED BUYER"), true, "Trust pill badge placed beside reviewer name."),
+        fHint(fColor("accentColor", "Accent Color", "#FACC15"), true, "Color applied to the animated rating stars."),
+        fHint(fMedia("mediaPath", "Reviewer Avatar"), false, "Circular headshot avatar slot."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Quote and attribution font face."),
+        fHint(fColor("bgColor", "Card Fill Color", "#111827"), false, "Card surface fill color."),
+        fHint(fColor("textColor", "Quote Ink Color", "#F8FAFC"), false, "Main review text ink color."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback ink color."),
+        fHint(fNum("cardScale", "Card Scale %", 100, 60, 170, 5, "Layout & Motion"), false, "Scales overall testimonial card dimensions."),
+        fHint(fNum("animSpeed", "Pop Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Speed of the staggered 5-star spring reveal.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var w = Math.round(u * 0.84 * scF);
+        var h = Math.round(u * 0.48 * scF);
+        var accHex = vColHex("accentColor", "#FACC15");
+        var bgHex = vColHex("bgColor", "#111827");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+        var stars = Math.max(1, Math.min(5, Math.round(vNum("starCount", 5, 1, 5))));
+
+        ensurePlateMedia(c, "03_mountain_golden.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 72 });
+
+        var rig = addNullRig(c, cx, cy, "Review Stars Rig");
+        var card = addShapeLayer(c, { kind: "rounded", name: "Testimonial Card", size: [w, h], fill: bgHex, stroke: "#334155", strokeWidth: 2 });
+        card.parent = rig;
+        card.transform.position.setValue([0, 0]);
+        maybeDropShadow(card, true);
+
+        var stSize = Math.round(w * 0.056);
+        var gap = Math.round(stSize * 1.45);
+        var startX = -Math.round((stars - 1) * gap * 0.5);
+        for (var si = 0; si < stars; si++) {
+          var sx = startX + si * gap;
+          var star = addShapeLayer(c, { kind: "star", name: "Review Star " + (si + 1), size: [stSize, stSize], fill: accHex });
+          star.parent = rig;
+          star.transform.position.setValue([sx, -Math.round(h * 0.28)]);
+          var ts = t0 + speedDur(0.10 + si * 0.08);
+          star.transform.scale.setValueAtTime(ts, [0, 0]);
+          star.transform.scale.setValueAtTime(ts + speedDur(0.16), [132, 132]);
+          star.transform.scale.setValueAtTime(ts + speedDur(0.26), [100, 100]);
+          easeAll(star.transform.scale, 88, 72);
+        }
+
+        var qt = addTextLayer(c, { text: vStr("headline", "\"Cut my editing time in half on every single client reel.\""), name: "Testimonial Quote", size: Math.max(12, Math.round(w * 0.044)), fill: inkHex, justify: "center" });
+        qt.parent = rig;
+        qt.transform.position.setValue([0, -Math.round(h * 0.02)]);
+
+        var avSz = Math.round(h * 0.22);
+        var avL = importMediaToComp(c, resolveMediaSlot("mediaPath", "04_street_portrait.jpg"), false);
+        if (avL) {
+          avL.parent = rig;
+          avL.transform.position.setValue([-Math.round(w * 0.34), Math.round(h * 0.27)]);
+          fitBox(avL, avSz, avSz);
+        }
+
+        var rev = addTextLayer(c, { text: vStr("reviewerName", "Maya Lin · Creative Producer"), name: "Reviewer Name", size: Math.max(10, Math.round(w * 0.032)), fill: "#CBD5E1", justify: "left" });
+        rev.parent = rig;
+        rev.transform.position.setValue([-Math.round(w * 0.23), Math.round(h * 0.24)]);
+
+        var vPill = addShapeLayer(c, { kind: "rounded", name: "Verified Pill", size: [Math.round(w * 0.28), Math.max(18, Math.round(h * 0.12))], fill: "#166534" });
+        vPill.parent = rig;
+        vPill.transform.position.setValue([-Math.round(w * 0.09), Math.round(h * 0.35)]);
+        var vTxt = addTextLayer(c, { text: vStr("badgeText", "VERIFIED BUYER"), name: "Verified Label", size: Math.max(8, Math.round(w * 0.022)), fill: "#86EFAC", justify: "center" });
+        vTxt.parent = rig;
+        vTxt.transform.position.setValue([-Math.round(w * 0.09), Math.round(h * 0.37)]);
+
+        rig.transform.scale.setValueAtTime(t0, [86, 86]);
+        rig.transform.scale.setValueAtTime(t0 + speedDur(0.32), [100, 100]);
+        easeAll(rig.transform.scale, 86, 76);
+        return "Created " + stars + "-Star Social Proof Testimonial Card.";
+      }
+    },
+    {
+      id: "tpl_price_slash_promo",
+      name: "Flash Sale Price-Slash Slam",
+      category: "Templates",
+      kind: "box",
+      role: "E-Commerce / Promo",
+      colors: [[0.96, 0.25, 0.37, 1], [0.98, 0.80, 0.08, 1]],
+      desc: "High-converting e-commerce offer lockup: original price gets crossed out by an animated Trim-Path slash before discounted price slams in with glow.",
+      guide: {
+        summary: "Classic direct-response e-commerce price drop graphic featuring animated strike-through slash, scale slam & CTA pill.",
+        layersInfo: "Dark Plate + Offer Pill + Old Price + Trim-Path Diagonal Slash + Discounted Sale Price Slam + Deep Glow + CTA Button.",
+        howToUse: "Set Old Price, Sale Price, Offer Badge, CTA Label, and Accent Color.",
+        proTip: "Auto-SFX automatically drops a punchy Impact Boom right when the discounted price hits scale 100%."
+      },
+      schema: [
+        fHint(fText("oldPrice", "Old Price ($99)", "$99"), true, "Original retail price shown before diagonal slash."),
+        fHint(fText("salePrice", "Sale Price ($29)", "$29"), true, "Discounted offer price slamming in at center."),
+        fHint(fText("offerBadge", "Offer Badge (FLASH SALE)", "FLASH SALE"), true, "Top alert pill above prices."),
+        fHint(fText("ctaLabel", "CTA Label", "GET INSTANT ACCESS"), true, "Bottom action pill button label."),
+        fHint(fColor("accentColor", "Accent Color", "#F43F5E"), true, "Diagonal slash line, offer badge & CTA highlight color."),
+        fHint(fText("fontFamily", "Font Family", "Impact"), false, "Bold display font face."),
+        fHint(fColor("bgColor", "Backdrop Tint", "#09090B"), false, "Dark promo scrim tint."),
+        fHint(fColor("textColor", "Sale Price Color", "#FFFFFF"), false, "Main sale price fill color."),
+        fHint(fColor("primaryColor", "Primary Color", "#FFFFFF"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Lockup Scale %", 100, 60, 175, 5, "Layout & Motion"), false, "Scales promotional price lockup proportions."),
+        fHint(fNum("animSpeed", "Slam Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls strike-through slash and price slam speed."),
+        fHint(fBool("enableGlow", "Deep Optical Glow", true), false, "Applies ecfx.deep-glow to the discounted sale price.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var accHex = vColHex("accentColor", "#F43F5E");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#FFFFFF"));
+
+        ensurePlateMedia(c, "05_vintage_car.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 78 });
+
+        var rig = addNullRig(c, cx, cy, "Price Slash Rig");
+        var badPill = addShapeLayer(c, { kind: "rounded", name: "Flash Sale Badge", size: [Math.round(u * 0.40 * scF), Math.max(24, Math.round(u * 0.08))], fill: accHex });
+        badPill.parent = rig;
+        badPill.transform.position.setValue([0, -Math.round(u * 0.25 * scF)]);
+        addTextLayer(c, { text: vStr("offerBadge", "FLASH SALE"), name: "Offer Badge Label", size: Math.max(10, Math.round(u * 0.040)), fill: "#FFFFFF", justify: "center" }).parent = rig;
+        c.layer("Offer Badge Label").transform.position.setValue([0, -Math.round(u * 0.232 * scF)]);
+
+        var oldPos = [cx - Math.round(u * 0.18 * scF), cy - Math.round(u * 0.06 * scF)];
+        var oldTxt = addTextLayer(c, { text: vStr("oldPrice", "$99"), name: "Old Price", size: Math.max(20, Math.round(u * 0.11 * scF)), fill: "#94A3B8", justify: "center" });
+        oldTxt.parent = rig;
+        oldTxt.transform.position.setValue([-Math.round(u * 0.18 * scF), -Math.round(u * 0.04 * scF)]);
+
+        var slashSpan = Math.round(u * 0.14 * scF);
+        var slashRes = app.run("shape.newPath", {
+          space: "comp",
+          vertices: [[oldPos[0] - slashSpan, oldPos[1] + Math.round(slashSpan * 0.45)], [oldPos[0] + slashSpan, oldPos[1] - Math.round(slashSpan * 0.45)]],
+          closed: false,
+          fill: false,
+          stroke: accHex,
+          strokeWidth: Math.max(6, Math.round(u * 0.018)),
+          name: "Diagonal Price Slash"
+        });
+        addTrimAnimation(c, slashRes, t0 + speedDur(0.24), 0.28, false);
+
+        var saleTxt = addTextLayer(c, { text: vStr("salePrice", "$29"), name: "Sale Price Slam", size: Math.max(28, Math.round(u * 0.19 * scF)), fill: inkHex, justify: "center" });
+        saleTxt.parent = rig;
+        saleTxt.transform.position.setValue([Math.round(u * 0.14 * scF), Math.round(u * 0.02 * scF)]);
+        maybeDropShadow(saleTxt, true);
+        if (vBool("enableGlow", true) && hasPluginLoaded("ecfx.deep-glow")) {
+          try { safeAddEffect(saleTxt, "ecfx.deep-glow", { 1: 50, 2: 36, 3: 135, 4: 60, 5: 25, 6: 100, 7: 0, 8: 85 }); } catch (ignore) {}
+        }
+
+        var tSlam = t0 + speedDur(0.50);
+        saleTxt.transform.opacity.setValueAtTime(Math.max(0, tSlam - 0.02), 0);
+        saleTxt.transform.opacity.setValueAtTime(tSlam + 0.04, 100);
+        saleTxt.transform.scale.setValueAtTime(tSlam, [240, 240]);
+        saleTxt.transform.scale.setValueAtTime(tSlam + speedDur(0.14), [94, 94]);
+        saleTxt.transform.scale.setValueAtTime(tSlam + speedDur(0.24), [100, 100]);
+        easeAll(saleTxt.transform.scale, 88, 72);
+
+        var ctaPill = addShapeLayer(c, { kind: "rounded", name: "Promo CTA Button", size: [Math.round(u * 0.56 * scF), Math.max(28, Math.round(u * 0.10 * scF))], fill: accHex });
+        ctaPill.parent = rig;
+        ctaPill.transform.position.setValue([0, Math.round(u * 0.24 * scF)]);
+        var ctaTxt = addTextLayer(c, { text: vStr("ctaLabel", "GET INSTANT ACCESS"), name: "Promo CTA Text", size: Math.max(10, Math.round(u * 0.040)), fill: "#FFFFFF", justify: "center" });
+        ctaTxt.parent = rig;
+        ctaTxt.transform.position.setValue([0, Math.round(u * 0.258 * scF)]);
+        return "Created Flash Sale Price-Slash Slam.";
+      }
+    },
+    {
+      id: "tpl_depth_photo_pop",
+      name: "AI Depth 3D Photo Pop-Out",
+      category: "Templates",
+      kind: "parallax",
+      role: "3D Depth Showcase",
+      colors: [C.accent, [0.10, 0.14, 0.24, 1]],
+      desc: "3-plane 3D depth parallax photo pop-out (blurred bokeh background, center 3D title, cutout foreground) — works standalone OR with AI Sidecar depth passes.",
+      guide: {
+        summary: "Creates instant multi-plane 3D parallax photo depth with camera dolly and blurred bokeh background even when no AI model weights are installed.",
+        layersInfo: "3D Blurred Bokeh Background + 3D Center Headline + Foreground Subject Plate (+ optional AI Depth Pass matte) + 3D Dolly Camera.",
+        howToUse: "Drop any Photo Media, type Headline Text, optionally attach an AI Depth / Matte PNG, and adjust Bg Bokeh & Camera Speed.",
+        proTip: "Enable 'Local AI Sidecar' in Modules to generate exact Video Depth Anything maps for Pixel-Perfect Text-Behind-Subject."
+      },
+      schema: [
+        fHint(fText("headline", "Headline Text", "BEYOND DEPTH"), true, "Oversized 3D headline sandwiched cleanly behind the foreground plane."),
+        fHint(fMedia("mediaPath", "Photo Media"), true, "Hero photo used for both blurred backdrop and popped foreground."),
+        fHint(fMedia("depthPath", "Depth / Matte (Optional)"), true, "Optional grayscale depth map generated by AI Sidecar."),
+        fHint(fNum("bokehStrength", "Bg Bokeh Strength", 18, 0, 60, 2, "Effects & Polish"), true, "Soft lens blur applied behind subject and title."),
+        fHint(fNum("animSpeed", "Camera Dolly Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Speed of the smooth 3D camera push-in."),
+        fHint(fText("fontFamily", "Font Family", "Montserrat"), false, "Font face for sandwiched 3D headline."),
+        fHint(fColor("primaryColor", "Headline Color", "#FFFFFF"), false, "Main headline fill color."),
+        fHint(fColor("textColor", "Text Ink Color", "#FFFFFF"), false, "Alias for headline color."),
+        fHint(fColor("accentColor", "Accent Color", "#38BDF8"), false, "Optional subtle text glow accent."),
+        fHint(fColor("bgColor", "Backdrop Tint", "#090D16"), false, "Fallback solid backdrop tint."),
+        fHint(fNum("zStep", "3D Plane Z Gap px", 260, 80, 500, 20, "Layout & Motion"), false, "Z-depth separation distance between background, text, and foreground.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.5;
+        var zGap = vNum("zStep", 260, 80, 500);
+        var bokeh = vNum("bokehStrength", 18, 0, 60);
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#FFFFFF"));
+        var photoPath = resolveMediaSlot("mediaPath", "04_street_portrait.jpg");
+
+        var bg = importMediaToComp(c, photoPath, true);
+        if (!bg) bg = c.layers.addSolid(vColRgb("bgColor", "#090D16"), "Depth Fallback Bg", c.width, c.height, 1, c.duration);
+        bg.name = "3D Depth Background";
+        bg.threeDLayer = true;
+        fitCover(c, bg, 120);
+        safeSetValue(c, bg.transform.position, [cx, cy, zGap]);
+        if (bokeh > 0.5) {
+          if (hasPluginLoaded("ecfx.lens-bokeh")) {
+            try { safeAddEffect(bg, "ecfx.lens-bokeh", { 1: bokeh, 2: 6, 3: 15, 4: 45, 5: 68, 6: 50, 7: 100 }); } catch (ignore) {}
+          } else {
+            try { var gb = bg.effect.addProperty("ec.blur.gaussian"); gb.property(1).setValue(bokeh); } catch (ignore) {}
+          }
+        }
+
+        var txt = addTextLayer(c, { text: vStr("headline", "BEYOND DEPTH"), name: "3D Depth Sandwiched Text", size: Math.max(24, Math.round(u * 0.145)), fill: inkHex, justify: "center" });
+        txt.threeDLayer = true;
+        safeSetValue(c, txt.transform.position, [cx, cy, 0]);
+        maybeDropShadow(txt, true);
+
+        var fg = importMediaToComp(c, photoPath, false);
+        if (fg) {
+          fg.name = "3D Depth Foreground Cutout";
+          fg.threeDLayer = true;
+          fitCover(c, fg, 20);
+          safeSetValue(c, fg.transform.position, [cx, cy, -Math.round(zGap * 0.85)]);
+          var dPath = vStr("depthPath", "");
+          if (dPath) {
+            var dpLayer = importMediaToComp(c, normalizeMediaPath(dPath), false);
+            if (dpLayer) {
+              dpLayer.name = "AI Depth Pass Matte";
+              dpLayer.threeDLayer = true;
+              fitCover(c, dpLayer, 20);
+              safeSetValue(c, dpLayer.transform.position, [cx, cy, -Math.round(zGap * 0.85)]);
+              try { fg.setTrackMatte(dpLayer, TrackMatteType.LUMA); } catch (ignore) {}
+            }
+          } else {
+            try {
+              var lw = fg.width || c.width;
+              var lh = fg.height || c.height;
+              app.run("layer.addMask", { layer: fg.id, shape: "ellipse", rect: [lw * 0.18, lh * 0.10, lw * 0.64, lh * 0.84], feather: 48 });
+            } catch (ignore) {}
+          }
+        }
+
+        var cam = c.layers.addCamera("Depth Pop 3D Camera", [cx, cy]);
+        var baseZ = -Math.round(c.width * 0.92);
+        safeSetValue(c, cam.transform.pointOfInterest, [cx, cy, 0]);
+        cam.transform.position.setValueAtTime(t0, [cx - 40, cy, baseZ]);
+        cam.transform.position.setValueAtTime(t0 + speedDur(1.8), [cx + 40, cy, Math.round(baseZ * 0.78)]);
+        easeAll(cam.transform.position, 72, 72);
+        return "Created AI Depth 3D Photo Pop-Out.";
+      }
+    },
+    {
+      id: "tpl_physics_word_drop",
+      name: "Gravity Word & Logo Pile-Up",
+      category: "Templates",
+      kind: "box",
+      role: "Physics Showcase",
+      colors: [C.accent, C.mint],
+      desc: "Drops 3–6 bold word pills from above top edge onto a configurable floor Y with damped gravity-bounce physics keyframes & natural tilt.",
+      guide: {
+        summary: "Standalone kinetic gravity word drop using multi-bounce analytical restitution keyframes (upgradable inside the Matter.js Physics Sandbox).",
+        layersInfo: "Dark backdrop + Staggered Pill & Text Rigs + Damped Floor-Bounce Keyframes.",
+        howToUse: "Enter 3-6 pipe-separated Words, tune Bounciness %, Floor Height %, Pill Color & Text Color.",
+        proTip: "Want custom walls or explosion blasts? Enable '3D & Physics' in Modules and click 'Pull Selected Layers' in the Matter.js Physics Sandbox."
+      },
+      schema: [
+        fHint(fText("wordsText", "Words (pipe-separated)", "CREATE|EDIT|SHIP|VIRAL"), true, "3 to 6 punchy words or tags separated by |."),
+        fHint(fNum("bounciness", "Bounciness %", 52, 0, 90, 4, "Layout & Motion"), true, "Bounce restitution percentage upon hitting floor Y."),
+        fHint(fNum("floorY", "Floor Height %", 78, 40, 95, 2, "Layout & Motion"), true, "Vertical screen percentage where dropped words land."),
+        fHint(fColor("bgColor", "Pill Color", "#1E293B"), true, "Background pill capsule color behind words."),
+        fHint(fColor("textColor", "Text Color", "#F8FAFC"), true, "Display text color inside each pill."),
+        fHint(fColor("accentColor", "Border Accent", "#38BDF8"), false, "Outline stroke highlight on word pills."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback text color."),
+        fHint(fText("fontFamily", "Font Family", "Impact"), false, "Bold display font face."),
+        fHint(fNum("animSpeed", "Gravity Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Multiplier controlling fall and bounce speed."),
+        fHint(fBool("enableShadow", "Pill Shadows", true), false, "Soft drop shadows under bouncing word pills.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var words = vStr("wordsText", "CREATE|EDIT|SHIP|VIRAL").split("|");
+        var clean = [];
+        for (var wi = 0; wi < words.length; wi++) {
+          var s = String(words[wi]).replace(/^\s+|\s+$/g, "");
+          if (s) clean.push(s);
+        }
+        if (clean.length === 0) clean = ["CREATE", "EDIT", "VIRAL"];
+        clean = clean.slice(0, 6);
+
+        var floorPx = Math.round(c.height * (vNum("floorY", 78, 40, 95) / 100.0));
+        var rest = vNum("bounciness", 52, 0, 90) / 100.0;
+        var pillHex = vColHex("bgColor", "#1E293B");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+        var accHex = vColHex("accentColor", "#38BDF8");
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20, applyBackdropOptics: true, defBlur: 24, defDark: 78 });
+
+        var pillH = Math.max(38, Math.round(u * 0.11));
+        var pillW = Math.round(u * 0.34);
+        var tilts = [-4.5, 3.8, -2.5, 5.2, -3.2, 2.4];
+
+        for (var i = 0; i < clean.length; i++) {
+          var laneX = Math.round(c.width * (0.28 + ((i % 3) * 0.22)));
+          var stackRow = Math.floor(i / 3);
+          var landY = floorPx - Math.round(pillH * 0.55) - stackRow * (pillH + 10);
+          var startY = -pillH - stackRow * 90;
+
+          var rig = addNullRig(c, laneX, startY, "Physics Word " + clean[i]);
+          var pill = addShapeLayer(c, { kind: "rounded", name: "Physics Pill " + (i + 1), size: [pillW, pillH], fill: pillHex, stroke: accHex, strokeWidth: 2 });
+          pill.parent = rig;
+          pill.transform.position.setValue([0, 0]);
+          maybeDropShadow(pill, true);
+
+          var txt = addTextLayer(c, { text: clean[i], name: "Physics Word Txt " + (i + 1), size: Math.max(12, Math.round(pillH * 0.44)), fill: inkHex, justify: "center" });
+          txt.parent = rig;
+          txt.transform.position.setValue([0, Math.round(pillH * 0.16)]);
+
+          var tDrop = t0 + speedDur(i * 0.12);
+          var tHit1 = tDrop + speedDur(0.32);
+          var apex1 = landY - Math.round((landY - startY) * rest * 0.36);
+          var tApex1 = tHit1 + speedDur(0.14);
+          var tHit2 = tApex1 + speedDur(0.14);
+          var apex2 = landY - Math.round((landY - startY) * rest * rest * 0.16);
+          var tApex2 = tHit2 + speedDur(0.09);
+          var tSettle = tApex2 + speedDur(0.09);
+
+          rig.transform.position.setValueAtTime(tDrop, [laneX, startY]);
+          rig.transform.position.setValueAtTime(tHit1, [laneX, landY]);
+          if (rest > 0.05) {
+            rig.transform.position.setValueAtTime(tApex1, [laneX, apex1]);
+            rig.transform.position.setValueAtTime(tHit2, [laneX, landY]);
+            rig.transform.position.setValueAtTime(tApex2, [laneX, apex2]);
+            rig.transform.position.setValueAtTime(tSettle, [laneX, landY]);
+          }
+          easeAll(rig.transform.position, 35, 35);
+
+          rig.transform.rotation.setValueAtTime(tDrop, (i % 2 === 0 ? -12 : 12));
+          rig.transform.rotation.setValueAtTime(tSettle, tilts[i % tilts.length]);
+          easeAll(rig.transform.rotation, 80, 70);
+        }
+        return "Created Gravity Word & Logo Pile-Up (" + clean.length + " bodies).";
+      }
+    },
+    {
+      id: "tpl_3d_device_hero",
+      name: "3D Phone / Laptop Screen Hero",
+      category: "Templates",
+      kind: "glass",
+      role: "3D Device Showcase",
+      colors: [C.accent, [0.06, 0.08, 0.13, 1]],
+      desc: "Beveled 3D Phone or Laptop screen hero with smooth Y/X perspective rotation, animated Light Sweep glass reflection & side callout badges.",
+      guide: {
+        summary: "Frames any app screen recording or photo inside a rotating 3D Phone or Laptop mockup with specular reflection & feature badges.",
+        layersInfo: "Dark Plate + 3D Device Bezel Rig + Screen Media + ecfx.light-sweep Glare + 2 Floating Callout Badges.",
+        howToUse: "Choose Phone or Laptop, select Screen Media clip, edit Callout 1 & 2 text, and set Accent Color.",
+        proTip: "For real .glb device meshes, enable '3D & Physics' in Modules and load any .glb inside the Three.js 3D Stage."
+      },
+      schema: [
+        fHint(fSel("deviceStyle", "Device Style", "Phone", ["Phone", "Laptop"], "Layout & Motion"), true, "Switch between 9:16 vertical Phone and 16:9 Laptop frame."),
+        fHint(fMedia("mediaPath", "Screen Media"), true, "App screen recording or UI image shown inside the device bezel."),
+        fHint(fText("callout1", "Callout 1", "60FPS REALTIME"), true, "Floating left feature badge beside the 3D device."),
+        fHint(fText("callout2", "Callout 2", "ZERO LATENCY"), true, "Floating right feature badge beside the 3D device."),
+        fHint(fColor("accentColor", "Accent Color", "#38BDF8"), true, "Bezel glow, callout badge border & specular glint hue."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Typography font for callout labels."),
+        fHint(fColor("bgColor", "Bezel Frame Color", "#0F172A"), false, "Device body bezel finish color."),
+        fHint(fColor("textColor", "Callout Text Color", "#F8FAFC"), false, "Text ink inside floating badges."),
+        fHint(fColor("primaryColor", "Primary Color", "#F8FAFC"), false, "Brand Kit fallback text color."),
+        fHint(fNum("cardScale", "Device Scale %", 100, 60, 165, 5, "Layout & Motion"), false, "Scales 3D device mockup frame size."),
+        fHint(fNum("animSpeed", "Orbit Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Speed of the 3D device orbit sweep.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var scF = cardScaleFactor();
+        var cx = c.width * 0.5;
+        var cy = c.height * 0.52;
+        var isLaptop = vSelIndex("deviceStyle", ["Phone", "Laptop"], 0) === 1;
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var bezelHex = vColHex("bgColor", "#0F172A");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#F8FAFC"));
+
+        ensurePlateMedia(c, "07_tokyo_dusk.jpg", { pad: 24, applyBackdropOptics: true, defBlur: 24, defDark: 76 });
+
+        var devW = isLaptop ? Math.round(u * 0.72 * scF) : Math.round(u * 0.40 * scF);
+        var devH = isLaptop ? Math.round(u * 0.44 * scF) : Math.round(u * 0.74 * scF);
+        var rig = addNullRig(c, cx, cy, "3D Device Hero Rig");
+        rig.threeDLayer = true;
+
+        var bezel = addShapeLayer(c, { kind: "rounded", name: (isLaptop ? "Laptop" : "Phone") + " 3D Bezel", size: [devW + 22, devH + 22], fill: bezelHex, stroke: accHex, strokeWidth: 3 });
+        bezel.parent = rig;
+        bezel.threeDLayer = true;
+        bezel.transform.position.setValue([0, 0, 0]);
+        maybeDropShadow(bezel, true);
+
+        var scrMedia = importMediaToComp(c, resolveMediaSlot("mediaPath", "01_neon_tokyo.jpg"), false);
+        if (scrMedia) {
+          scrMedia.parent = rig;
+          scrMedia.threeDLayer = true;
+          scrMedia.transform.position.setValue([0, 0, -2]);
+          fitBox(scrMedia, devW, devH);
+          if (hasPluginLoaded("ecfx.light-sweep")) {
+            try { safeAddEffect(scrMedia, "ecfx.light-sweep", { 1: 45, 2: 24, 3: 55, 4: vColRgba("accentColor", "#38BDF8") }); } catch (ignore) {}
+          }
+        }
+
+        if (!isLaptop) {
+          var island = addShapeLayer(c, { kind: "rounded", name: "Dynamic Island", size: [Math.round(devW * 0.34), Math.max(12, Math.round(devH * 0.04))], fill: "#020617" });
+          island.parent = rig;
+          island.threeDLayer = true;
+          island.transform.position.setValue([0, -Math.round(devH * 0.44), -4]);
+        } else {
+          var deck = addShapeLayer(c, { kind: "rounded", name: "Laptop Base Deck", size: [Math.round(devW * 1.16), Math.max(14, Math.round(u * 0.032))], fill: "#334155" });
+          deck.parent = rig;
+          deck.threeDLayer = true;
+          deck.transform.position.setValue([0, Math.round(devH * 0.5 + 18), 0]);
+        }
+
+        rig.transform.xRotation.setValue(6);
+        rig.transform.yRotation.setValueAtTime(t0, -24);
+        rig.transform.yRotation.setValueAtTime(t0 + speedDur(1.4), 14);
+        easeAll(rig.transform.yRotation, 80, 80);
+
+        var calls = [
+          { txt: vStr("callout1", "60FPS REALTIME"), x: -Math.round(u * 0.28), y: -Math.round(u * 0.14), d: 0.16 },
+          { txt: vStr("callout2", "ZERO LATENCY"), x: Math.round(u * 0.28), y: Math.round(u * 0.16), d: 0.32 }
+        ];
+        for (var ci = 0; ci < calls.length; ci++) {
+          var co = calls[ci];
+          var cRig = addNullRig(c, cx + co.x, cy + co.y, "Device Callout Rig " + (ci + 1));
+          var cp = addShapeLayer(c, { kind: "rounded", name: "Callout Pill " + (ci + 1), size: [Math.round(u * 0.28), Math.max(24, Math.round(u * 0.08))], fill: "#0F172A", stroke: accHex, strokeWidth: 2 });
+          cp.parent = cRig;
+          cp.transform.position.setValue([0, 0]);
+          maybeDropShadow(cp, true);
+          var ct = addTextLayer(c, { text: co.txt, name: "Callout Text " + (ci + 1), size: Math.max(9, Math.round(u * 0.032)), fill: inkHex, justify: "center" });
+          ct.parent = cRig;
+          ct.transform.position.setValue([0, Math.round(u * 0.012)]);
+          cRig.transform.scale.setValueAtTime(t0 + speedDur(co.d), [0, 0]);
+          cRig.transform.scale.setValueAtTime(t0 + speedDur(co.d + 0.26), [100, 100]);
+          easeAll(cRig.transform.scale, 88, 74);
+        }
+        return "Created 3D " + (isLaptop ? "Laptop" : "Phone") + " Screen Hero.";
+      }
+    },
+    {
+      id: "tpl_avatar_commentary",
+      name: "2D Talking Avatar Commentary Stage",
+      category: "Templates",
+      kind: "box",
+      role: "Character Showcase",
+      colors: [C.mint, [0.06, 0.09, 0.16, 1]],
+      desc: "Corner commentary avatar with optional matte cleanup, gentle idle breathing motion, audio-reactive equalizer bar, and popping topic speech bubble.",
+      guide: {
+        summary: "Builds a complete faceless commentary / reaction stage with full-bleed background footage, animated avatar frame & reaction bubble.",
+        layersInfo: "Background Gameplay/Footage + Corner Avatar Frame (+ Breathing/Matte Cleanup) + Audio Speech Pulse Bar + Topic Speech Bubble.",
+        howToUse: "Set Background Clip, Avatar Media, Reaction Text, Corner Position, and Accent Color.",
+        proTip: "Enable '3D & Physics' in Modules to connect separated Head/Hair/Eyes/Mouth artwork via the Modular 2D Character Auto-Rigger."
+      },
+      schema: [
+        fHint(fMedia("mediaPath", "Background Clip"), true, "Full-screen commentary gameplay or story backdrop."),
+        fHint(fMedia("avatarMedia", "Avatar Media"), true, "PNG avatar, mascot, or talking headshot placed in the chosen corner."),
+        fHint(fText("headline", "Reaction / Topic Text", "WAIT FOR THE TWIST"), true, "Speech bubble commentary line popping beside your avatar."),
+        fHint(fSel("cornerPos", "Corner Position", "Bottom-Left", ["Bottom-Left", "Bottom-Right", "Top-Right"], "Layout & Motion"), true, "Corner screen quadrant for the avatar host."),
+        fHint(fColor("accentColor", "Accent Color", "#22C55E"), true, "Speech bar & avatar rim accent color."),
+        fHint(fBool("cleanupMatte", "Spill Suppress + De-Fringe", false), false, "Applies ecfx.spill-lightwrap and ecfx.matte-defringe onto avatar."),
+        fHint(fText("fontFamily", "Font Family", "Poppins"), false, "Speech bubble font face."),
+        fHint(fColor("bgColor", "Bubble Surface Color", "#0F172A"), false, "Speech bubble fill color."),
+        fHint(fColor("textColor", "Bubble Ink Color", "#FFFFFF"), false, "Reaction bubble typography color."),
+        fHint(fColor("primaryColor", "Primary Color", "#FFFFFF"), false, "Brand Kit fallback text color."),
+        fHint(fNum("animSpeed", "Bubble Pop Speed x", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls entry speed of the speech bubble.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var accHex = vColHex("accentColor", "#22C55E");
+        var bubbleHex = vColHex("bgColor", "#0F172A");
+        var inkHex = vColHex("textColor", vColHex("primaryColor", "#FFFFFF"));
+        var corner = vSelIndex("cornerPos", ["Bottom-Left", "Bottom-Right", "Top-Right"], 0);
+
+        ensurePlateMedia(c, "09_urban_clouds_loop.mp4", { pad: 20 });
+
+        var avW = Math.round(u * 0.30);
+        var avH = Math.round(u * 0.34);
+        var padX = Math.round(c.width * 0.08 + avW * 0.5);
+        var padY = Math.round(c.height * 0.10 + avH * 0.5);
+        var ax = (corner === 0) ? padX : (c.width - padX);
+        var ay = (corner === 2) ? padY : (c.height - padY);
+
+        var avRig = addNullRig(c, ax, ay, "Talking Avatar Rig");
+        var frame = addShapeLayer(c, { kind: "rounded", name: "Avatar Stage Frame", size: [avW + 10, avH + 10], fill: bubbleHex, stroke: accHex, strokeWidth: 3 });
+        frame.parent = avRig;
+        frame.transform.position.setValue([0, 0]);
+        maybeDropShadow(frame, true);
+
+        var avLayer = importMediaToComp(c, resolveMediaSlot("avatarMedia", "04_street_portrait.jpg"), false);
+        if (avLayer) {
+          avLayer.name = "Commentary Avatar";
+          avLayer.parent = avRig;
+          avLayer.transform.position.setValue([0, 0]);
+          fitBox(avLayer, avW, avH);
+          if (vBool("cleanupMatte", false)) {
+            if (hasPluginLoaded("ecfx.spill-lightwrap")) { try { safeAddEffect(avLayer, "ecfx.spill-lightwrap"); } catch (ignore) {} }
+            if (hasPluginLoaded("ecfx.matte-defringe")) { try { safeAddEffect(avLayer, "ecfx.matte-defringe"); } catch (ignore) {} }
+          }
+        }
+
+        if (avRig.transform.position.canSetExpression) {
+          avRig.transform.position.expression = "[value[0], value[1] + Math.sin(time * 2.8) * 5];";
+        }
+        if (avRig.transform.rotation.canSetExpression) {
+          avRig.transform.rotation.expression = "Math.sin(time * 2.2) * 1.8;";
+        }
+
+        var eqBar = addShapeLayer(c, { kind: "rounded", name: "Avatar Speech Pulse Bar", size: [Math.round(avW * 0.85), Math.max(8, Math.round(u * 0.018))], fill: accHex });
+        eqBar.parent = avRig;
+        eqBar.transform.position.setValue([0, Math.round(avH * 0.5 + 16)]);
+        if (eqBar.transform.scale && eqBar.transform.scale.canSetExpression) {
+          eqBar.transform.scale.expression = "var amp=0; try{ amp=thisComp.layer('Audio Amplitude').effect('Both Channels')(1)*4; }catch(e){ amp=Math.abs(Math.sin(time*11))*65; } [clamp(25+amp, 20, 115), 100];";
+        }
+
+        var bubOffsetX = (corner === 0) ? Math.round(avW * 0.82) : -Math.round(avW * 0.82);
+        var bubOffsetY = (corner === 2) ? Math.round(avH * 0.35) : -Math.round(avH * 0.42);
+        var bRig = addNullRig(c, ax + bubOffsetX, ay + bubOffsetY, "Reaction Speech Bubble Rig");
+        var bW = Math.round(u * 0.46);
+        var bH = Math.max(36, Math.round(u * 0.13));
+        var bub = addShapeLayer(c, { kind: "rounded", name: "Speech Bubble", size: [bW, bH], fill: bubbleHex, stroke: accHex, strokeWidth: 2 });
+        bub.parent = bRig;
+        bub.transform.position.setValue([0, 0]);
+        maybeDropShadow(bub, true);
+        var bTxt = addTextLayer(c, { text: vStr("headline", "WAIT FOR THE TWIST"), name: "Bubble Topic Text", size: Math.max(10, Math.round(bH * 0.34)), fill: inkHex, justify: "center" });
+        bTxt.parent = bRig;
+        bTxt.transform.position.setValue([0, Math.round(bH * 0.12)]);
+        bRig.transform.scale.setValueAtTime(t0 + speedDur(0.14), [0, 0]);
+        bRig.transform.scale.setValueAtTime(t0 + speedDur(0.38), [104, 104]);
+        bRig.transform.scale.setValueAtTime(t0 + speedDur(0.50), [100, 100]);
+        easeAll(bRig.transform.scale, 86, 74);
+
+        return "Created 2D Talking Avatar Commentary Stage.";
+      }
+    },
+
     // === CREATOR STYLES (1-Click Effects Applied to Selected Layer) ===
     {
       id: "sty_easy_roto",
@@ -15043,7 +16571,23 @@
     sty_freeze_pop: "sfx_shutter_snap.wav",
     tpl_hormozi_captions: "sfx_ui_pop.wav",
     type_word_pop_srt: "sfx_ui_pop.wav",
-    cap_karaoke_highlight: "sfx_ui_pop.wav"
+    cap_karaoke_highlight: "sfx_ui_pop.wav",
+    tpl_wiki_callout: "sfx_doc_marker_swipe.wav",
+    tpl_redacted_doc: "sfx_paper_rip.wav",
+    tpl_case_file_folder: "sfx_doc_pin_thwack.wav",
+    tpl_revenue_odometer: "sfx_tech_money_counter.wav",
+    tpl_reddit_story_card: "sfx_tech_imessage_send.wav",
+    tpl_tier_list_board: "sfx_ui_pop.wav",
+    tpl_creator_lanyard_id: "sfx_whoosh_fast.wav",
+    tpl_launch_countdown: "sfx_doc_clock_ticking.wav",
+    tpl_apple_bento_grid: "sfx_chime_success.wav",
+    tpl_us_vs_them_card: "sfx_tech_toggle_switch.wav",
+    tpl_review_stars_card: "sfx_chime_success.wav",
+    tpl_price_slash_promo: "sfx_impact_boom.wav",
+    tpl_depth_photo_pop: "sfx_whoosh_deep.wav",
+    tpl_physics_word_drop: "sfx_meme_boing_spring.wav",
+    tpl_3d_device_hero: "sfx_vfx_magic_shimmer.wav",
+    tpl_avatar_commentary: "sfx_ui_pop.wav"
   };
 
   var SFX_CAT_MAP = {
@@ -16011,6 +17555,87 @@
     ? thisObj
     : new Window("palette", "EffectCraft Studio Hub", undefined, { resizeable: true });
 
+  var PANEL_CATEGORIES = ["All", "Favorites"];
+  for (var pci = 1; pci < CATEGORIES.length; pci++) {
+    PANEL_CATEGORIES.push(CATEGORIES[pci]);
+  }
+
+  var _favMemFallback = {};
+
+  function _favStoreFile() {
+    try {
+      var dir = new Folder(Folder.userData.fsName + "/EffectCraftStudio");
+      if (!dir.exists) dir.create();
+      return new File(dir.fsName + "/favorites.json");
+    } catch (ignore) {
+      return null;
+    }
+  }
+
+  function loadPanelFavorites() {
+    var out = {};
+    var f = _favStoreFile();
+    var raw = "";
+    if (f && f.exists) {
+      try {
+        f.encoding = "UTF-8";
+        if (f.open("r")) {
+          raw = f.read();
+          f.close();
+        }
+      } catch (ignore) {
+        raw = "";
+      }
+    }
+    if (!raw) {
+      try {
+        if (app && app.settings && app.settings.haveSetting("EffectCraftStudio", "favorites")) {
+          raw = String(app.settings.getSetting("EffectCraftStudio", "favorites") || "");
+        }
+      } catch (ignore) {}
+    }
+    if (raw) {
+      var matches = raw.match(/[a-zA-Z0-9_]+/g);
+      if (matches) {
+        for (var mi = 0; mi < matches.length; mi++) {
+          out[matches[mi]] = true;
+        }
+      }
+      return out;
+    }
+    for (var fk in _favMemFallback) {
+      if (_favMemFallback.hasOwnProperty(fk) && _favMemFallback[fk]) out[fk] = true;
+    }
+    return out;
+  }
+
+  function savePanelFavorites(favMap) {
+    var ids = [];
+    _favMemFallback = {};
+    for (var k in favMap) {
+      if (favMap.hasOwnProperty(k) && favMap[k]) {
+        ids.push('"' + String(k).replace(/[^a-zA-Z0-9_]/g, "") + '"');
+        _favMemFallback[k] = true;
+      }
+    }
+    var jsonText = "[" + ids.join(",") + "]";
+    var f = _favStoreFile();
+    if (f) {
+      try {
+        f.encoding = "UTF-8";
+        if (f.open("w")) {
+          f.write(jsonText);
+          f.close();
+        }
+      } catch (ignore) {}
+    }
+    try {
+      if (app && app.settings && typeof app.settings.saveSetting === "function") {
+        app.settings.saveSetting("EffectCraftStudio", "favorites", jsonText);
+      }
+    } catch (ignore) {}
+  }
+
   var state = {
     category: "All",
     query: "",
@@ -16018,7 +17643,8 @@
     hoverId: null,
     scrollRow: 0,
     previewActive: false,
-    previewLabel: ""
+    previewLabel: "",
+    favorites: loadPanelFavorites()
   };
 
   ui.orientation = "column";
@@ -16242,7 +17868,7 @@
   filterRow.orientation = "row";
   filterRow.alignChildren = ["fill", "center"];
   filterRow.spacing = 6;
-  var catDrop = filterRow.add("dropdownlist", undefined, CATEGORIES, { name: "category" });
+  var catDrop = filterRow.add("dropdownlist", undefined, PANEL_CATEGORIES, { name: "category" });
   catDrop.selection = 0;
   catDrop.preferredSize = [135, 25];
   var searchBox = filterRow.add("edittext", undefined, "", { name: "search" });
@@ -16261,11 +17887,13 @@
   navRow.alignChildren = ["fill", "center"];
   navRow.spacing = 6;
   var upBtn = navRow.add("button", undefined, "Up", { name: "scrollUp" });
-  upBtn.preferredSize = [70, 24];
+  upBtn.preferredSize = [56, 24];
   var downBtn = navRow.add("button", undefined, "Down", { name: "scrollDown" });
-  downBtn.preferredSize = [70, 24];
+  downBtn.preferredSize = [56, 24];
+  var favBtn = navRow.add("button", undefined, "\u2606 Fav", { name: "toggleFav" });
+  favBtn.preferredSize = [68, 24];
   var countLbl = navRow.add("statictext", undefined, "");
-  countLbl.preferredSize = [160, 22];
+  countLbl.preferredSize = [110, 22];
 
   // Selected card detailed guide summary
   var descLbl = ui.add("statictext", undefined, "", { multiline: true });
@@ -16291,7 +17919,11 @@
     var q = state.query.toLowerCase();
     for (var i = 0; i < ITEMS.length; i++) {
       var it = ITEMS[i];
-      if (state.category !== "All" && it.category !== state.category) continue;
+      if (state.category === "Favorites") {
+        if (!state.favorites[it.id]) continue;
+      } else if (state.category !== "All" && it.category !== state.category) {
+        continue;
+      }
       if (q && it.name.toLowerCase().indexOf(q) < 0 && it.desc.toLowerCase().indexOf(q) < 0) continue;
       out.push(it);
     }
@@ -16343,8 +17975,14 @@
       descLbl.text = formatItemDetails(sel);
       var fCount = (sel.schema && sel.schema.length) ? sel.schema.length : 0;
       customBtn.text = fCount > 0 ? ("Customize (" + fCount + ")") : "Info & Guide";
+      favBtn.text = state.favorites[sel.id] ? "\u2605 Fav" : "\u2606 Fav";
+      favBtn.enabled = true;
     } else {
-      descLbl.text = "No presets match your filter.";
+      descLbl.text = state.category === "Favorites"
+        ? "No favorites saved yet. Select any preset and click \u2606 Fav to star it."
+        : "No presets match your filter.";
+      favBtn.text = "\u2606 Fav";
+      favBtn.enabled = false;
     }
     countLbl.text = list.length + " presets";
     revertBtn.enabled = state.previewActive;
@@ -16373,6 +18011,9 @@
 
         drawRoundBox(g, x, y, cw, ch, bg, brd, 6);
         drawThumbnail(g, it, x + 5, y + 5, cw - 10, ch - 26);
+        if (state.favorites && state.favorites[it.id]) {
+          drawText(g, "\u2605", x + cw - 16, y + 4, [0.98, 0.75, 0.14, 1], 11);
+        }
         drawText(g, trunc(g, it.name, cw - 10, 10), x + 6, y + ch - 18, isSel ? C.accent : C.text, 10);
       }
     }
@@ -16456,6 +18097,21 @@
     var list = filteredItems();
     var m = metrics(list.length);
     state.scrollRow = Math.min(Math.max(0, m.rows - m.visible), state.scrollRow + 1);
+    redrawGallery();
+  };
+
+  favBtn.onClick = function () {
+    var list = filteredItems();
+    var sel = findSelectedItem(list);
+    if (!sel) return;
+    if (state.favorites[sel.id]) {
+      delete state.favorites[sel.id];
+    } else {
+      state.favorites[sel.id] = true;
+    }
+    savePanelFavorites(state.favorites);
+    state.scrollRow = 0;
+    updateLabels();
     redrawGallery();
   };
 

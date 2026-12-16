@@ -60,7 +60,7 @@ export async function handleRequest(req, res, subPath, fullUrl, ctx) {
   if (req.method === "POST" && subPath === "/jobs/start") {
     const body = await readJsonBody(req);
     const pipeline = String(body.pipeline || "");
-    if (!["whisper", "depth", "matting", "stems", "rife"].includes(pipeline)) {
+    if (!["whisper", "depth", "matting", "stems", "rife", "light_relight", "clean_plate", "upscale_4k"].includes(pipeline)) {
       return sendJson(res, 400, { ok: false, error: "Invalid AI pipeline." });
     }
     const job = enqueueAiJob({

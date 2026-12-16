@@ -372,6 +372,39 @@ export async function importAiJobToComp(jobId, actionOverride = "") {
       try { imp.stretch = ${Math.round(100 * (out.factor || 2))}; } catch (ignore) {}
       "Imported AI RIFE ${out.factor}x interpolated clip into active comp.";
     `;
+  } else if (job.pipeline === "light_relight") {
+    undoTitle = "AI Light-A-Video Relight";
+    const opVal = Math.max(15, Math.min(100, Number(out.intensityPct || 75)));
+    toolJs = `
+      var c = activeComp();
+      var imp = importMediaToComp(c, ${JSON.stringify(out.relitPath)}, false);
+      if (!imp) throw new Error("Failed to import AI relighting pass.");
+      fitCover(c, imp, 0);
+      imp.name = "AI Relight (" + ${JSON.stringify(out.lightDir || "Left Key")} + ")";
+      try { imp.blendingMode = BlendingMode.SCREEN; } catch (ignore) {}
+      try { safeSetValue(c, imp.transform.opacity, ${opVal}); } catch (ignore) {}
+      "Imported Light-A-Video temporal relight pass into active comp.";
+    `;
+  } else if (job.pipeline === "clean_plate") {
+    undoTitle = "AI ProPainter Clean-Plate Eraser";
+    toolJs = `
+      var c = activeComp();
+      var imp = importMediaToComp(c, ${JSON.stringify(out.cleanPlatePath)}, false);
+      if (!imp) throw new Error("Failed to import ProPainter clean-plate pass.");
+      fitCover(c, imp, 0);
+      imp.name = "AI ProPainter Clean Plate (" + ${JSON.stringify(out.targetObject || "Erased Rig")} + ")";
+      "Imported ProPainter temporal clean-plate fill into active comp.";
+    `;
+  } else if (job.pipeline === "upscale_4k") {
+    undoTitle = "AI SeedVR2 4K Upscaler";
+    toolJs = `
+      var c = activeComp();
+      var imp = importMediaToComp(c, ${JSON.stringify(out.upscaledPath)}, false);
+      if (!imp) throw new Error("Failed to import SeedVR2 4K upscaled pass.");
+      fitCover(c, imp, 0);
+      imp.name = "AI SeedVR2 " + ${Number(out.targetHeight || 1080) >= 2160 ? "'4K'" : "'2K'"} + " Restored Pass";
+      "Imported SeedVR2 restored upscale pass (" + ${Number(out.targetWidth || 1920)} + "x" + ${Number(out.targetHeight || 1080)} + ") into active comp.";
+    `;
   } else {
     throw new Error(`Unsupported pipeline import: ${job.pipeline}`);
   }

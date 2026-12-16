@@ -58,5 +58,41 @@
     "downloadUrl": "https://huggingface.co/onnx-community/rife-v4.15/resolve/main/rife_v4.15.onnx",
     "minBytes": 500000,
     "desc": "Real-time 2x/4x optical-flow frame interpolation for smooth velocity edits."
+  },
+  {
+    "id": "light_a_video_relight",
+    "name": "Light-A-Video Temporal Relighting (ONNX)",
+    "pipeline": "light_relight",
+    "filename": "light_a_video_fp16.onnx",
+    "sizeMb": 620,
+    "license": "Apache-2.0",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/briaai/Light-A-Video/resolve/main/light_a_video_fp16.onnx",
+    "minBytes": 1000000,
+    "desc": "Temporally consistent key/rim relighting from prompt direction & light angle with zero flicker."
+  },
+  {
+    "id": "propainter_cleanplate",
+    "name": "ProPainter Temporal Clean-Plate Eraser (ONNX)",
+    "pipeline": "clean_plate",
+    "filename": "propainter_flow_fp16.onnx",
+    "sizeMb": 168,
+    "license": "Apache-2.0",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/sczhou/ProPainter/resolve/main/propainter_flow_fp16.onnx",
+    "minBytes": 1000000,
+    "desc": "Temporally propagates textures across frames to cleanly erase mics, wires, rigs, or people."
+  },
+  {
+    "id": "seedvr2_4k_upscale",
+    "name": "SeedVR2 / FlashVSR 4K Diffusion Upscaler (ONNX)",
+    "pipeline": "upscale_4k",
+    "filename": "seedvr2_one_step_fp16.onnx",
+    "sizeMb": 890,
+    "license": "Apache-2.0",
+    "runtime": "ONNX Runtime",
+    "downloadUrl": "https://huggingface.co/ByteDance-Seed/SeedVR2-3B/resolve/main/seedvr2_one_step_fp16.onnx",
+    "minBytes": 1000000,
+    "desc": "One-step real-world video diffusion upscaler & deblur restoration to crisp 4K detail."
   }
 ]

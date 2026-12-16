@@ -1,22 +1,22 @@
 export async function mount(container, bridge) {
   container.innerHTML = `
     <div class="workflow-scroll">
-      <div class="media-license-note" style="margin:0 0 14px;">
+      <div class="media-license-note aigen-banner">
         <strong>Local AI Sidecar (Ephemeral Child Workers):</strong> Runs 100% locally via short-lived worker subprocesses. Every job writes artifacts to <code>temp/jobs/</code>, imports cleanly into EffectCraft, and exits so GPU/VRAM is immediately released.
       </div>
 
-      <div class="assist-card" style="margin-bottom:14px;">
+      <div class="assist-card aigen-banner">
         <div class="studio-modal-head">
           <div>
-            <h2>1-Click Model Manager (Open-Source Weights)</h2>
+            <h2>1-Click Model Manager (8 Open-Source Weights)</h2>
             <p class="insp-desc" id="aiAccelLbl">Hardware Accelerator: Detecting...</p>
           </div>
-          <label class="s-toggle-row" style="gap:6px;">
+          <label class="s-toggle-row gap-6">
             <input id="aiDryRunChk" type="checkbox" checked />
             <span>Allow Dry-Run / Synthetic Fallback if model missing</span>
           </label>
         </div>
-        <div id="aiModelsGrid" class="cap-grid" style="margin-top:8px;"></div>
+        <div id="aiModelsGrid" class="cap-grid aigen-stack-gap"></div>
       </div>
 
       <div class="recipes-grid">
@@ -41,7 +41,7 @@ export async function mount(container, bridge) {
               </select>
             </label>
             <label>Words / Cue <input id="aiWhWords" type="number" min="1" max="6" value="2" /></label>
-            <label class="s-toggle-row" style="padding-top:14px;"><input id="aiWhCutChk" type="checkbox" checked /><span>Cut Dead Silences</span></label>
+            <label class="s-toggle-row"><input id="aiWhCutChk" type="checkbox" checked /><span>Cut Dead Silences</span></label>
           </div>
           <button class="btn primary ai-run-btn" data-pipe="whisper" type="button">Run Whisper Captions Job</button>
         </div>
@@ -85,14 +85,57 @@ export async function mount(container, bridge) {
           </label>
           <button class="btn primary ai-run-btn" data-pipe="rife" type="button">Run RIFE Slow-Mo</button>
         </div>
+
+        <div class="recipe-card">
+          <h3>6. Temporal Video Relighting (Light-A-Video)</h3>
+          <p class="insp-desc">Relights subjects coherently across every frame from any studio light angle with zero flicker.</p>
+          <div class="caps-settings-grid">
+            <label>Light Angle
+              <select id="aiRelightDir">
+                <option value="Left Key">Left Key</option>
+                <option value="Right Rim">Right Rim</option>
+                <option value="Top Overhead">Top Overhead</option>
+                <option value="Radial Studio">Radial Studio</option>
+              </select>
+            </label>
+            <label>Light Tint <input id="aiRelightCol" type="color" value="#F59E0B" /></label>
+            <label>Mix % <input id="aiRelightMix" type="number" min="15" max="100" value="75" /></label>
+          </div>
+          <button class="btn primary ai-run-btn" data-pipe="light_relight" type="button">Run Light-A-Video Relight</button>
+        </div>
+
+        <div class="recipe-card">
+          <h3>7. Clean-Plate Object Eraser (ProPainter)</h3>
+          <p class="insp-desc">Erases boom mics, wires, rigs, or unwanted objects by propagating surrounding textures through time.</p>
+          <div class="caps-settings-grid">
+            <label>Object to Erase <input id="aiCleanTarget" type="text" value="Boom Mic / Wire" /></label>
+            <label>Edge Feather px <input id="aiCleanFeather" type="number" min="0" max="40" value="8" /></label>
+          </div>
+          <button class="btn primary ai-run-btn" data-pipe="clean_plate" type="button">Run ProPainter Clean Plate</button>
+        </div>
+
+        <div class="recipe-card">
+          <h3>8. Diffusion 4K Upscaler (SeedVR2)</h3>
+          <p class="insp-desc">One-step diffusion restoration upscaling noisy 720p/1080p footage to crisp 2K or 4K detail.</p>
+          <div class="caps-settings-grid">
+            <label>Target Scale
+              <select id="aiUpscaleFactor">
+                <option value="2">2x (Full HD / 2K Rescue)</option>
+                <option value="4">4x (True 4K UHD Upscale)</option>
+              </select>
+            </label>
+            <label>Detail Boost % <input id="aiUpscaleSharp" type="number" min="0" max="100" value="45" /></label>
+          </div>
+          <button class="btn primary ai-run-btn" data-pipe="upscale_4k" type="button">Run SeedVR2 4K Upscaler</button>
+        </div>
       </div>
 
-      <div class="assist-card" style="margin-top:14px;">
+      <div class="assist-card aigen-stack-gap">
         <div class="studio-modal-head">
           <h2>Worker Queue &amp; Output Log (Max 1 GPU Job)</h2>
           <button id="aiRefreshJobsBtn" class="btn secondary" type="button">Refresh Queue</button>
         </div>
-        <div id="aiJobsList" class="health-list" style="margin-top:8px;"></div>
+        <div id="aiJobsList" class="health-list aigen-stack-gap"></div>
       </div>
     </div>
   `;
@@ -107,17 +150,16 @@ export async function mount(container, bridge) {
     grid.innerHTML = "";
     for (const m of res.models || []) {
       const card = document.createElement("div");
-      card.className = "health-row";
-      card.style.flex = "1 1 280px";
+      card.className = "health-row aigen-list-card";
+      const titleClass = m.installed ? "aigen-title-ok" : "aigen-title-warn";
       card.innerHTML = `
         <div>
-          <div class="health-row-title" style="color:${m.installed ? "#86efac" : "#fde047"}">${m.name} (${m.sizeMb} MB · ${m.license})</div>
+          <div class="health-row-title ${titleClass}">${m.name} (${m.sizeMb} MB · ${m.license})</div>
           <div class="health-row-desc">${m.installed ? "Installed" : "Not Downloaded"} · ${m.desc}</div>
         </div>
       `;
       const btnBox = document.createElement("div");
-      btnBox.style.display = "flex";
-      btnBox.style.gap = "5px";
+      btnBox.className = "aigen-btn-gap";
 
       const dlBtn = document.createElement("button");
       dlBtn.className = "btn secondary";
@@ -156,15 +198,15 @@ export async function mount(container, bridge) {
       const row = document.createElement("div");
       row.className = "health-row";
       const meta = `PID ${j.pid || "-"} | ${j.progress}% | VRAM Released: ${j.vramReleased ? "YES" : "NO"}`;
+      const statusCls = j.status === "completed" ? "aigen-title-ok" : j.status === "failed" ? "aigen-title-bad" : "aigen-title-run";
       row.innerHTML = `
         <div>
-          <div class="health-row-title" style="color:${j.status === "completed" ? "#86efac" : j.status === "failed" ? "#f87171" : "#38bdf8"}">${j.pipeline.toUpperCase()} · ${j.status} (${meta})</div>
+          <div class="health-row-title ${statusCls}">${j.pipeline.toUpperCase()} · ${j.status} (${meta})</div>
           <div class="health-row-desc">${j.message || ""}</div>
         </div>
       `;
       const acts = document.createElement("div");
-      acts.style.display = "flex";
-      acts.style.gap = "5px";
+      acts.className = "aigen-btn-gap";
 
       if (j.status === "running" || j.status === "queued") {
         const cBtn = document.createElement("button");
@@ -221,6 +263,22 @@ export async function mount(container, bridge) {
         params = { targetBpm: Number(document.getElementById("aiStemBpm")?.value || 128) };
       } else if (pipe === "rife") {
         params = { factor: Number(document.getElementById("aiRifeFactor")?.value || 2) };
+      } else if (pipe === "light_relight") {
+        params = {
+          lightDir: document.getElementById("aiRelightDir")?.value || "Left Key",
+          tintColor: document.getElementById("aiRelightCol")?.value || "#F59E0B",
+          intensityPct: Number(document.getElementById("aiRelightMix")?.value || 75)
+        };
+      } else if (pipe === "clean_plate") {
+        params = {
+          targetObject: document.getElementById("aiCleanTarget")?.value || "Boom Mic / Wire",
+          featherPx: Number(document.getElementById("aiCleanFeather")?.value || 8)
+        };
+      } else if (pipe === "upscale_4k") {
+        params = {
+          scaleFactor: Number(document.getElementById("aiUpscaleFactor")?.value || 2),
+          sharpenPct: Number(document.getElementById("aiUpscaleSharp")?.value || 45)
+        };
       }
       const d = await bridge.postJson("/api/modules/ai-sidecar/jobs/start", { pipeline: pipe, params, dryRun });
       bridge.setStatus(d.ok ? `Started ${pipe} worker (${d.job?.id}).` : (d.error || "Failed to start worker."), !d.ok);

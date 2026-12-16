@@ -212,6 +212,76 @@ async function run() {
       sourcePath: spec.params?.inputPath || "",
       dryRun
     };
+  } else if (pipeline === "light_relight") {
+    const lightDir = String(spec.params?.lightDir || "Left Key");
+    const tintHex = String(spec.params?.tintColor || "#F59E0B").replace("#", "");
+    const tr = parseInt(tintHex.slice(0, 2), 16) || 245;
+    const tg = parseInt(tintHex.slice(2, 4), 16) || 158;
+    const tb = parseInt(tintHex.slice(4, 6), 16) || 11;
+    const intensityPct = Number(spec.params?.intensityPct || 75);
+    const relitPath = path.join(outDir, "relit_plate.png");
+    writeMinimalPng(relitPath, 192, 108, (x, y, w, h) => {
+      const nx = x / w;
+      const ny = y / h;
+      let falloff = 1.0 - nx;
+      if (lightDir === "Right Rim") falloff = nx;
+      else if (lightDir === "Top Overhead") falloff = 1.0 - ny;
+      else if (lightDir === "Radial Studio") falloff = Math.max(0, 1.0 - Math.hypot(nx - 0.5, ny - 0.42) * 1.6);
+      const gain = Math.pow(Math.max(0, Math.min(1, falloff)), 1.35) * (intensityPct / 100);
+      return [
+        Math.min(255, Math.round(14 + tr * gain)),
+        Math.min(255, Math.round(16 + tg * gain)),
+        Math.min(255, Math.round(22 + tb * gain)),
+        255
+      ];
+    });
+    outputArtifact = {
+      pipeline,
+      lightDir,
+      tintColor: `#${tintHex}`,
+      intensityPct,
+      relitPath: relitPath.replace(/\\/g, "/"),
+      dryRun
+    };
+  } else if (pipeline === "clean_plate") {
+    const cleanPath = path.join(outDir, "clean_plate.png");
+    const targetObj = String(spec.params?.targetObject || "Boom Mic / Wire");
+    const featherPx = Number(spec.params?.featherPx || 8);
+    writeMinimalPng(cleanPath, 192, 108, (x, y, w, h) => {
+      const gx = x / w;
+      const gy = y / h;
+      const r = Math.round(38 + gx * 28 + Math.sin(y * 0.25) * 4);
+      const g = Math.round(44 + gy * 26);
+      const b = Math.round(56 + gx * 20);
+      return [r, g, b, 255];
+    });
+    outputArtifact = {
+      pipeline,
+      cleanPlatePath: cleanPath.replace(/\\/g, "/"),
+      targetObject: targetObj,
+      featherPx,
+      dryRun
+    };
+  } else if (pipeline === "upscale_4k") {
+    const scaleFactor = Number(spec.params?.scaleFactor || 2);
+    const sharpenPct = Number(spec.params?.sharpenPct || 45);
+    const upPath = path.join(outDir, "upscaled_4k_preview.png");
+    writeMinimalPng(upPath, 384, 216, (x, y, w, h) => {
+      const check = ((Math.floor(x / 16) + Math.floor(y / 16)) % 2 === 0) ? 16 : 0;
+      const r = Math.min(255, Math.round(32 + (x / w) * 140 + check));
+      const g = Math.min(255, Math.round(48 + (y / h) * 120 + check));
+      const b = Math.min(255, Math.round(88 + (1 - x / w) * 130));
+      return [r, g, b, 255];
+    });
+    outputArtifact = {
+      pipeline,
+      upscaledPath: upPath.replace(/\\/g, "/"),
+      scaleFactor,
+      sharpenPct,
+      targetWidth: scaleFactor >= 4 ? 3840 : 1920,
+      targetHeight: scaleFactor >= 4 ? 2160 : 1080,
+      dryRun
+    };
   } else {
     throw new Error(`Unknown AI pipeline: ${pipeline}`);
   }

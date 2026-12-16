@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.heat-haze-refract",
+  "name": "Convective Heat Haze & Exhaust Shimmer",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Rising multi-octave curl-noise heat shimmer for jet exhaust, desert horizons, fireballs & energy blasts.",
+  "params": [
+    {"id": "strength", "name": "Haze Strength", "type": "slider", "default": 38, "min": 0, "max": 100, "decimals": 1},
+    {"id": "turb_scale", "name": "Turbulence Scale", "type": "slider", "default": 100, "min": 20, "max": 250, "decimals": 1},
+    {"id": "rise_speed", "name": "Rise Speed", "type": "slider", "default": 100, "min": 0, "max": 300, "decimals": 1},
+    {"id": "mask_start", "name": "Vertical Mask Start %", "type": "slider", "default": 15, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mirage", "name": "Chroma Mirage %", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "warmth", "name": "Warmth Tint", "type": "slider", "default": 22, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

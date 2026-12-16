@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.energy-shield-hex",
+  "name": "Sci-Fi Hexagonal Force Field & Impact Ripple",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Translucent hexagonal sci-fi Fresnel energy dome with expanding impact ripple wave & bright hexagonal cell flare.",
+  "params": [
+    {"id": "opacity", "name": "Shield Opacity %", "type": "slider", "default": 72, "min": 0, "max": 100, "decimals": 1},
+    {"id": "impact_prog", "name": "Impact Progress %", "type": "slider", "default": 38, "min": 0, "max": 100, "decimals": 1},
+    {"id": "impact_x", "name": "Impact X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "impact_y", "name": "Impact Y %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "hex_scale", "name": "Hex Scale", "type": "slider", "default": 100, "min": 20, "max": 250, "decimals": 1},
+    {"id": "fresnel", "name": "Fresnel Edge Glow %", "type": "slider", "default": 80, "min": 0, "max": 150, "decimals": 1},
+    {"id": "color", "name": "Shield Color", "type": "color", "default": [0.18, 0.72, 1.0, 1.0]},
+    {"id": "comp_mode", "name": "Composite Mode", "type": "popup", "options": ["Screen Over Footage", "Shield Only (Alpha)"], "default": 0}
+  ]
+}

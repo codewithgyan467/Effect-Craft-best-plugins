@@ -779,5 +779,71 @@
     "desc": "Gentle steady rain patter and misty wind bed for Rain, Snow, & Atmospheric Mist layers.",
     "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_rain_ambience.wav",
     "audioUrl": "/api/sfx/file?name=sfx_vfx_rain_ambience.wav"
+  },
+  {
+    "id": "sfx_vfx_portal_sparks",
+    "file": "sfx_vfx_portal_sparks.wav",
+    "name": "Spark Portal Ignite & Swirling Hum",
+    "category": "VFX & Glow",
+    "durationSec": 1.25,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Swirling fiery portal ignition with crackling tangential spark pops — Matches: Blockbuster Spark Portal Ring.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_portal_sparks.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_portal_sparks.wav"
+  },
+  {
+    "id": "sfx_vfx_shield_impact",
+    "file": "sfx_vfx_shield_impact.wav",
+    "name": "Sci-Fi Energy Shield Deflect Pulse",
+    "category": "VFX & Glow",
+    "durationSec": 0.75,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Resonant sci-fi hexagonal force-field deflect chime & harmonic shimmer — Matches: Hexagonal Force Field.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_shield_impact.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_shield_impact.wav"
+  },
+  {
+    "id": "sfx_vfx_ash_whoosh",
+    "file": "sfx_vfx_ash_whoosh.wav",
+    "name": "Granular Ash Wind Disintegration",
+    "category": "VFX & Glow",
+    "durationSec": 1.3,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Wind-swept sandy ash scatter & shimmering ember crumble — Matches: Directional Ash Disintegration.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_ash_whoosh.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_ash_whoosh.wav"
+  },
+  {
+    "id": "sfx_vfx_muzzle_shot",
+    "file": "sfx_vfx_muzzle_shot.wav",
+    "name": "Ballistic Muzzle Crack & Tail",
+    "category": "Whoosh & Impact",
+    "durationSec": 0.68,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Crisp high-transient ballistic crack into heavy action tail — Matches: Ballistic Muzzle Flash Pro.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_vfx_muzzle_shot.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_vfx_muzzle_shot.wav"
+  },
+  {
+    "id": "sfx_brand_fizz_pour",
+    "file": "sfx_brand_fizz_pour.wav",
+    "name": "Bottle Pop & Cold Carbonation Fizz",
+    "category": "Camera & Tech",
+    "durationSec": 1.1,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Crisp cap pop followed by sparkling cold soda bubbles — Matches: Macro Beverage Condensation & Coca-Cola Packshot.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_brand_fizz_pour.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_brand_fizz_pour.wav"
+  },
+  {
+    "id": "sfx_brand_crunch_hit",
+    "file": "sfx_brand_crunch_hit.wav",
+    "name": "Commercial Snack Crunch & Pop",
+    "category": "Meme & Comedy",
+    "durationSec": 0.58,
+    "license": "CC0 (Procedural Studio Synth)",
+    "desc": "Crisp multi-snap potato chip crunch into bright brand pop — Matches: Lay's High-Speed Snack Burst Ad.",
+    "localPath": "E:/after effects plugins/assets/sfx/sfx_brand_crunch_hit.wav",
+    "audioUrl": "/api/sfx/file?name=sfx_brand_crunch_hit.wav"
   }
 ]

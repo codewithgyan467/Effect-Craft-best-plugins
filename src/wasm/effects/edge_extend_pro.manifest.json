@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.edge-extend-pro",
+  "name": "Nuke-Style EdgeExtend Halo Remover",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Pushes clean interior foreground RGB colors outward into semi-transparent fringe edges to remove cutout halos cleanly.",
+  "params": [
+    {"id": "radius", "name": "Extend Radius px", "type": "slider", "default": 6, "min": 1, "max": 28, "decimals": 1},
+    {"id": "edge_thresh", "name": "Edge Threshold", "type": "slider", "default": 45, "min": 5, "max": 95, "decimals": 1},
+    {"id": "preserve_core", "name": "Preserve Core %", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1},
+    {"id": "softness", "name": "Softness", "type": "slider", "default": 40, "min": 0, "max": 100, "decimals": 1},
+    {"id": "despill", "name": "Pre-Despill %", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

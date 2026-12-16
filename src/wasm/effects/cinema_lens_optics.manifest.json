@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.cinema-lens-optics",
+  "name": "Cinema Anamorphic Glass & Lens Distortion",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Barrel/pincushion lens curvature, radial edge chroma & coma softness, anamorphic vignette & breathing scale compensation.",
+  "params": [
+    {"id": "profile", "name": "Lens Profile", "type": "popup", "options": ["Anamorphic 2x", "Vintage Cooke", "Wide 18mm"], "default": 0},
+    {"id": "distortion", "name": "Distortion", "type": "slider", "default": 14, "min": -50, "max": 50, "decimals": 1},
+    {"id": "chroma", "name": "Edge Chroma %", "type": "slider", "default": 26, "min": 0, "max": 100, "decimals": 1},
+    {"id": "coma", "name": "Edge Coma Softness", "type": "slider", "default": 30, "min": 0, "max": 100, "decimals": 1},
+    {"id": "vignette", "name": "Optical Vignette", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "breathing", "name": "Focus Breathing %", "type": "slider", "default": 3, "min": -15, "max": 15, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

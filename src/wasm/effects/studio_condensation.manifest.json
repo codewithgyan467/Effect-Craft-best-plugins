@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.studio-condensation",
+  "name": "Macro Beverage Condensation & Glossy Sweep",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Refractive macro water droplets, cold condensation mist & travelling commercial softbox gloss sweep for Coca-Cola / product packshots.",
+  "params": [
+    {"id": "density", "name": "Droplet Density %", "type": "slider", "default": 58, "min": 0, "max": 100, "decimals": 1},
+    {"id": "size", "name": "Droplet Size", "type": "slider", "default": 100, "min": 20, "max": 220, "decimals": 1},
+    {"id": "mist", "name": "Cold Mist Haze %", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "sweep_pos", "name": "Softbox Sweep Pos %", "type": "slider", "default": 45, "min": -20, "max": 120, "decimals": 1},
+    {"id": "gloss", "name": "Specular Gloss %", "type": "slider", "default": 72, "min": 0, "max": 150, "decimals": 1},
+    {"id": "slide_spd", "name": "Slide Speed", "type": "slider", "default": 65, "min": 0, "max": 200, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

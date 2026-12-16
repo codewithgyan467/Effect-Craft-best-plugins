@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.sling-portal",
+  "name": "Blockbuster Spark & Energy Portal Ring",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Rotating molten spark ring with tangential arc streaks, white-hot inner rim & interior portal swirl distortion.",
+  "params": [
+    {"id": "open_pct", "name": "Portal Open %", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1},
+    {"id": "cx", "name": "Center X %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "cy", "name": "Center Y %", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "radius", "name": "Portal Radius %", "type": "slider", "default": 32, "min": 5, "max": 80, "decimals": 1},
+    {"id": "spin", "name": "Spin Speed", "type": "slider", "default": 120, "min": -300, "max": 300, "decimals": 1},
+    {"id": "sparks", "name": "Spark Density", "type": "slider", "default": 75, "min": 0, "max": 100, "decimals": 1},
+    {"id": "color", "name": "Core Color", "type": "color", "default": [1.0, 0.52, 0.08, 1.0]},
+    {"id": "comp_mode", "name": "Composite Mode", "type": "popup", "options": ["Screen Over Footage", "Portal Sparks Only"], "default": 0}
+  ]
+}

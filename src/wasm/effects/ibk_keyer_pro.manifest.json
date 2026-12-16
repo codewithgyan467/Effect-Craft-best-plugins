@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.ibk-keyer-pro",
+  "name": "IBK Image-Based Hair & Glass Keyer",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Dynamic chroma-difference keyer built for green/blue screens preserving fine hair strands, glass & motion blur with auto-despill.",
+  "params": [
+    {"id": "screen_color", "name": "Screen Color", "type": "popup", "options": ["Green Screen", "Blue Screen"], "default": 0},
+    {"id": "threshold", "name": "Key Threshold", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "balance", "name": "Screen Balance", "type": "slider", "default": 50, "min": 0, "max": 100, "decimals": 1},
+    {"id": "hair_detail", "name": "Hair Detail Preserve %", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1},
+    {"id": "despill", "name": "Despill Strength %", "type": "slider", "default": 90, "min": 0, "max": 100, "decimals": 1},
+    {"id": "alpha_clean", "name": "Alpha Clean Black/White", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "view_mode", "name": "View Mode", "type": "popup", "options": ["Final Result", "Alpha Matte"], "default": 0}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.dust-disintegration",
+  "name": "Directional Ash & Ember Disintegration",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Directional wind-swept particle disintegration turning foreground silhouettes & titles into drifting ash specks & glowing embers.",
+  "params": [
+    {"id": "progress", "name": "Dissolve Progress %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "wind_angle", "name": "Wind Angle", "type": "angle", "default": -22},
+    {"id": "grain_size", "name": "Ash Grain Size", "type": "slider", "default": 80, "min": 15, "max": 200, "decimals": 1},
+    {"id": "drift_px", "name": "Drift Distance px", "type": "slider", "default": 120, "min": 10, "max": 320, "decimals": 1},
+    {"id": "ember_glow", "name": "Ember Edge Glow %", "type": "slider", "default": 85, "min": 0, "max": 150, "decimals": 1},
+    {"id": "ember_col", "name": "Ember Color", "type": "color", "default": [1.0, 0.42, 0.08, 1.0]},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 42, "min": 1, "max": 999, "decimals": 0}
+  ]
+}

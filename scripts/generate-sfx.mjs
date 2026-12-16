@@ -1217,6 +1217,104 @@ const PACKS = [
       const env = Math.min(1, p / 0.08) * Math.min(1, (1 - p) / 0.12);
       return { s: (nlp * 0.52 * windSwell + hp * 0.16 + drop) * env * 0.82, lp: nlp };
     })
+  },
+  {
+    id: "sfx_vfx_portal_sparks",
+    file: "sfx_vfx_portal_sparks.wav",
+    name: "Spark Portal Ignite & Swirling Hum",
+    cat: "VFX & Glow",
+    dur: 1.25,
+    desc: "Swirling fiery portal ignition with crackling tangential spark pops — Matches: Blockbuster Spark Portal Ring.",
+    synth: () => synthBuffer(1.25, ({ t, p, noise, prev, lp }) => {
+      const hp = noise - prev * 0.72;
+      const nlp = lp + 0.12 * (noise - lp);
+      const swirl = (0.55 + 0.45 * Math.sin(2 * Math.PI * (3.2 + p * 4.0) * t));
+      const spark = Math.abs(noise) > 0.945 ? hp * 0.78 : 0;
+      const hum = Math.sin(2 * Math.PI * (110 + 40 * p) * t) * 0.22 * swirl;
+      const env = Math.min(1, p / 0.10) * (1 - Math.pow(p, 5));
+      return { s: (nlp * 0.58 * swirl + hum + spark) * env * 0.9, lp: nlp };
+    })
+  },
+  {
+    id: "sfx_vfx_shield_impact",
+    file: "sfx_vfx_shield_impact.wav",
+    name: "Sci-Fi Energy Shield Deflect Pulse",
+    cat: "VFX & Glow",
+    dur: 0.75,
+    desc: "Resonant sci-fi hexagonal force-field deflect chime & harmonic shimmer — Matches: Hexagonal Force Field.",
+    synth: () => synthBuffer(0.75, ({ t, p, noise }) => {
+      const pulse = Math.sin(2 * Math.PI * (180 + 380 * Math.exp(-t * 14)) * t) * Math.exp(-t * 6.5);
+      const shimmer = (Math.sin(2 * Math.PI * 1120 * t) * 0.25 + Math.sin(2 * Math.PI * 1680 * t) * 0.18) * Math.exp(-t * 4.8);
+      const snap = noise * Math.exp(-t * 50) * 0.45;
+      return (pulse * 0.7 + shimmer + snap) * (1 - Math.pow(p, 6)) * 0.88;
+    })
+  },
+  {
+    id: "sfx_vfx_ash_whoosh",
+    file: "sfx_vfx_ash_whoosh.wav",
+    name: "Granular Ash Wind Disintegration",
+    cat: "VFX & Glow",
+    dur: 1.30,
+    desc: "Wind-swept sandy ash scatter & shimmering ember crumble — Matches: Directional Ash Disintegration.",
+    synth: () => synthBuffer(1.30, ({ t, p, noise, prev, lp }) => {
+      const hp = noise - prev * 0.8;
+      const nlp = lp + 0.08 * (noise - lp);
+      const grain = Math.abs(noise) > 0.92 ? hp * 0.55 : hp * 0.14;
+      const wind = nlp * (0.65 + 0.45 * Math.sin(Math.PI * p));
+      const env = Math.sin(Math.PI * Math.pow(p, 0.85)) * (1 - Math.pow(p, 6));
+      return { s: (wind + grain * (0.4 + 0.6 * p)) * env * 0.9, lp: nlp };
+    })
+  },
+  {
+    id: "sfx_vfx_muzzle_shot",
+    file: "sfx_vfx_muzzle_shot.wav",
+    name: "Ballistic Muzzle Crack & Tail",
+    cat: "Whoosh & Impact",
+    dur: 0.68,
+    desc: "Crisp high-transient ballistic crack into heavy action tail — Matches: Ballistic Muzzle Flash Pro.",
+    synth: () => {
+      let ph = 0;
+      return synthBuffer(0.68, ({ t, p, noise, prev, lp }) => {
+        const f = 55 + 260 * Math.exp(-t * 36);
+        ph += (2 * Math.PI * f) / SR;
+        const hp = noise - prev * 0.65;
+        const nlp = lp + 0.07 * (noise - lp);
+        const crack = hp * Math.exp(-t * 48) * 0.95;
+        const punch = Math.sin(ph) * Math.exp(-t * 14) * 0.82;
+        const tail = nlp * Math.exp(-t * 4.2) * 0.55;
+        return { s: (crack + punch + tail) * (1 - Math.pow(p, 6)) * 0.95, lp: nlp };
+      });
+    }
+  },
+  {
+    id: "sfx_brand_fizz_pour",
+    file: "sfx_brand_fizz_pour.wav",
+    name: "Bottle Pop & Cold Carbonation Fizz",
+    cat: "Camera & Tech",
+    dur: 1.10,
+    desc: "Crisp cap pop followed by sparkling cold soda bubbles — Matches: Macro Beverage Condensation & Coca-Cola Packshot.",
+    synth: () => synthBuffer(1.10, ({ t, p, noise, prev }) => {
+      const hp = noise - prev * 0.92;
+      const capPop = t < 0.08 ? Math.sin(2 * Math.PI * (240 + 480 * Math.exp(-t * 60)) * t) * Math.exp(-t * 45) * 0.85 : 0;
+      const fizzEnv = t > 0.05 ? Math.sin(Math.PI * ((t - 0.05) / 1.05)) : 0;
+      const bubble = Math.abs(noise) > 0.93 ? Math.sin(2 * Math.PI * (1800 + (noise * 1200)) * t) * 0.25 : 0;
+      return (capPop + (hp * 0.36 + bubble) * fizzEnv) * (1 - Math.pow(p, 6)) * 0.88;
+    })
+  },
+  {
+    id: "sfx_brand_crunch_hit",
+    file: "sfx_brand_crunch_hit.wav",
+    name: "Commercial Snack Crunch & Pop",
+    cat: "Meme & Comedy",
+    dur: 0.58,
+    desc: "Crisp multi-snap potato chip crunch into bright brand pop — Matches: Lay's High-Speed Snack Burst Ad.",
+    synth: () => synthBuffer(0.58, ({ t, p, noise, prev }) => {
+      const hp = noise - prev * 0.85;
+      const bite1 = t < 0.22 ? hp * Math.pow(Math.max(0, Math.sin(t * 95)), 2) * Math.exp(-t * 7) : 0;
+      const bite2 = (t >= 0.14 && t < 0.38) ? hp * Math.pow(Math.max(0, Math.sin((t - 0.14) * 115)), 2) * Math.exp(-(t - 0.14) * 8) : 0;
+      const ding = t >= 0.28 ? Math.sin(2 * Math.PI * 1320 * (t - 0.28)) * Math.exp(-(t - 0.28) * 14) * 0.35 : 0;
+      return (bite1 * 0.85 + bite2 * 0.9 + ding) * (1 - Math.pow(p, 5)) * 0.9;
+    })
   }
 ];
 

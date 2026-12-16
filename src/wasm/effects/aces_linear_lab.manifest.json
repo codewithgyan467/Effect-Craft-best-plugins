@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "ecfx.aces-linear-lab",
+  "name": "ACES 2.0 Linear Light Cinema Lab",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Scene-referred linear light exposure, contrast pivot, AP1 gamut compression & ACES 2.0 / Filmic highlight roll-off.",
+  "params": [
+    {"id": "transfer", "name": "Input Transfer", "type": "popup", "options": ["Rec709", "Log-C", "S-Log3"], "default": 0},
+    {"id": "ev", "name": "Exposure EV", "type": "slider", "default": 0.15, "min": -4.0, "max": 4.0, "decimals": 2},
+    {"id": "contrast", "name": "Linear Contrast", "type": "slider", "default": 1.08, "min": 0.4, "max": 2.2, "decimals": 2},
+    {"id": "hl_rolloff", "name": "Highlight Roll-Off %", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "sat_pres", "name": "Saturation Preserve %", "type": "slider", "default": 82, "min": 0, "max": 100, "decimals": 1},
+    {"id": "tonemap", "name": "Output Tone Map", "type": "popup", "options": ["ACES 2.0", "Filmic", "Neutral"], "default": 0},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

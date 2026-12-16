@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.muzzle-flash-pro",
+  "name": "Ballistic Muzzle Flash & Interactive Light Spill",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Multi-lobe directional gunfire muzzle flash, propellant smoke puff & realistic warm interactive light spill onto the scene.",
+  "params": [
+    {"id": "trigger", "name": "Flash Trigger %", "type": "slider", "default": 65, "min": 0, "max": 100, "decimals": 1},
+    {"id": "ox", "name": "Origin X %", "type": "slider", "default": 62, "min": 0, "max": 100, "decimals": 1},
+    {"id": "oy", "name": "Origin Y %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "angle", "name": "Barrel Angle", "type": "angle", "default": 0},
+    {"id": "flash_scale", "name": "Flash Scale %", "type": "slider", "default": 95, "min": 10, "max": 250, "decimals": 1},
+    {"id": "light_spill", "name": "Room Light Spill %", "type": "slider", "default": 80, "min": 0, "max": 150, "decimals": 1},
+    {"id": "smoke", "name": "Smoke Puff %", "type": "slider", "default": 55, "min": 0, "max": 100, "decimals": 1},
+    {"id": "tint", "name": "Flash Tint", "type": "color", "default": [1.0, 0.68, 0.25, 1.0]}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.imax-emulsion-65mm",
+  "name": "65mm IMAX Film Emulsion & Hazeltine Lab",
+  "category": "Cinematography",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Large-format 65mm film print emulation with independent RGB dye-cloud grain, MTF optical softness, halation & Hazeltine printer lights.",
+  "params": [
+    {"id": "stock", "name": "Film Stock", "type": "popup", "options": ["65mm Daylight", "65mm Tungsten", "35mm Archival"], "default": 0},
+    {"id": "grain", "name": "Grain Strength %", "type": "slider", "default": 28, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mtf", "name": "Optical MTF Softness", "type": "slider", "default": 20, "min": 0, "max": 100, "decimals": 1},
+    {"id": "halation", "name": "Halation Glow %", "type": "slider", "default": 32, "min": 0, "max": 100, "decimals": 1},
+    {"id": "haz_r", "name": "Hazeltine Red", "type": "slider", "default": 4, "min": -50, "max": 50, "decimals": 1},
+    {"id": "haz_g", "name": "Hazeltine Green", "type": "slider", "default": 0, "min": -50, "max": 50, "decimals": 1},
+    {"id": "haz_b", "name": "Hazeltine Blue", "type": "slider", "default": -4, "min": -50, "max": 50, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

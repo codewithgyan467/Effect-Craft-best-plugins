@@ -45,12 +45,15 @@ const state = {
   rotoSeedX: 50,
   rotoSeedY: 50,
   easyMode: true,
+  guideGroup: "all",
+  guideQuery: "",
   busyAction: false,
   modulesPayload: null,
   loadedModules: {}
 };
 
 const el = {
+  viewGuideBtn: document.getElementById("viewGuideBtn"),
   viewPresetsBtn: document.getElementById("viewPresetsBtn"),
   viewRecipesBtn: document.getElementById("viewRecipesBtn"),
   viewRhythmBtn: document.getElementById("viewRhythmBtn"),
@@ -64,6 +67,7 @@ const el = {
   brandKitToggleBtn: document.getElementById("brandKitToggleBtn"),
   autoSfxBtn: document.getElementById("autoSfxBtn"),
   toolsToggleBtn: document.getElementById("toolsToggleBtn"),
+  kidsGuideView: document.getElementById("kidsGuideView"),
   presetsView: document.getElementById("presetsView"),
   recipesView: document.getElementById("recipesView"),
   rhythmView: document.getElementById("rhythmView"),
@@ -475,7 +479,7 @@ function renderCustomForm(item) {
     moreBtn.onclick = () => {
       state.easyMode = false;
       if (el.easyModeBtn) el.easyModeBtn.textContent = "Mode: Pro";
-      renderCustomForm(item);
+      selectItem(item);
     };
     el.customDynamicFields.appendChild(moreBtn);
   }
@@ -515,18 +519,51 @@ function updatePinnedUi() {
   }
 }
 
+function syncInspectorModeVisibility() {
+  const scopesBox = document.getElementById("scopesBox");
+  if (scopesBox) {
+    scopesBox.classList.toggle("hidden", state.easyMode);
+  }
+}
+
 function selectItem(item, livePng = null) {
   state.selected = item;
   el.inspCat.textContent = item.category;
   el.inspRole.textContent = roleLabel(item);
   el.inspTitle.textContent = item.name;
-  el.inspDesc.textContent = item.desc;
+  el.inspDesc.textContent = state.easyMode && typeof window.cleanTechJargonForKid === "function"
+    ? window.cleanTechJargonForKid(item.desc)
+    : item.desc;
 
   const g = item.guide || {};
-  el.guideSummary.textContent = g.summary || item.desc || "—";
-  el.guideLayers.textContent = g.layersInfo || "Applies cleanly to selected composition or layer.";
-  el.guideHow.textContent = g.howToUse || "Adjust customizer parameters below, then click Preview or Apply.";
-  el.guideTip.textContent = g.proTip || "Stack multiple presets in sequence inside EffectCraft.";
+  const boxTitle = document.getElementById("guideBoxTitle");
+  const k1 = document.getElementById("guideKey1");
+  const k2 = document.getElementById("guideKey2");
+  const k3 = document.getElementById("guideKey3");
+  const k4 = document.getElementById("guideKey4");
+
+  if (state.easyMode && typeof window.explainPresetLikeKid === "function") {
+    const kid = window.explainPresetLikeKid(item);
+    if (boxTitle) boxTitle.textContent = "Simple Guide (In Kid Words)";
+    if (k1) k1.textContent = "What It Is";
+    if (k2) k2.textContent = "Used For";
+    if (k3) k3.textContent = "Do This (1-2-3)";
+    if (k4) k4.textContent = "Easy Trick";
+    el.guideSummary.textContent = kid.summary;
+    el.guideLayers.textContent = kid.usedFor;
+    el.guideHow.textContent = kid.howTo;
+    el.guideTip.textContent = kid.tip;
+  } else {
+    if (boxTitle) boxTitle.textContent = "Detailed Breakdown & Creator Guide";
+    if (k1) k1.textContent = "What It Does";
+    if (k2) k2.textContent = "Builds / Layers";
+    if (k3) k3.textContent = "How To Customize";
+    if (k4) k4.textContent = "Creator Pro Tip";
+    el.guideSummary.textContent = g.summary || item.desc || "—";
+    el.guideLayers.textContent = g.layersInfo || "Applies cleanly to selected composition or layer.";
+    el.guideHow.textContent = g.howToUse || "Adjust customizer parameters below, then click Sneak Peek or Put On My Video.";
+    el.guideTip.textContent = g.proTip || "Stack multiple presets in sequence inside EffectCraft.";
+  }
 
   if (livePng) {
     el.previewBefore.src = `data:image/png;base64,${livePng.beforePng}`;
@@ -535,6 +572,7 @@ function selectItem(item, livePng = null) {
     el.previewBefore.src = item.beforeFrame || "/previews/_baseline.png";
     el.previewAfter.src = item.frames[2] || item.frames[0];
   }
+  syncInspectorModeVisibility();
   scheduleRenderScopes();
 
   renderCustomForm(item);
@@ -652,7 +690,30 @@ function renderRecentStrip() {
   host.appendChild(listRow);
 }
 
+function renderCategoryExplainBanner() {
+  const banner = document.getElementById("catExplainBanner");
+  if (!banner) return;
+  const notes = window.KIDS_CATEGORY_NOTES || {};
+  const activeKey = state.listFilter === "favorites"
+    ? "Favorites"
+    : state.listFilter === "recent"
+      ? "Recent"
+      : state.category;
+  const text = notes[activeKey] || notes.All || "";
+  if (!text) {
+    banner.classList.add("hidden");
+    return;
+  }
+  banner.classList.remove("hidden");
+  banner.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = `${activeKey}: `;
+  banner.appendChild(strong);
+  banner.appendChild(document.createTextNode(text));
+}
+
 function renderTabs() {
+  renderCategoryExplainBanner();
   el.catTabs.innerHTML = "";
   for (const cat of CATEGORIES) {
     const cnt = cat === "All"
@@ -1007,8 +1068,8 @@ function renderModulesNav() {
   if (modBtn) {
     const portTag = state.modulesPayload?.controlPort || 9877;
     modBtn.textContent = portTag === 9878
-      ? `Modules (${activeMods.length}) :9878`
-      : `Modules (${activeMods.length})`;
+      ? `Extra Tools (${activeMods.length}) :9878`
+      : `Extra Tools (${activeMods.length})`;
   }
   if (!navHost) return;
   navHost.innerHTML = "";
@@ -1199,10 +1260,114 @@ async function openLazyModuleView(mod) {
   }
 }
 
+function renderKidsGuide() {
+  const grid = document.getElementById("kidsGuideGrid");
+  if (!grid) return;
+  const items = Array.isArray(window.KIDS_GUIDE_DATA) ? window.KIDS_GUIDE_DATA : [];
+  const q = state.guideQuery.trim().toLowerCase();
+  const list = items.filter((it) => {
+    if (state.guideGroup !== "all" && it.group !== state.guideGroup) return false;
+    if (q) {
+      const hay = `${it.title} ${it.badge} ${it.likeIm4} ${it.usedFor} ${(it.steps || []).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  grid.innerHTML = "";
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="insp-desc">No guide cards match "${q}". Try words like glow, camera, photo, LUT, sound, captions, or export.</div>`;
+    return;
+  }
+
+  for (const cardData of list) {
+    const card = document.createElement("div");
+    card.className = "kid-card";
+
+    const head = document.createElement("div");
+    head.className = "kid-card-head";
+    const badge = document.createElement("span");
+    badge.className = "kid-badge";
+    badge.textContent = cardData.badge || cardData.group;
+    head.appendChild(badge);
+    card.appendChild(head);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = cardData.title;
+    card.appendChild(h3);
+
+    const b1 = document.createElement("div");
+    b1.className = "kid-block";
+    b1.innerHTML = `<span class="kid-block-lbl">What Is This? (In Kid Words)</span>`;
+    b1.appendChild(document.createTextNode(cardData.likeIm4));
+    card.appendChild(b1);
+
+    const b2 = document.createElement("div");
+    b2.className = "kid-block";
+    b2.innerHTML = `<span class="kid-block-lbl">What Is It Used For?</span>`;
+    b2.appendChild(document.createTextNode(cardData.usedFor));
+    card.appendChild(b2);
+
+    if (Array.isArray(cardData.steps) && cardData.steps.length > 0) {
+      const b3 = document.createElement("div");
+      b3.className = "kid-block";
+      b3.innerHTML = `<span class="kid-block-lbl">How To Use It (Step By Step)</span>`;
+      const ul = document.createElement("div");
+      ul.className = "kid-steps-list";
+      for (const st of cardData.steps) {
+        const line = document.createElement("div");
+        line.textContent = st;
+        ul.appendChild(line);
+      }
+      b3.appendChild(ul);
+      card.appendChild(b3);
+    }
+
+    if (cardData.action) {
+      const foot = document.createElement("div");
+      foot.className = "kid-card-foot";
+      const goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "btn primary-outline";
+      goBtn.textContent = `${cardData.action.label} ->`;
+      goBtn.onclick = () => {
+        if (cardData.action.view) switchView(cardData.action.view);
+        if (cardData.action.clickId) {
+          const targetEl = document.getElementById(cardData.action.clickId);
+          if (targetEl) targetEl.click();
+        }
+      };
+      foot.appendChild(goBtn);
+      card.appendChild(foot);
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+function wireKidsGuide() {
+  const searchEl = document.getElementById("kidsGuideSearch");
+  document.querySelectorAll(".kg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".kg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.guideGroup = btn.dataset.group || "all";
+      renderKidsGuide();
+    });
+  });
+  if (searchEl) {
+    searchEl.oninput = () => {
+      state.guideQuery = searchEl.value || "";
+      renderKidsGuide();
+    };
+  }
+}
+
 // === Multi-Workspace View Switcher ===
 function switchView(view) {
   state.view = view;
   const views = {
+    guide: [el.kidsGuideView, el.viewGuideBtn],
     presets: [el.presetsView, el.viewPresetsBtn],
     recipes: [el.recipesView, el.viewRecipesBtn],
     rhythm: [el.rhythmView, el.viewRhythmBtn],
@@ -1231,6 +1396,7 @@ function switchView(view) {
     openLazyModuleView(activeMod);
     return;
   }
+  if (view === "guide") renderKidsGuide();
   if (view === "recipes") renderRecipesView();
   if (view === "rhythm") {
     renderFeelCards();
@@ -1820,6 +1986,7 @@ function renderMediaGrid() {
 }
 
 // === Event Wiring ===
+if (el.viewGuideBtn) el.viewGuideBtn.onclick = () => switchView("guide");
 el.viewPresetsBtn.onclick = () => switchView("presets");
 if (el.viewRecipesBtn) el.viewRecipesBtn.onclick = () => switchView("recipes");
 if (el.viewRhythmBtn) el.viewRhythmBtn.onclick = () => switchView("rhythm");
@@ -1856,8 +2023,12 @@ document.querySelectorAll(".sfx-tab").forEach((btn) => {
 if (el.easyModeBtn) {
   el.easyModeBtn.onclick = () => {
     state.easyMode = !state.easyMode;
-    el.easyModeBtn.textContent = state.easyMode ? "Mode: Simple" : "Mode: Pro";
-    if (state.selected) renderCustomForm(state.selected);
+    el.easyModeBtn.textContent = state.easyMode ? "Simple Mode: ON" : "Mode: Pro";
+    syncInspectorModeVisibility();
+    if (state.selected) selectItem(state.selected);
+    setStatus(state.easyMode
+      ? "Simple Mode ON: showing easy sliders, kid-friendly guides, and hiding technical color meters."
+      : "Pro Mode ON: all advanced sliders, technical guide details, and Live Video Scopes unlocked.");
   };
 }
 if (el.sfxOnlineSearchBtn) {
@@ -2257,7 +2428,7 @@ function syncBrandKitUi() {
 
 function syncAutoSfxUi() {
   if (el.autoSfxBtn) {
-    el.autoSfxBtn.textContent = state.autoSfx.enabled ? "Auto-SFX: ON" : "Auto-SFX: OFF";
+    el.autoSfxBtn.textContent = state.autoSfx.enabled ? "Auto Sound: ON" : "Auto Sound: OFF";
     el.autoSfxBtn.className = state.autoSfx.enabled ? "btn primary-outline" : "btn secondary";
   }
   const rng = document.getElementById("autoSfxGainRange");
@@ -3187,6 +3358,8 @@ async function init() {
   wireStudioTools();
   wireExportTab();
   wireVideoScopes();
+  wireKidsGuide();
+  syncInspectorModeVisibility();
   renderTabs();
   const [catData, localData, sfxMapData, recipesData, sfxLib, modData] = await Promise.all([
     fetch("/api/catalog").then((r) => r.json()),

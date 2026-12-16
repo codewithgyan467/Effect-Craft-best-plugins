@@ -1,7 +1,7 @@
 {
   "id": "ai-sidecar",
-  "name": "Local AI Sidecar",
-  "description": "Ephemeral offline AI workers for Whisper Captions & Silence Cutter, 3D Depth Compositing, Video Matting, Stem Separation, and RIFE Slow-Mo.",
+  "name": "Offline AI Video Helpers (AI Sidecar)",
+  "description": "Offline tools on your PC: type captions + cut boring silences (Whisper), blur background behind people (Depth), clean hair cutouts, split drums from music, and smooth 2x/4x slow-mo.",
   "minHostVersion": "0.10.0",
   "requires": ["onnx"],
   "apiPrefix": "/api/modules/ai-sidecar",

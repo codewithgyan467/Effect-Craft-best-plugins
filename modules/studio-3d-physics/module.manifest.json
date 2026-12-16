@@ -1,7 +1,7 @@
 {
   "id": "studio-3d-physics",
-  "name": "3D Stage, Physics & Character Rigger",
-  "description": "Open-source 3D Stage renderer, interactive 2D rigid-body physics keyframe baker, and modular 2D Character & Lip-Sync auto-rigger.",
+  "name": "3D Objects, Gravity Physics & Cartoon Rigger",
+  "description": "Put 3D objects/phones on screen, drop words that bounce with real gravity, and make 2D cartoon characters blink, bounce & talk to your voice.",
   "minHostVersion": "0.10.0",
   "requires": [],
   "apiPrefix": "/api/modules/studio-3d-physics",

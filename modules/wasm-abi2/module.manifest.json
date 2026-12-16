@@ -1,7 +1,7 @@
 {
   "id": "wasm-abi2",
-  "name": "ABI-2 Temporal Shaders",
-  "description": "4 multi-frame WebAssembly temporal effects (Optical Motion Blur, Temporal Denoise, True Datamosh, Echo Trails).",
+  "name": "Time-Magic Effects (ABI-2)",
+  "description": "4 smart effects that read the frame before & after for silky motion blur, grain cleaning, glitch melt (datamosh), and glowing motion trails. (Needs Canary v0.26+).",
   "minHostVersion": "0.26.0",
   "requires": ["abi2"],
   "apiPrefix": "/api/modules/wasm-abi2",

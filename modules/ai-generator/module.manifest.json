@@ -1,7 +1,7 @@
 {
   "id": "ai-generator",
-  "name": "Prompt-to-Effect Local AI Studio",
-  "description": "Zero-cloud Mode A Prompt-to-WASM shader compiler & 32x32 verifier, Mode B ephemeral AI VFX overlays (Wan 2.2 TI2V-5B / LTX-2.5 / Kandinsky 6.0 Lite), and Mode C transparent PNG cutouts (FLUX.2 klein 4B / Z-Image-Turbo / LayerDiffuse).",
+  "name": "Invent New Effects From Words (Prompt-to-Effect)",
+  "description": "Type any look or object in English: build custom built-in .wasm effects, fire/smoke clips on black backgrounds, or see-through sticker PNGs.",
   "minHostVersion": "0.10.0",
   "requires": [],
   "apiPrefix": "/api/modules/ai-generator",

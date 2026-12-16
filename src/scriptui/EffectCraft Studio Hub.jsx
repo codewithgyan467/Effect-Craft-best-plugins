@@ -18678,22 +18678,24 @@
   head.spacing = 4;
   var titleLbl = head.add("statictext", undefined, "Studio Hub (" + ITEMS.length + ")");
   titleLbl.preferredSize = [86, 22];
-  var customBtn = head.add("button", undefined, "Customize...", { name: "customize" });
-  customBtn.preferredSize = [78, 24];
-  var toolsBtn = head.add("button", undefined, "Tools", { name: "studioTools" });
-  toolsBtn.preferredSize = [52, 24];
-  var loadWasmBtn = head.add("button", undefined, "Load .wasm", { name: "loadWasm" });
+  var customBtn = head.add("button", undefined, "Edit / Sliders", { name: "customize" });
+  customBtn.preferredSize = [80, 24];
+  var toolsBtn = head.add("button", undefined, "Easy Fix", { name: "studioTools" });
+  toolsBtn.preferredSize = [56, 24];
+  var loadWasmBtn = head.add("button", undefined, "Turn On FX", { name: "loadWasm" });
   loadWasmBtn.preferredSize = [72, 24];
 
   var optRow = ui.add("group");
   optRow.orientation = "row";
   optRow.alignChildren = ["left", "center"];
-  optRow.spacing = 8;
-  var autoSfxChk = optRow.add("checkbox", undefined, "Auto-Drop SFX (-6 dB)");
+  optRow.spacing = 6;
+  var autoSfxChk = optRow.add("checkbox", undefined, "Auto Sound");
   autoSfxChk.value = true;
   var sfxGainEdit = optRow.add("edittext", undefined, "-6");
-  sfxGainEdit.preferredSize = [34, 20];
+  sfxGainEdit.preferredSize = [32, 20];
   optRow.add("statictext", undefined, "dB");
+  var helpBtn = optRow.add("button", undefined, "? Simple Guide", { name: "kidGuide" });
+  helpBtn.preferredSize = [98, 22];
 
   // Category & search bar
   var filterRow = ui.add("group");
@@ -18736,14 +18738,14 @@
   actRow.orientation = "row";
   actRow.alignChildren = ["fill", "center"];
   actRow.spacing = 6;
-  var tryBtn = actRow.add("button", undefined, "Test (Preview)", { name: "tryPreview" });
-  tryBtn.preferredSize = [110, 30];
-  var keepBtn = actRow.add("button", undefined, "Apply Effect", { name: "applyKeep" });
-  keepBtn.preferredSize = [120, 30];
-  var revertBtn = actRow.add("button", undefined, "Undo", { name: "revertPreview" });
-  revertBtn.preferredSize = [85, 30];
+  var tryBtn = actRow.add("button", undefined, "Test Look", { name: "tryPreview" });
+  tryBtn.preferredSize = [95, 30];
+  var keepBtn = actRow.add("button", undefined, "Put On Video", { name: "applyKeep" });
+  keepBtn.preferredSize = [130, 30];
+  var revertBtn = actRow.add("button", undefined, "Oops Undo", { name: "revertPreview" });
+  revertBtn.preferredSize = [90, 30];
 
-  var statusLbl = ui.add("statictext", undefined, "Step 1: Click your video/card · Step 2: Pick an effect · Step 3: Click Apply Effect!");
+  var statusLbl = ui.add("statictext", undefined, "1. Click video in timeline · 2. Pick effect box · 3. Click Put On Video!");
   statusLbl.preferredSize = [340, 22];
 
   function filteredItems() {
@@ -18789,14 +18791,49 @@
     return idx >= 0 && idx < list.length ? idx : -1;
   }
 
-  function formatItemDetails(it) {
-    if (!it) return "No presets match your filter.";
-    var g = it.guide || {};
-    var roleTag = it.role ? (" [" + it.role + "]") : "";
-    var s = it.name + roleTag + " — " + (g.summary || it.desc || "");
-    if (g.layersInfo) s += "\nBuilds: " + g.layersInfo;
-    if (g.proTip) s += "\nTip: " + g.proTip;
+  function kidCleanText(rawText) {
+    var s = String(rawText || "");
+    if (!s) return "";
+    var swaps = [
+      [/ecfx\.[a-z0-9-]+/gi, "fast built-in visual magic"],
+      [/MobileSAM/gi, "AI Magic Scissors"],
+      [/AssemblyScript|\.wasm/gi, "built-in speed filter"],
+      [/\bat\s+CTI\b|\bCTI\b|playhead/gi, "at the blue time needle"],
+      [/active comp(?:osition)?|\bcomp\b/gi, "your video"],
+      [/\bpre-?comp(?:ose|ed|ing)?\b/gi, "grouped layer folder"],
+      [/\bkeyframes?\b/gi, "animation dots"],
+      [/alpha\s*matte|matte\s*mask|\bmatte\b/gi, "cutout shape"],
+      [/\balpha\s*channel|\balpha\b/gi, "see-through background"],
+      [/\bfeathered?\b/gi, "soft-edged"],
+      [/\bde-?fringe\b/gi, "edge halo eraser"],
+      [/\blight-?wrap\b/gi, "soft edge glow"],
+      [/\bunmult\b/gi, "hide-black-background"],
+      [/tetrahedral\s*3d\s*lut|\b3d\s*lut\b|\blut\b/gi, "movie color paint"],
+      [/\bbokeh\b/gi, "dreamy blurry background circles"],
+      [/\bhalation\b/gi, "warm red glow around bright lights"],
+      [/\bchromatic\s*(?:aberration|dispersion|split)\b|\bchroma\b/gi, "rainbow 3D edge split"],
+      [/\bz-?(?:space|parallax|depth)\b/gi, "front-to-back 3D depth"],
+      [/\bnull(?:\s*rig|\s*controller)?\b/gi, "invisible helper handle"]
+    ];
+    for (var i = 0; i < swaps.length; i++) {
+      s = s.replace(swaps[i][0], swaps[i][1]);
+    }
     return s;
+  }
+
+  function formatItemDetails(it) {
+    if (!it) return "No effects match your filter.";
+    var g = it.guide || {};
+    var hasMedia = false;
+    var sch = it.schema || [];
+    for (var i = 0; i < sch.length; i++) {
+      if (sch[i] && sch[i].type === "media") { hasMedia = true; break; }
+    }
+    var summary = kidCleanText(g.summary || it.desc || "");
+    var tip = hasMedia
+      ? "Own photos? Click 'Edit / Sliders' -> paste photo path (or use Visual Browser Media Board)!"
+      : kidCleanText(g.proTip || "Click 'Put On Video' — made a mistake? Click 'Oops Undo'!");
+    return it.name + " [" + it.category + "] — " + summary + "\nHow: " + (it.category === "Transitions" ? "Put blue time needle between 2 clips, select clip, click Put On Video." : "Click clip (or empty comp for titles), click Edit / Sliders if wanted, then Put On Video.") + "\nTip: " + tip;
   }
 
   function updateLabels() {
@@ -18806,7 +18843,7 @@
       state.selectedId = sel.id;
       descLbl.text = formatItemDetails(sel);
       var fCount = (sel.schema && sel.schema.length) ? sel.schema.length : 0;
-      customBtn.text = fCount > 0 ? ("Customize (" + fCount + ")") : "Info & Guide";
+      customBtn.text = fCount > 0 ? ("Edit (" + fCount + ")") : "Info & Help";
       favBtn.text = state.favorites[sel.id] ? "\u2605 Fav" : "\u2606 Fav";
       favBtn.enabled = true;
     } else {
@@ -19072,53 +19109,69 @@
     dlg.spacing = 8;
 
     var g = item.guide || {};
-    var guidePanel = dlg.add("panel", undefined, (item.role || item.category) + " · Detailed Guide");
+    var guidePanel = dlg.add("panel", undefined, (item.role || item.category) + " · Simple Explanation (Kid Mode)");
     guidePanel.orientation = "column";
     guidePanel.alignChildren = ["fill", "top"];
     guidePanel.margins = 10;
-    var guideText = (g.summary || item.desc || "") +
-      (g.layersInfo ? ("\nBuilds: " + g.layersInfo) : "") +
-      (g.howToUse ? ("\nHow To Use: " + g.howToUse) : "") +
-      (g.proTip ? ("\nPro Tip: " + g.proTip) : "");
+    var guideText = "WHAT IT DOES: " + kidCleanText(g.summary || item.desc || "") +
+      (g.layersInfo ? ("\nUSED FOR: " + kidCleanText(g.layersInfo)) : "") +
+      (g.howToUse ? ("\nHOW TO USE: " + kidCleanText(g.howToUse)) : "") +
+      (g.proTip ? ("\nEASY TIP: " + kidCleanText(g.proTip)) : "");
     var gLbl = guidePanel.add("statictext", undefined, guideText, { multiline: true });
-    gLbl.preferredSize = [fields.length > 7 ? 560 : 420, 88];
+    gLbl.preferredSize = [fields.length > 7 ? 560 : 420, 96];
 
     var ctrls = [];
     if (fields.length > 0) {
+      var simpleFields = [];
+      var proFields = [];
+      for (var sfi = 0; sfi < fields.length; sfi++) {
+        var fObj = fields[sfi];
+        var isSimple = (typeof fObj.simple === "boolean") ? fObj.simple : (sfi < 5 || fObj.type === "text" || fObj.type === "media");
+        if (isSimple) simpleFields.push(fObj);
+        else proFields.push(fObj);
+      }
+      var orderedFields = simpleFields.concat(proFields);
+
       var formHost = dlg.add("group");
       formHost.orientation = "row";
       formHost.alignChildren = ["fill", "top"];
       formHost.spacing = 14;
-      var twoCol = fields.length > 7;
-      var colA = formHost.add("group");
+      var twoCol = orderedFields.length > 6;
+      var colA = formHost.add("panel", undefined, simpleFields.length > 0 ? "Easy Controls (Start Here)" : "Controls");
       colA.orientation = "column";
       colA.alignChildren = ["fill", "top"];
+      colA.margins = 8;
       colA.spacing = 5;
-      var colB = twoCol ? formHost.add("group") : colA;
+      var colB = twoCol ? formHost.add("panel", undefined, proFields.length > 0 ? "Extra Pro Controls (Optional)" : "More Controls") : colA;
       if (twoCol) {
         colB.orientation = "column";
         colB.alignChildren = ["fill", "top"];
+        colB.margins = 8;
         colB.spacing = 5;
       }
 
-      var half = twoCol ? Math.ceil(fields.length / 2) : fields.length;
-      for (var fi = 0; fi < fields.length; fi++) {
+      var splitIdx = twoCol ? (simpleFields.length > 0 && proFields.length > 0 ? simpleFields.length : Math.ceil(orderedFields.length / 2)) : orderedFields.length;
+      for (var fi = 0; fi < orderedFields.length; fi++) {
         (function (f, parentCol) {
           var curVal = (saved[f.key] !== undefined) ? saved[f.key] : f.def;
+          var dispName = f.simpleLabel || f.label;
           var row = parentCol.add("group");
           row.orientation = "row";
           row.alignChildren = ["left", "center"];
           row.spacing = 6;
+          if (f.hint) row.helpTip = f.hint;
           if (f.type === "toggle") {
-            var chk = row.add("checkbox", undefined, f.label);
+            var chk = row.add("checkbox", undefined, dispName);
             chk.value = !!curVal;
+            if (f.hint) chk.helpTip = f.hint;
             ctrls.push({ f: f, get: function () { return chk.value; }, set: function (v) { chk.value = !!v; } });
           } else if (f.type === "select") {
-            var slbl = row.add("statictext", undefined, f.label + ":");
-            slbl.preferredSize = [130, 20];
+            var slbl = row.add("statictext", undefined, dispName + ":");
+            slbl.preferredSize = [135, 20];
             var opts = f.options || [];
             var dd = row.add("dropdownlist", undefined, opts);
             dd.preferredSize = [150, 24];
+            if (f.hint) dd.helpTip = f.hint;
             var selI = 0;
             for (var oi = 0; oi < opts.length; oi++) { if (String(opts[oi]) === String(curVal)) selI = oi; }
             if (opts.length > 0) dd.selection = selI;
@@ -19130,12 +19183,13 @@
               }
             });
           } else if (f.type === "range") {
-            var rlbl = row.add("statictext", undefined, f.label + " (" + f.min + ".." + f.max + "):");
+            var rlbl = row.add("statictext", undefined, dispName + " (" + f.min + ".." + f.max + "):");
             rlbl.preferredSize = [165, 20];
             var red = row.add("edittext", undefined, String(curVal));
             red.preferredSize = [56, 22];
             var sld = row.add("slider", undefined, Number(curVal), Number(f.min), Number(f.max));
             sld.preferredSize = [82, 20];
+            if (f.hint) sld.helpTip = f.hint;
             sld.onChanging = function () {
               var step = f.step || 1;
               var qv = Math.round(sld.value / step) * step;
@@ -19147,13 +19201,14 @@
               set: function (v) { red.text = String(v); try { sld.value = Number(v); } catch (ignore) {} }
             });
           } else {
-            var tlbl = row.add("statictext", undefined, f.label + ":");
-            tlbl.preferredSize = [130, 20];
+            var tlbl = row.add("statictext", undefined, dispName + ":");
+            tlbl.preferredSize = [135, 20];
             var ted = row.add("edittext", undefined, String(curVal || ""));
             ted.preferredSize = [165, 22];
+            if (f.hint) ted.helpTip = f.hint;
             ctrls.push({ f: f, get: function () { return ted.text; }, set: function (v) { ted.text = String(v || ""); } });
           }
-        })(fields[fi], fi < half ? colA : colB);
+        })(orderedFields[fi], fi < splitIdx ? colA : colB);
       }
     }
 
@@ -19190,13 +19245,105 @@
     else if (nextAction === "apply") runAction(false);
   }
 
+  function openKidGuideDialog() {
+    var dlg = new Window("dialog", "Simple Guide — Everything Explained Like Teaching a 4-Year-Old");
+    dlg.orientation = "column";
+    dlg.alignChildren = ["fill", "top"];
+    dlg.margins = 14;
+    dlg.spacing = 8;
+
+    var topics = [
+      {
+        title: "1. How To Use This Panel in 10 Seconds (Start Here!)",
+        body: "Imagine EffectCraft is a piece of blank drawing paper, and this panel is your box of stickers, glow paint, and magic stamps.\n\n" +
+          "DO THESE 3 STEPS:\n" +
+          "Step 1: Open a video or photo in EffectCraft (or click 'Easy Fix' -> '10s Viral Reel' to auto-build a free test project!).\n" +
+          "Step 2: Pick a category above (like Templates, Typography, Cinematography) and click any box.\n" +
+          "Step 3: Want different words or colors? Click 'Edit / Sliders'. Ready? Click 'Put On Video'!\n\n" +
+          "Made a mistake? Click 'Oops Undo' at the bottom right!"
+      },
+      {
+        title: "2. What Each Category Means (In Simple Words)",
+        body: "* Templates (91): Complete mini scenes! Pop-up news cards, iPhone chats, 3D spinning photo wheels, newspaper highlights, YouTube buttons.\n" +
+          "* Creator Styles: 1-click famous YouTuber & TikTok looks (film glow, fast shakes, mood textures).\n" +
+          "* Typography: Big moving words on screen (popping captions, glowing titles, typing text, rolling number counters).\n" +
+          "* Motion & Rig: Makes boring still pictures bounce, slide, float in 3D, bend cartoon arms, or dance to beats.\n" +
+          "* Cinematography: Real movie color paint & camera lens light (soft dreamy circles behind faces, 35mm film grain, Kodak colors).\n" +
+          "* Trending & VFX: Special effects magic! Fire explosions, electric lightning, burning paper, glass shattering, rain, laser glow outlines, glitch tears.\n" +
+          "* Transitions: Jumps between Clip A and Clip B! Put your blue time stick right at the cut between two clips, select the clip, and apply!"
+      },
+      {
+        title: "3. How Do I Put MY OWN Photos or Videos Inside a Template?",
+        body: "Templates start with sample pictures. Replacing them with YOUR pictures takes 5 seconds:\n\n" +
+          "METHOD A (Inside EffectCraft Panel):\n" +
+          "1. Select a photo template (like '3D Orbiting Carousel', '3D Ferris Wheel', or 'Polaroid Stack').\n" +
+          "2. Click 'Edit / Sliders' at the top.\n" +
+          "3. Under 'Card Media Slot A / B / C', paste the full path to your photo/video (Shift+Right-Click any file on Windows -> 'Copy as path'). Even if it has quotes around it, our plugin cleans them automatically!\n\n" +
+          "METHOD B (Way Easier — Use Visual Studio Browser!):\n" +
+          "Double-click 'launch-visual-browser.bat'. Click 'Photos & Video' -> pick free pics or load your PC folder -> click 'Fill All Template Slots from Moodboard'!"
+      },
+      {
+        title: "4. What Every Button in This Panel Does",
+        body: "* Edit / Sliders: Lets you change text words, colors, speeds, and your photo paths BEFORE dropping onto the video. Left column = Easy sliders, Right column = Optional Pro sliders.\n" +
+          "* Easy Fix: Opens fast helper buttons — Turn on 'Stop Video Lag (Draft Mode)' if EffectCraft stutters, clean messy layers, fix clipped loud audio, show Reels/TikTok safe zones so Like buttons don't cover your text, flip horizontal 16:9 to vertical 9:16, or build a 10s sample project.\n" +
+          "* Turn On FX: Loads all 57 ultra-fast custom visual engines (fire, deep glow, glass blur, film LUTs). Click this once if a glow/effect complains about missing .wasm!\n" +
+          "* Auto Sound: Drops a matching free whoosh/click/boom sound automatically whenever you add an effect!\n" +
+          "* Test Look / Put On Video / Oops Undo: 'Test Look' lets you sneak-peek on the timeline; 'Put On Video' saves it; 'Oops Undo' takes it right back."
+      },
+      {
+        title: "5. Scary Editing Words Explained Simply",
+        body: "* Comp / Composition = Your TV screen or video project box.\n" +
+          "* Layer = Clear plastic sheet stacked like pancakes (top pancake covers bottom pancakes!).\n" +
+          "* Playhead / CTI = The tall blue time needle sliding across your timeline.\n" +
+          "* Keyframe = Animation dot ('Be small here -> be big 1 second later').\n" +
+          "* Alpha / Matte = See-through background (like a sticker cut out cleanly).\n" +
+          "* LUT = Instant Hollywood movie color paint.\n" +
+          "* Unmult / Screen Blend = Magic switch that hides pure black backgrounds so fire & lightning sit cleanly on top of your video!"
+      },
+      {
+        title: "6. Want Big Visual Thumbnails, Beat-Sync, Magic Cutout & 3D?",
+        body: "Double-click 'launch-visual-browser.bat' in your plugin folder!\n\n" +
+          "The Big Visual Browser gives you:\n" +
+          "* '? Start Here' Interactive Kid's Guide with Search\n" +
+          "* Live Before/After wiper previews & Hover animations for all 283+ presets\n" +
+          "* Drop any song -> auto-marks every drum beat on your timeline\n" +
+          "* Poke any person with your mouse to cut them out with ZERO green screen\n" +
+          "* Guided Edit Recipes (Documentary, Viral Reels, Anime Velocity, SaaS, Gaming, Desi Comedy)\n" +
+          "* 'Extra Tools' button unlocking 3D Objects, Gravity Physics, AI Captions, Node Mixer, and Prompt-to-Effect Generator!"
+      }
+    ];
+
+    var labels = [];
+    for (var ti = 0; ti < topics.length; ti++) labels.push(topics[ti].title);
+    var tDrop = dlg.add("dropdownlist", undefined, labels);
+    tDrop.selection = 0;
+
+    var guideOut = dlg.add("edittext", undefined, topics[0].body, { multiline: true, readonly: true });
+    guideOut.preferredSize = [540, 320];
+
+    tDrop.onChange = function () {
+      if (!tDrop.selection) return;
+      var idx = tDrop.selection.index;
+      if (idx >= 0 && idx < topics.length) guideOut.text = topics[idx].body;
+    };
+
+    var closeRow = dlg.add("group");
+    closeRow.orientation = "row";
+    closeRow.alignment = ["right", "center"];
+    var okBtn = closeRow.add("button", undefined, "Got It! Back to Editing");
+    okBtn.onClick = function () { dlg.close(); };
+    dlg.show();
+  }
+
+  helpBtn.onClick = openKidGuideDialog;
+
   customBtn.onClick = function () {
     var list = filteredItems();
     openCustomizeDialog(findSelectedItem(list));
   };
 
   toolsBtn.onClick = function () {
-    var dlg = new Window("dialog", "EffectCraft Studio Workflows");
+    var dlg = new Window("dialog", "Easy Studio Helpers & Fixes");
     dlg.orientation = "column";
     dlg.alignChildren = ["fill", "top"];
     dlg.margins = 12;
@@ -19214,49 +19361,49 @@
       }
     }
 
-    var p1 = dlg.add("panel", undefined, "Performance & Guardrails");
+    var p1 = dlg.add("panel", undefined, "Stop Lag, Clean Layers & Auto-Fix Mistakes");
     p1.orientation = "row";
     p1.spacing = 6;
-    var bDraft = p1.add("button", undefined, "Toggle Draft Mode");
-    var bTidy = p1.add("button", undefined, "Tidy Timeline");
-    var bHealth = p1.add("button", undefined, "Fix My Comp (All)");
+    var bDraft = p1.add("button", undefined, "Fast Mode (Less Lag)");
+    var bTidy = p1.add("button", undefined, "Clean Messy Layers");
+    var bHealth = p1.add("button", undefined, "Fix Broken Audio & Edges");
     bDraft.onClick = function () { runTool("Toggle Draft Mode", function () { return STUDIO_TOOLS.toggleDraftMode(); }); };
     bTidy.onClick = function () { runTool("Tidy Timeline", function () { return STUDIO_TOOLS.tidyTimeline(true); }); };
     bHealth.onClick = function () { runTool("Fix Comp Health", function () { return STUDIO_TOOLS.fixHealth([]); }); };
 
-    var p2 = dlg.add("panel", undefined, "Safe Zones & Aspect Ratio");
+    var p2 = dlg.add("panel", undefined, "Phone Screen Borders & Flip Vertical/Horizontal");
     p2.orientation = "row";
     p2.spacing = 5;
     var szList = ["Reels / Shorts (9:16)", "TikTok (9:16)", "YouTube Title Safe (16:9)", "Square Post (1:1)", "Off"];
     var szDrop = p2.add("dropdownlist", undefined, szList);
     szDrop.selection = 0;
-    var bSz = p2.add("button", undefined, "Safe Zone");
+    var bSz = p2.add("button", undefined, "Show Border Box");
     bSz.onClick = function () { runTool("Safe Zones", function () { return STUDIO_TOOLS.toggleSafeZones(szDrop.selection ? szDrop.selection.text : "Off"); }); };
     var aspList = ["9:16", "16:9", "1:1", "4:5"];
     var aspDrop = p2.add("dropdownlist", undefined, aspList);
     aspDrop.selection = 0;
-    var bAsp = p2.add("button", undefined, "Convert Aspect");
+    var bAsp = p2.add("button", undefined, "Flip Video Size");
     bAsp.onClick = function () { runTool("Convert Aspect", function () { return STUDIO_TOOLS.convertAspect(aspDrop.selection ? aspDrop.selection.text : "9:16"); }); };
 
-    var p3 = dlg.add("panel", undefined, "Timing, Motion Feel & Retime");
+    var p3 = dlg.add("panel", undefined, "Make Motion Smooth & Match Length");
     p3.orientation = "row";
     p3.spacing = 5;
     var feelList = ["apple_smooth", "snappy_whip", "heavy_slam", "rubber_bounce", "smooth_glide"];
     var feelDrop = p3.add("dropdownlist", undefined, feelList);
     feelDrop.selection = 0;
-    var bFeel = p3.add("button", undefined, "Apply Feel");
+    var bFeel = p3.add("button", undefined, "Smooth Motion");
     var bSnap = p3.add("button", undefined, "Snap Cuts to Beats");
-    var bRet = p3.add("button", undefined, "Retime 3.0s");
+    var bRet = p3.add("button", undefined, "Set Length 3s");
     bFeel.onClick = function () { runTool("Motion Feel", function () { return STUDIO_TOOLS.applyFeel(feelDrop.selection ? feelDrop.selection.text : "apple_smooth"); }); };
     bSnap.onClick = function () { runTool("Snap Cuts to Beats", function () { return STUDIO_TOOLS.snapToBeats("align"); }); };
     bRet.onClick = function () { runTool("Retime Template", function () { return STUDIO_TOOLS.retimeTemplate(3.0); }); };
 
-    var p4 = dlg.add("panel", undefined, "Start Interactive 10s Sandbox");
+    var p4 = dlg.add("panel", undefined, "Build a Free 10-Second Practice Video in 1 Click");
     p4.orientation = "row";
     p4.spacing = 6;
-    var sb1 = p4.add("button", undefined, "Documentary (16:9)");
-    var sb2 = p4.add("button", undefined, "Viral Reel (9:16)");
-    var sb3 = p4.add("button", undefined, "Car Velocity (9:16)");
+    var sb1 = p4.add("button", undefined, "10s Documentary");
+    var sb2 = p4.add("button", undefined, "10s Viral Reel");
+    var sb3 = p4.add("button", undefined, "10s Car Edit");
     sb1.onClick = function () { runTool("Sandbox Doc", function () { return STUDIO_TOOLS.buildSandbox("doc_opener"); }); };
     sb2.onClick = function () { runTool("Sandbox Reel", function () { return STUDIO_TOOLS.buildSandbox("viral_reel"); }); };
     sb3.onClick = function () { runTool("Sandbox Car", function () { return STUDIO_TOOLS.buildSandbox("velocity_car"); }); };

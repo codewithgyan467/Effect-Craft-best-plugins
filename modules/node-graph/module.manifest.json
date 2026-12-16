@@ -1,7 +1,7 @@
 {
   "id": "node-graph",
-  "name": "Visual FX Node Graph & Compiler",
-  "description": "Visual DAG shader chain editor with Macro Sliders, open .ecpack bundle exchange, and append-only .ecproj scene compiler.",
+  "name": "Visual Effect Mixer & Fast Scene Builder",
+  "description": "Connect effects together like Lego blocks with easy big knobs, share effect packs (.ecpack), and build huge 200-caption timelines in 1 second.",
   "minHostVersion": "0.10.0",
   "requires": [],
   "apiPrefix": "/api/modules/node-graph",

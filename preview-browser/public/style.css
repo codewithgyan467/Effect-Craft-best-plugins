@@ -1640,6 +1640,101 @@ body {
 .aigen-title-run {
   color: #38bdf8;
 }
+.guide-pill-btn {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-weight: 700;
+}
+.guide-pill-btn.active {
+  background: #38bdf8;
+  color: #06131f;
+}
+.cat-explain-banner,
+.kid-room-banner {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+.kid-room-banner {
+  margin: 10px 14px 4px;
+}
+.workflow-scroll > .kid-room-banner {
+  margin: 0 0 14px;
+}
+.cat-explain-banner strong,
+.kid-room-banner strong {
+  color: #7dd3fc;
+}
+.kids-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+}
+.kid-card {
+  background: #101420;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kid-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kid-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.kid-card h3 {
+  margin: 0;
+  font-size: 14.5px;
+  color: #f8fafc;
+}
+.kid-block {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.kid-block-lbl {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #34d399;
+  margin-bottom: 2px;
+}
+.kid-steps-list {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.kid-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  justify-content: flex-end;
+}
 
 
 

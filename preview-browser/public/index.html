@@ -17,36 +17,37 @@
     </div>
 
     <div class="view-switch">
+      <button id="viewGuideBtn" class="switch-btn guide-pill-btn" type="button" title="Start here! Everything explained simply like teaching a 3-year-old">? Start Here</button>
       <button id="viewPresetsBtn" class="switch-btn active" type="button">Looks &amp; Templates</button>
-      <button id="viewRecipesBtn" class="switch-btn" type="button">Edit Recipes</button>
-      <button id="viewRhythmBtn" class="switch-btn" type="button">Timing &amp; Rhythm</button>
+      <button id="viewRecipesBtn" class="switch-btn" type="button">Starter Kits</button>
+      <button id="viewRhythmBtn" class="switch-btn" type="button">Beats &amp; Speed</button>
       <button id="viewCamRotoBtn" class="switch-btn" type="button">Camera &amp; Cutout</button>
-      <button id="viewSfxBtn" class="switch-btn" type="button">Audio &amp; SFX</button>
+      <button id="viewSfxBtn" class="switch-btn" type="button">Sound Effects</button>
       <button id="viewCapsBtn" class="switch-btn" type="button">Auto Captions</button>
-      <button id="viewExportBtn" class="switch-btn" type="button">Export</button>
-      <button id="viewMogrtBtn" class="switch-btn" type="button">Saved Packs</button>
-      <button id="viewMediaBtn" class="switch-btn" type="button">Media Board</button>
+      <button id="viewExportBtn" class="switch-btn" type="button">Save Video</button>
+      <button id="viewMogrtBtn" class="switch-btn" type="button">My Saved</button>
+      <button id="viewMediaBtn" class="switch-btn" type="button">Photos &amp; Video</button>
       <span id="moduleNavHost" class="module-nav-host hidden"></span>
     </div>
 
     <div class="toolbar">
       <div id="connBadge" class="badge disconnected">Checking EffectCraft...</div>
-      <button id="modulesBtn" class="btn secondary" type="button" title="Configure opt-in Pro modules, host version compatibility, and control port (9877/9878)">Modules (0)</button>
-      <button id="brandKitToggleBtn" class="btn secondary" type="button" title="Show/hide Project Brand Kit (font, primary &amp; accent colors)">Brand Kit</button>
-      <button id="autoSfxBtn" class="btn secondary" type="button" title="Automatically drop matched CC0 SFX whenever you apply a template, transition, or title">Auto-SFX: ON</button>
-      <button id="toolsToggleBtn" class="btn secondary" type="button" title="Open Draft Mode, Tidy Timeline, Safe Zones, Aspect Converter &amp; Health Check">Studio Tools</button>
-      <button id="easyModeBtn" class="btn secondary" type="button" title="Switch between Simple beginner controls and full Pro sliders">Mode: Simple</button>
-      <button id="orbitBtn" class="btn secondary" type="button" title="Open quick-launch wheel (Hotkey: O)">Quick Ring (O)</button>
-      <button id="dropSampleBtn" class="btn secondary" type="button" title="Drop a bundled CC0 photo/video into your active EffectCraft comp">Drop Sample Clip</button>
-      <button id="loadPluginsBtn" class="btn secondary" type="button" title="Load all 45 compiled .wasm plug-ins into EffectCraft">Load .wasm (45)</button>
-      <button id="undoBtn" class="btn secondary" type="button" title="Undo last applied template/effect in EffectCraft">Undo</button>
+      <button id="modulesBtn" class="btn secondary" type="button" title="Turn extra pro tools ON or OFF (AI Helpers, 3D Objects, Effect Mixer, Prompt Maker)">Extra Tools (0)</button>
+      <button id="brandKitToggleBtn" class="btn secondary" type="button" title="Pick your channel font and 2 main colors once — auto-matches all templates">Colors &amp; Font</button>
+      <button id="autoSfxBtn" class="btn secondary" type="button" title="Automatically drops a matching whoosh, click, or boom sound when you add an effect">Auto Sound: ON</button>
+      <button id="toolsToggleBtn" class="btn secondary" type="button" title="Stop video lag (Draft Mode), tidy messy layers, check phone safe zones, flip 9:16, or fix broken audio">Speed &amp; Fix</button>
+      <button id="easyModeBtn" class="btn secondary" type="button" title="Simple Mode shows easy sliders and kid-simple guides. Click to unlock all Pro sliders &amp; meters">Simple Mode: ON</button>
+      <button id="orbitBtn" class="btn secondary" type="button" title="Open pop-up shortcut wheel under your mouse (Keyboard shortcut: O)">Shortcut Wheel (O)</button>
+      <button id="dropSampleBtn" class="btn secondary" type="button" title="Drops a free practice photo/video into EffectCraft so you can test effects right away">Add Test Video</button>
+      <button id="loadPluginsBtn" class="btn secondary" type="button" title="Turns on all 57 custom visual filters (glows, fire, film color, blur)">Load 57 Effects</button>
+      <button id="undoBtn" class="btn secondary" type="button" title="Oops! Takes back the last thing you did in EffectCraft">Undo (Oops!)</button>
     </div>
   </header>
 
   <div class="guide-ribbon">
-    <span id="compInfoText" class="guide-step">Checking active EffectCraft composition...</span>
+    <span id="compInfoText" class="guide-step">Checking active EffectCraft video...</span>
     <span class="guide-sep">/</span>
-    <span class="guide-tip">1. Pick a recipe or preset  ·  2. Tune in Simple mode  ·  3. Apply to Comp</span>
+    <span class="guide-tip">1. Pick a video clip  ·  2. Click any effect box  ·  3. Click "Put On My Video" (Need help? Click "? Start Here")</span>
     <div id="draftActivePill" class="draft-pill hidden">
       <span>DRAFT MODE ACTIVE — Turn off before export</span>
       <button id="draftOffQuickBtn" class="mini-clear" type="button" title="Restore full resolution &amp; effects">Turn Off</button>
@@ -130,6 +131,7 @@
 
     <main class="workspace">
       <section class="grid-pane">
+        <div id="catExplainBanner" class="cat-explain-banner"></div>
         <div id="recentStrip" class="recent-strip hidden"></div>
         <div id="cardGrid" class="card-grid"></div>
       </section>
@@ -162,8 +164,8 @@
           </div>
         </div>
 
-        <details id="scopesBox" class="guide-box scopes-box">
-          <summary class="guide-summary">Live Video Scopes (Waveform · RGB Parade · Vectorscope)</summary>
+        <details id="scopesBox" class="guide-box scopes-box hidden">
+          <summary class="guide-summary">Pro Color Meters (Brightness &amp; Skin-Tone Checker)</summary>
           <div class="scopes-toolbar">
             <div class="scopes-src-tabs">
               <button id="scopeSrcAfterBtn" class="tab active" type="button">After</button>
@@ -188,20 +190,20 @@
         </details>
 
         <details id="guideBox" class="guide-box" open>
-          <summary class="guide-summary">Detailed Breakdown &amp; Creator Guide</summary>
+          <summary class="guide-summary" id="guideBoxTitle">Simple Guide (In Kid Words)</summary>
           <div class="guide-body">
-            <div class="guide-item"><span class="g-k">What It Does</span><p id="guideSummary">—</p></div>
-            <div class="guide-item"><span class="g-k">Builds / Layers</span><p id="guideLayers">—</p></div>
-            <div class="guide-item"><span class="g-k">How To Customize</span><p id="guideHow">—</p></div>
-            <div class="guide-item tip"><span class="g-k">Creator Pro Tip</span><p id="guideTip">—</p></div>
+            <div class="guide-item"><span class="g-k" id="guideKey1">What It Is</span><p id="guideSummary">—</p></div>
+            <div class="guide-item"><span class="g-k" id="guideKey2">Used For</span><p id="guideLayers">—</p></div>
+            <div class="guide-item"><span class="g-k" id="guideKey3">Do This (1-2-3)</span><p id="guideHow">—</p></div>
+            <div class="guide-item tip"><span class="g-k" id="guideKey4">Easy Trick</span><p id="guideTip">—</p></div>
           </div>
         </details>
 
         <div id="customBox" class="custom-box">
           <div class="custom-head">
-            <span class="custom-title">Customize (<span id="customCount">0</span> controls)</span>
+            <span class="custom-title">Change Look &amp; Words (<span id="customCount">0</span> sliders)</span>
             <div class="flex-row-5">
-              <button id="saveMogrtBtn" class="mini-reset" type="button" title="Save these custom settings as a reusable 1-click preset">Save Pack</button>
+              <button id="saveMogrtBtn" class="mini-reset" type="button" title="Save these custom settings to 'My Saved' so you can reuse in 1 click">Save My Copy</button>
               <button id="resetCustomBtn" class="mini-reset" type="button">Reset</button>
             </div>
           </div>
@@ -209,8 +211,8 @@
         </div>
 
         <div class="insp-actions">
-          <button id="livePreviewBtn" class="btn primary-outline" type="button">Preview on Clip</button>
-          <button id="applyBtn" class="btn primary" type="button">Apply to Comp</button>
+          <button id="livePreviewBtn" class="btn primary-outline" type="button" title="Tests how it looks on 1 frame without changing your timeline">Sneak Peek (Safe)</button>
+          <button id="applyBtn" class="btn primary" type="button" title="Adds this effect or template onto your EffectCraft video">Put On My Video</button>
         </div>
         <div id="statusBar" class="status-bar">Ready.</div>
       </aside>
@@ -219,6 +221,7 @@
 
   <!-- AESTHETIC MEDIA BOARD VIEW -->
   <section id="mediaView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Get free photos, videos, wrinkled paper &amp; film textures — or load your own folder of pictures, click <strong>Pin</strong>, and swap them into any template!</div>
     <section class="controls media-controls">
       <div class="tabs">
         <button class="tab media-tab active" data-source="starter" type="button">Starter CC0 Pack (Offline)</button>
@@ -275,7 +278,7 @@
       </div>
     </section>
     <div class="media-license-note">
-      Includes <strong>65 offline copyright-free CC0 sounds</strong> matched to templates (DSLR shutters, Y2K digicam flash, MiniDV REC, highlighter swipe, news teletype, Saber ignite, Meme &amp; Hindi/Desi vibes) — zero copyright claims. Search <strong>Free Online CC0</strong> or load any local folder below.
+      Includes <strong>71 free offline copyright-safe sounds</strong> (camera shutters, Y2K flashes, highlighter swipes, typing, booms, whooshes, meme sounds &amp; Hindi/Desi vibes) — zero copyright claims. Search <strong>Free Online CC0</strong> or load your own audio folder below!
     </div>
     <div class="folder-bar">
       <span>Add custom local meme / SFX folder (WAV / MP3 / AAC / M4A / OGG):</span>
@@ -289,6 +292,7 @@
 
   <!-- CAPTIONKIT SRT / SCRIPT BUILDER VIEW -->
   <section id="capsView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Paste what you said in your video (or load an .srt file) -> pick how many words pop up at once -> click <strong>Build Timed Captions</strong> to drop bold subtitles automatically!</div>
     <main class="caps-workspace">
       <section class="caps-editor-pane">
         <div class="caps-head">
@@ -334,6 +338,7 @@
 
   <!-- MOGRTKIT SAVED TEMPLATE PACKS VIEW -->
   <section id="mogrtView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Whenever you tweak colors or words on a template and click <strong>Save My Copy</strong>, it lives right here so you can reuse it forever in 1 click.</div>
     <div class="media-license-note mogrt-dropzone" id="mogrtEcpackDropZone">
       <div>
         <strong>Saved Template &amp; <code>.ecpack</code> Bundles:</strong> Save customized presets here or drag-and-drop any <code>.ecpack</code> community bundle file.
@@ -347,6 +352,7 @@
 
   <!-- 3D CAMERA MULTI-VIEW, TRACKER & USER-FRIENDLY ROTO / MASKING ASSISTANT VIEW -->
   <section id="camRotoView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Left side creates silky-smooth moving 3D cameras (or locks 3D text onto shaky real video). Right side has Magic Scissors: grab a frame, tap a person, and cut them out cleanly with ZERO green screen!</div>
     <main class="camroto-workspace">
       <section class="camroto-col">
         <div class="assist-card">
@@ -472,6 +478,7 @@
 
   <!-- EDIT RECIPES & STARTER SANDBOXES VIEW -->
   <section id="recipesView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Don't know where to start? Top buttons build a full 10-second practice video in 1 click. Below are themed "Edit Recipes" grouping matching Looks, Titles, Transitions, and Sounds together!</div>
     <div class="media-license-note">
       <strong>Interactive Starter Sandboxes:</strong> Build a full 10-second editable project in 1 click using bundled CC0 footage &amp; SFX. Swap any starter clip later via <strong>Media Board -&gt; Swap Selected Card</strong> or <strong>Project Panel -&gt; Ctrl+H</strong>.
     </div>
@@ -485,6 +492,7 @@
 
   <!-- TIMING & RHYTHM VIEW -->
   <section id="rhythmView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Drop your song to mark every drum beat on your timeline, snap clips to the beat, or pick bouncy animation curves (Apple Smooth / Snappy Whip / Rubber Bounce) without touching scary math graphs!</div>
     <main class="camroto-workspace">
       <section class="camroto-col">
         <div class="assist-card">
@@ -546,6 +554,7 @@
 
   <!-- PLAIN-ENGLISH EXPORT VIEW -->
   <section id="exportView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Turns your edited project into a finished video file you can post to Reels, TikTok, or YouTube. Click <strong>Clean Up &amp; Prepare</strong> first, then pick your big Export card!</div>
     <div class="workflow-scroll">
       <div id="exportPreflightBox" class="export-preflight">
         <div>
@@ -614,6 +623,28 @@
     </div>
   </section>
 
+  <!-- START HERE: KID-SIMPLE INTERACTIVE GUIDE VIEW -->
+  <section id="kidsGuideView" class="view-pane hidden">
+    <section class="controls">
+      <div id="kidsGuideTabs" class="tabs">
+        <button class="tab kg-tab active" data-group="all" type="button">All Topics</button>
+        <button class="tab kg-tab" data-group="basics" type="button">1-2-3 Basics</button>
+        <button class="tab kg-tab" data-group="tabs" type="button">All 9 Tabs (Rooms)</button>
+        <button class="tab kg-tab" data-group="buttons" type="button">Top Buttons &amp; Fixes</button>
+        <button class="tab kg-tab" data-group="modules" type="button">6 Extra Power Tools</button>
+        <button class="tab kg-tab" data-group="words" type="button">Scary Words Dictionary</button>
+      </div>
+      <input id="kidsGuideSearch" class="search" type="search" placeholder="Confused by a button or word? Type here: glow, camera, LUT, photo, draft, module, export..." aria-label="Search simple explanations" />
+    </section>
+    <div class="workflow-scroll">
+      <div class="kid-room-banner">
+        <strong>Welcome! Even a 4-year-old or caveman can master this plugin in 60 seconds:</strong>
+        Pick a card below to see <em>What it is</em>, <em>What it's used for</em>, and <em>1-2-3 Steps</em> — then click <strong>Take Me There</strong> to jump right to it!
+      </div>
+      <div id="kidsGuideGrid" class="kids-guide-grid"></div>
+    </div>
+  </section>
+
   <div id="moduleViewsHost" class="contents-wrap"></div>
 
   <!-- MODULES & HOST CAPABILITIES MODAL -->
@@ -663,6 +694,7 @@
     }
   }
   </script>
+  <script src="/kids-guide.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

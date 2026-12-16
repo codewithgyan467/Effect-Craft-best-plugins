@@ -1,7 +1,7 @@
 {
   "id": "mcp-director",
-  "name": "MCP AI Co-Director",
-  "description": "Provider-agnostic Ollama/llama.cpp/OpenAI co-director with deterministic studio tool plans and native EffectCraft MCP passthrough.",
+  "name": "Plain-English AI Helper (Co-Director)",
+  "description": "Type what edit you want in normal words (e.g. 'Make vertical 9:16 + add captions + check for mistakes') and it plans the steps safely before clicking Go.",
   "minHostVersion": "0.10.0",
   "requires": ["mcp"],
   "apiPrefix": "/api/modules/mcp-director",

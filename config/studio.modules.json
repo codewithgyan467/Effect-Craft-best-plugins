@@ -6,19 +6,19 @@
       "enabled": false
     },
     "ai-sidecar": {
-      "enabled": true
+      "enabled": false
     },
     "studio-3d-physics": {
-      "enabled": true
+      "enabled": false
     },
     "node-graph": {
-      "enabled": true
+      "enabled": false
     },
     "mcp-director": {
-      "enabled": true
+      "enabled": false
     },
     "ai-generator": {
-      "enabled": true
+      "enabled": false
     }
   }
 }

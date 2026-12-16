@@ -36,7 +36,12 @@
       <button id="brandKitToggleBtn" class="btn secondary" type="button" title="Pick your channel font and 2 main colors once — auto-matches all templates">Colors &amp; Font</button>
       <button id="autoSfxBtn" class="btn secondary" type="button" title="Automatically drops a matching whoosh, click, or boom sound when you add an effect">Auto Sound: ON</button>
       <button id="toolsToggleBtn" class="btn secondary" type="button" title="Stop video lag (Draft Mode), tidy messy layers, check phone safe zones, flip 9:16, or fix broken audio">Speed &amp; Fix</button>
-      <button id="easyModeBtn" class="btn secondary" type="button" title="Simple Mode shows easy sliders and kid-simple guides. Click to unlock all Pro sliders &amp; meters">Simple Mode: ON</button>
+      <div id="tierSwitcher" class="tier-switcher" role="group" aria-label="Experience Tier">
+        <button id="tierSimpleBtn" class="tier-btn active" data-tier="simple" type="button" title="Simple (Beginner / Kid): Plain words, max 5 easy sliders, hides scary meters">Simple</button>
+        <button id="tierCreatorBtn" class="tier-btn" data-tier="creator" type="button" title="Creator &amp; Brand Pro: Unlocks all template sliders, Bezier Curve Editor &amp; SVG Logo Importer">Creator Pro</button>
+        <button id="tierCinemaBtn" class="tier-btn" data-tier="cinema" type="button" title="Cinema &amp; VFX Studio: Unlocks ACES/Nuke details &amp; Live Video Scopes">Cinema Studio</button>
+      </div>
+      <button id="spotlightBtn" class="btn secondary" type="button" title="Quick Search palette across 305 presets, 72 WASM shaders, 8 LUTs, 77 SFX &amp; actions (Ctrl+Space)">Search (Ctrl+Space)</button>
       <button id="orbitBtn" class="btn secondary" type="button" title="Open pop-up shortcut wheel under your mouse (Keyboard shortcut: O)">Shortcut Wheel (O)</button>
       <button id="dropSampleBtn" class="btn secondary" type="button" title="Drops a free practice photo/video into EffectCraft so you can test effects right away">Add Test Video</button>
       <button id="loadPluginsBtn" class="btn secondary" type="button" title="Turns on all 57 custom visual filters (glows, fire, film color, blur)">Load 57 Effects</button>
@@ -82,6 +87,33 @@
       <label class="subbar-fld">Auto-SFX Vol <strong id="autoSfxGainLbl">-6 dB</strong><input id="autoSfxGainRange" type="range" min="-24" max="3" step="1" value="-6" /></label>
       <label class="s-toggle-row gap-6"><input id="brandApplyChk" type="checkbox" /><span>Apply Brand Kit to Presets</span></label>
       <button id="brandResetBtn" class="mini-reset" type="button">Reset</button>
+      <button id="svgImportToggleBtn" class="btn primary-outline" type="button" title="Turn any .svg vector logo into editable native EffectCraft Shape Layers (Overlord Lite)">Import SVG Logo</button>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE SVG BRAND LOGO TO NATIVE SHAPE LAYERS IMPORTER -->
+  <div id="svgImportBar" class="studio-subbar svg-subbar hidden">
+    <div class="svg-bar-grid">
+      <div class="svg-left-col">
+        <div class="subbar-group">
+          <strong class="subbar-title">SVG Logo -&gt; Native Shape Layers (Overlord Lite)</strong>
+          <label class="btn secondary svg-file-btn">Pick .svg File<input id="svgFileInput" class="hidden" type="file" accept=".svg,image/svg+xml" /></label>
+          <button id="svgSampleBtn" class="mini-reset" type="button">Load Demo Badge</button>
+          <button id="svgCloseBtn" class="mini-reset" type="button">Close</button>
+        </div>
+        <div id="svgDropZone" class="svg-dropzone">Drop a <strong>.svg</strong> file here, pick a file above, or paste clean &lt;svg&gt;...&lt;/svg&gt; code below</div>
+        <textarea id="svgCodeInput" class="svg-textarea" placeholder="Paste <svg viewBox=&quot;0 0 120 120&quot;>...</svg> markup here..."></textarea>
+      </div>
+      <div class="svg-right-col">
+        <div id="svgPreviewBox" class="svg-preview-box">SVG preview appears here</div>
+        <div class="svg-opts-grid">
+          <label class="subbar-fld">Rig Name <input id="svgLogoName" class="subbar-input" type="text" value="Brand Logo" /></label>
+          <label class="subbar-fld">Width px <input id="svgTargetSize" class="w-64" type="number" min="80" max="1800" step="20" value="520" /></label>
+          <label class="s-toggle-row gap-5"><input id="svgOverrideColChk" type="checkbox" /><span>Tint Fill</span></label>
+          <input id="svgOverrideCol" type="color" value="#38BDF8" aria-label="Override SVG fill tint" />
+        </div>
+        <button id="svgBuildBtn" class="btn primary" type="button">Build Native Shape Layers in Comp</button>
+      </div>
     </div>
   </div>
 
@@ -537,6 +569,33 @@
           <div id="feelGrid" class="feel-grid"></div>
         </div>
 
+        <div id="bezierCard" class="assist-card">
+          <h2>2B. Interactive Cubic-Bezier Curve Editor (Flow Studio)</h2>
+          <p class="insp-desc">Drag the P1 &amp; P2 bezier handles (or pick a curve preset), watch the motion preview ball, and apply straight to EffectCraft keyframes.</p>
+          <div id="bezierPresetRow" class="recipe-chips"></div>
+          <div class="bezier-workspace">
+            <div class="bezier-canvas-col">
+              <canvas id="bezierCanvas" class="bezier-canvas" width="230" height="230"></canvas>
+              <div class="bezier-track"><div id="bezierLiveDot" class="bezier-live-dot"></div></div>
+            </div>
+            <div class="bezier-ctrl-col">
+              <div id="bezierCssTag" class="hex-tag">cubic-bezier(0.22, 1.00, 0.36, 1.00)</div>
+              <div class="bezier-num-grid">
+                <label class="subbar-fld">P1 X <input id="bzX1" class="w-64" type="number" min="0.05" max="0.99" step="0.02" value="0.22" /></label>
+                <label class="subbar-fld">P1 Y <input id="bzY1" class="w-64" type="number" min="-0.5" max="1.6" step="0.02" value="1.00" /></label>
+                <label class="subbar-fld">P2 X <input id="bzX2" class="w-64" type="number" min="0.01" max="0.95" step="0.02" value="0.36" /></label>
+                <label class="subbar-fld">P2 Y <input id="bzY2" class="w-64" type="number" min="-0.5" max="1.6" step="0.02" value="1.00" /></label>
+              </div>
+              <div class="assist-btn-row">
+                <input id="bezierSaveName" class="subbar-input" type="text" placeholder="Custom curve name..." aria-label="Custom curve name" />
+                <button id="bezierSaveBtn" class="btn secondary" type="button">Save</button>
+              </div>
+              <div id="bezierSavedRow" class="recipe-chips"></div>
+              <button id="bezierApplyBtn" class="btn primary" type="button">Apply Bezier Curve to Keyframes</button>
+            </div>
+          </div>
+        </div>
+
         <div class="assist-card">
           <h2>3. Non-Destructive Retime Selected Template</h2>
           <p class="insp-desc">Adjusts layer out-points and smoothly shifts outro keyframes near layer endings while preserving intro timing cleanly.</p>
@@ -674,6 +733,25 @@
         <div id="modCapsRow" class="cap-grid"></div>
       </div>
       <div id="modulesList" class="mod-list"></div>
+    </div>
+  </div>
+
+  <!-- SPOTLIGHT COMMAND LAUNCHER (CTRL+SPACE) -->
+  <div id="spotlightModal" class="studio-modal-overlay hidden">
+    <div id="spotlightBackdrop" class="studio-modal-backdrop"></div>
+    <div class="studio-modal-card spotlight-card">
+      <div class="spotlight-head">
+        <input id="spotlightInput" class="spotlight-input" type="search" placeholder="Spotlight: type preset, shader (imax, ibk, portal), LUT, SFX, or command..." aria-label="Spotlight quick search" />
+        <button id="spotlightCloseBtn" class="mini-reset" type="button">Esc</button>
+      </div>
+      <div id="spotlightCountLbl" class="spotlight-meta">Search 305 presets, 72 WASM shaders, 8 LUTs, 77 SFX, and quick studio actions.</div>
+      <div id="spotlightList" class="spotlight-list"></div>
+      <div class="spotlight-foot">
+        <span>Up/Down Navigate</span>
+        <span>Enter Apply Now</span>
+        <span>Shift+Enter Customize</span>
+        <span>Esc Close</span>
+      </div>
     </div>
   </div>
 

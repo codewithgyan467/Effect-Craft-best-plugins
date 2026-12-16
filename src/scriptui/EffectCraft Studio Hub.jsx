@@ -18654,6 +18654,102 @@
       return "Applied '" + spec.name + "' curve (" + spec.inInf + "% / " + spec.outInf + "%) to " + touched + " propert(ies).";
     },
 
+    applyBezier: function (x1, y1, x2, y2, label) {
+      var c = activeComp();
+      var cx1 = Math.max(0.05, Math.min(0.99, Number(x1) || 0.22));
+      var cx2 = Math.max(0.01, Math.min(0.95, Number(x2) || 0.36));
+      var outInf = Math.max(5, Math.min(99, Math.round(cx1 * 100)));
+      var inInf = Math.max(5, Math.min(99, Math.round((1 - cx2) * 100)));
+      var props = [];
+      try {
+        if (c.selectedProperties && c.selectedProperties.length > 0) {
+          for (var sp = 0; sp < c.selectedProperties.length; sp++) {
+            var p = c.selectedProperties[sp];
+            if (p && p.numKeys && p.numKeys >= 2) props.push(p);
+          }
+        }
+      } catch (ignore) {}
+      if (props.length === 0) {
+        var ls = selectedOrFirstLayer(c);
+        var names = ["position", "scale", "rotation", "opacity", "xRotation", "yRotation"];
+        for (var i = 0; i < ls.length; i++) {
+          var tr = ls[i].transform;
+          if (!tr) continue;
+          for (var ni = 0; ni < names.length; ni++) {
+            try {
+              var tp = tr[names[ni]];
+              if (tp && tp.numKeys && tp.numKeys >= 2) props.push(tp);
+            } catch (ignore) {}
+          }
+        }
+      }
+      if (props.length === 0) {
+        throw new Error("No keyframed properties found. Select keyframed layer(s) or keyframes first.");
+      }
+      var touched = 0;
+      for (var pi = 0; pi < props.length; pi++) {
+        var pr = props[pi];
+        try {
+          var selK = [];
+          try { if (pr.selectedKeys && pr.selectedKeys.length > 0) selK = pr.selectedKeys; } catch (ignore) {}
+          if (selK.length > 0) {
+            for (var sk = 0; sk < selK.length; sk++) {
+              pr.setTemporalEaseAtKey(selK[sk], [new KeyframeEase(0, inInf)], [new KeyframeEase(0, outInf)]);
+            }
+          } else {
+            easeAll(pr, inInf, outInf);
+          }
+          touched++;
+        } catch (ignore) {}
+      }
+      var tag = label || ("cubic-bezier(" + cx1.toFixed(2) + ", " + (Number(y1) || 0).toFixed(2) + ", " + cx2.toFixed(2) + ", " + (Number(y2) || 1).toFixed(2) + ")");
+      return "Applied Bezier curve '" + tag + "' (in " + inInf + "% / out " + outInf + "%) to " + touched + " propert(ies).";
+    },
+
+    importSvgShapes: function (spec) {
+      var c = activeComp();
+      spec = spec || {};
+      var list = spec.shapes || [];
+      if (!list.length) {
+        throw new Error("No vector paths provided to SVG importer.");
+      }
+      var logoName = String(spec.name || "SVG Logo");
+      var cx = c.width * 0.5;
+      var cy = c.height * 0.5;
+      var rig = addNullRig(c, cx, cy, logoName + " Master Rig");
+      var overrideFill = spec.overrideColor ? String(spec.overrideColor) : "";
+      var created = 0;
+      for (var si = 0; si < list.length; si++) {
+        var sh = list[si];
+        var pts = sh && sh.points ? sh.points : [];
+        if (pts.length < 2) continue;
+        var absPts = [];
+        for (var pi = 0; pi < pts.length; pi++) {
+          absPts.push([cx + Number(pts[pi][0] || 0), cy + Number(pts[pi][1] || 0)]);
+        }
+        var useFill = sh.fill === false ? false : (overrideFill || sh.fill || "#FFFFFF");
+        var useStroke = sh.stroke === false ? false : (sh.stroke || false);
+        var opts = {
+          space: "comp",
+          vertices: absPts,
+          closed: !!sh.closed,
+          fill: useFill,
+          stroke: useStroke,
+          strokeWidth: sh.strokeWidth || 0,
+          name: (logoName + " - " + (sh.name || ("Path " + (si + 1))))
+        };
+        try {
+          var res = app.run("shape.newPath", opts);
+          var layer = res && res.layer ? findLayerByIdOrName(c, res.layer, opts.name) : null;
+          if (layer && rig) {
+            try { layer.parent = rig; } catch (ignore) {}
+          }
+          created++;
+        } catch (ignore) {}
+      }
+      return "Built " + created + " native shape layer(s) under '" + rig.name + "'.";
+    },
+
     retimeTemplate: function (targetDurSec) {
       var c = activeComp();
       var newDur = Math.max(0.5, Math.min(60.0, Number(targetDurSec) || 3.0));
@@ -19471,7 +19567,8 @@
     scrollRow: 0,
     previewActive: false,
     previewLabel: "",
-    favorites: loadPanelFavorites()
+    favorites: loadPanelFavorites(),
+    tier: "Simple"
   };
 
   ui.orientation = "column";
@@ -19683,14 +19780,22 @@
   var optRow = ui.add("group");
   optRow.orientation = "row";
   optRow.alignChildren = ["left", "center"];
-  optRow.spacing = 6;
+  optRow.spacing = 4;
   var autoSfxChk = optRow.add("checkbox", undefined, "Auto Sound");
   autoSfxChk.value = true;
   var sfxGainEdit = optRow.add("edittext", undefined, "-6");
-  sfxGainEdit.preferredSize = [32, 20];
+  sfxGainEdit.preferredSize = [30, 20];
   optRow.add("statictext", undefined, "dB");
-  var helpBtn = optRow.add("button", undefined, "? Simple Guide", { name: "kidGuide" });
-  helpBtn.preferredSize = [98, 22];
+  var tierDrop = optRow.add("dropdownlist", undefined, ["Simple", "Creator", "Cinema"]);
+  tierDrop.selection = 0;
+  tierDrop.preferredSize = [68, 22];
+  tierDrop.helpTip = "Simple: kid-friendly words & easy controls. Creator: full controls. Cinema: technical details.";
+  var helpBtn = optRow.add("button", undefined, "? Guide", { name: "kidGuide" });
+  helpBtn.preferredSize = [62, 22];
+  tierDrop.onChange = function () {
+    state.tier = tierDrop.selection ? tierDrop.selection.text : "Simple";
+    updateLabels();
+  };
 
   // Category & search bar
   var filterRow = ui.add("group");
@@ -19824,11 +19929,15 @@
     for (var i = 0; i < sch.length; i++) {
       if (sch[i] && sch[i].type === "media") { hasMedia = true; break; }
     }
-    var summary = kidCleanText(g.summary || it.desc || "");
+    var isSimpleTier = state.tier === "Simple";
+    var summary = isSimpleTier ? kidCleanText(g.summary || it.desc || "") : (g.summary || it.desc || "");
     var tip = hasMedia
       ? "Own photos? Click 'Edit / Sliders' -> paste photo path (or use Visual Browser Media Board)!"
-      : kidCleanText(g.proTip || "Click 'Put On Video' — made a mistake? Click 'Oops Undo'!");
-    return it.name + " [" + it.category + "] — " + summary + "\nHow: " + (it.category === "Transitions" ? "Put blue time needle between 2 clips, select clip, click Put On Video." : "Click clip (or empty comp for titles), click Edit / Sliders if wanted, then Put On Video.") + "\nTip: " + tip;
+      : (isSimpleTier ? kidCleanText(g.proTip || "Click 'Put On Video' — made a mistake? Click 'Oops Undo'!") : (g.proTip || g.layersInfo || "Click 'Put On Video' to apply inside a single undo step."));
+    var howTxt = isSimpleTier
+      ? ((it.category === "Transitions") ? "Put blue time needle between 2 clips, select clip, click Put On Video." : "Click clip (or empty comp for titles), click Edit / Sliders if wanted, then Put On Video.")
+      : (g.howToUse || "Adjust parameters in Edit / Sliders and apply at CTI.");
+    return it.name + " [" + it.category + " · " + state.tier + "] — " + summary + "\nHow: " + howTxt + "\nTip: " + tip;
   }
 
   function updateLabels() {
@@ -20104,14 +20213,15 @@
     dlg.spacing = 8;
 
     var g = item.guide || {};
-    var guidePanel = dlg.add("panel", undefined, (item.role || item.category) + " · Simple Explanation (Kid Mode)");
+    var isSimpleTier = state.tier === "Simple";
+    var guidePanel = dlg.add("panel", undefined, (item.role || item.category) + " · " + (isSimpleTier ? "Simple Explanation (Kid Mode)" : (state.tier + " Reference")));
     guidePanel.orientation = "column";
     guidePanel.alignChildren = ["fill", "top"];
     guidePanel.margins = 10;
-    var guideText = "WHAT IT DOES: " + kidCleanText(g.summary || item.desc || "") +
-      (g.layersInfo ? ("\nUSED FOR: " + kidCleanText(g.layersInfo)) : "") +
-      (g.howToUse ? ("\nHOW TO USE: " + kidCleanText(g.howToUse)) : "") +
-      (g.proTip ? ("\nEASY TIP: " + kidCleanText(g.proTip)) : "");
+    var guideText = "WHAT IT DOES: " + (isSimpleTier ? kidCleanText(g.summary || item.desc || "") : (g.summary || item.desc || "")) +
+      (g.layersInfo ? ("\nUSED FOR: " + (isSimpleTier ? kidCleanText(g.layersInfo) : g.layersInfo)) : "") +
+      (g.howToUse ? ("\nHOW TO USE: " + (isSimpleTier ? kidCleanText(g.howToUse) : g.howToUse)) : "") +
+      (g.proTip ? ("\n" + (isSimpleTier ? "EASY TIP: " : "PRO TIP: ") + (isSimpleTier ? kidCleanText(g.proTip) : g.proTip)) : "");
     var gLbl = guidePanel.add("statictext", undefined, guideText, { multiline: true });
     gLbl.preferredSize = [fields.length > 7 ? 560 : 420, 96];
 
@@ -20125,14 +20235,14 @@
         if (isSimple) simpleFields.push(fObj);
         else proFields.push(fObj);
       }
-      var orderedFields = simpleFields.concat(proFields);
+      var visibleFieldsList = (isSimpleTier && simpleFields.length > 0) ? simpleFields : simpleFields.concat(proFields);
 
       var formHost = dlg.add("group");
       formHost.orientation = "row";
       formHost.alignChildren = ["fill", "top"];
       formHost.spacing = 14;
-      var twoCol = orderedFields.length > 6;
-      var colA = formHost.add("panel", undefined, simpleFields.length > 0 ? "Easy Controls (Start Here)" : "Controls");
+      var twoCol = !isSimpleTier && visibleFieldsList.length > 6;
+      var colA = formHost.add("panel", undefined, isSimpleTier ? ("Easy Controls (" + visibleFieldsList.length + ")") : (simpleFields.length > 0 ? "Easy Controls (Start Here)" : "Controls"));
       colA.orientation = "column";
       colA.alignChildren = ["fill", "top"];
       colA.margins = 8;
@@ -20145,11 +20255,11 @@
         colB.spacing = 5;
       }
 
-      var splitIdx = twoCol ? (simpleFields.length > 0 && proFields.length > 0 ? simpleFields.length : Math.ceil(orderedFields.length / 2)) : orderedFields.length;
-      for (var fi = 0; fi < orderedFields.length; fi++) {
+      var splitIdx = twoCol ? (simpleFields.length > 0 && proFields.length > 0 ? simpleFields.length : Math.ceil(visibleFieldsList.length / 2)) : visibleFieldsList.length;
+      for (var fi = 0; fi < visibleFieldsList.length; fi++) {
         (function (f, parentCol) {
           var curVal = (saved[f.key] !== undefined) ? saved[f.key] : f.def;
-          var dispName = f.simpleLabel || f.label;
+          var dispName = isSimpleTier ? (f.simpleLabel || f.label) : f.label;
           var row = parentCol.add("group");
           row.orientation = "row";
           row.alignChildren = ["left", "center"];
@@ -20203,7 +20313,7 @@
             if (f.hint) ted.helpTip = f.hint;
             ctrls.push({ f: f, get: function () { return ted.text; }, set: function (v) { ted.text = String(v || ""); } });
           }
-        })(orderedFields[fi], fi < splitIdx ? colA : colB);
+        })(visibleFieldsList[fi], fi < splitIdx ? colA : colB);
       }
     }
 

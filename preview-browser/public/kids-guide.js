@@ -229,16 +229,16 @@
     },
     {
       group: "buttons",
-      badge: "Simple vs Pro",
-      title: "Simple Mode vs Pro Mode (And Color Meters)",
-      likeIm4: "Simple Mode hides scary math knobs and shows only 3-5 clear sliders with kid-friendly descriptions. Pro Mode shows EVERYTHING — including TV Color Meters (Waveform/Vectorscope).",
-      usedFor: "Keeping the workspace calm for beginners, while letting colorists & pros unlock every deep control anytime.",
+      badge: "3-Tier UX",
+      title: "Simple Tier vs Creator Pro vs Cinema Studio",
+      likeIm4: "Simple Tier hides scary math knobs and shows only 3-5 clear sliders with kid-friendly descriptions. Creator Pro shows all sliders, SVG Logo Importer & Bezier Curves. Cinema Studio shows EVERYTHING — including Hollywood Film Scopes.",
+      usedFor: "Keeping the workspace calm for beginners, unlocking Pro templates for creators, and letting colorists & VFX pros inspect live RGB Scopes.",
       steps: [
-        "1. Keep 'Simple Mode: ON' while learning — only essential sliders & plain English tips appear.",
-        "2. Want all technical knobs + Pro Color Scopes? Click the button once to switch to 'Mode: Pro'.",
-        "3. Click again anytime to return to calm Simple Mode!"
+        "1. Keep 'Simple' selected while learning — only essential sliders & plain English tips appear.",
+        "2. Click 'Creator Pro' to unlock full template sliders, Bezier Curve Editor & SVG Logo Drop.",
+        "3. Click 'Cinema Studio' to inspect Live Video Scopes and technical Film Lab parameters."
       ],
-      action: { label: "Toggle Simple / Pro Mode", clickId: "easyModeBtn" }
+      action: { label: "Try Creator Pro Tier", clickId: "tierCreatorBtn" }
     },
     {
       group: "buttons",

@@ -45,6 +45,12 @@ const state = {
   rotoSeedX: 50,
   rotoSeedY: 50,
   easyMode: true,
+  tier: "simple",
+  shadersList: [],
+  lutsList: [],
+  spotlightIdx: 0,
+  spotlightMatches: [],
+  bezier: { x1: 0.22, y1: 1.0, x2: 0.36, y2: 1.0, label: "Apple Smooth" },
   guideGroup: "all",
   guideQuery: "",
   busyAction: false,
@@ -63,7 +69,10 @@ const el = {
   viewExportBtn: document.getElementById("viewExportBtn"),
   viewMogrtBtn: document.getElementById("viewMogrtBtn"),
   viewMediaBtn: document.getElementById("viewMediaBtn"),
-  easyModeBtn: document.getElementById("easyModeBtn"),
+  tierSimpleBtn: document.getElementById("tierSimpleBtn"),
+  tierCreatorBtn: document.getElementById("tierCreatorBtn"),
+  tierCinemaBtn: document.getElementById("tierCinemaBtn"),
+  spotlightBtn: document.getElementById("spotlightBtn"),
   brandKitToggleBtn: document.getElementById("brandKitToggleBtn"),
   autoSfxBtn: document.getElementById("autoSfxBtn"),
   toolsToggleBtn: document.getElementById("toolsToggleBtn"),
@@ -477,9 +486,7 @@ function renderCustomForm(item) {
     moreBtn.style.marginTop = "4px";
     moreBtn.textContent = `Show All Controls (+${hiddenProCount} advanced)`;
     moreBtn.onclick = () => {
-      state.easyMode = false;
-      if (el.easyModeBtn) el.easyModeBtn.textContent = "Mode: Pro";
-      selectItem(item);
+      setExperienceTier("creator");
     };
     el.customDynamicFields.appendChild(moreBtn);
   }
@@ -522,7 +529,28 @@ function updatePinnedUi() {
 function syncInspectorModeVisibility() {
   const scopesBox = document.getElementById("scopesBox");
   if (scopesBox) {
-    scopesBox.classList.toggle("hidden", state.easyMode);
+    const showScopes = state.tier === "cinema";
+    scopesBox.classList.toggle("hidden", !showScopes);
+    if (showScopes) scopesBox.open = true;
+  }
+}
+
+function setExperienceTier(nextTier) {
+  const valid = ["simple", "creator", "cinema"].includes(nextTier) ? nextTier : "simple";
+  state.tier = valid;
+  state.easyMode = valid === "simple";
+  try { localStorage.setItem("ec_studio_tier_v1", valid); } catch {}
+  if (el.tierSimpleBtn) el.tierSimpleBtn.classList.toggle("active", valid === "simple");
+  if (el.tierCreatorBtn) el.tierCreatorBtn.classList.toggle("active", valid === "creator");
+  if (el.tierCinemaBtn) el.tierCinemaBtn.classList.toggle("active", valid === "cinema");
+  syncInspectorModeVisibility();
+  if (state.selected) selectItem(state.selected);
+  if (valid === "simple") {
+    setStatus("Simple Tier (Beginner / Kid): showing easy controls and kid-friendly guides.");
+  } else if (valid === "creator") {
+    setStatus("Creator & Brand Pro Tier: unlocked full customizers, Bezier Curve Editor & SVG Logo Importer.");
+  } else {
+    setStatus("Cinema & VFX Studio Tier: unlocked full technical breakdowns, Film Lab controls & Live Video Scopes.");
   }
 }
 
@@ -2001,12 +2029,27 @@ el.saveMogrtBtn.onclick = saveCurrentToMogrtKit;
 
 window.addEventListener("keydown", (e) => {
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-  if (e.key === "Escape") toggleOrbitRing(false);
-  else if ((e.key === "o" || e.key === "O") && tag !== "input" && tag !== "textarea" && tag !== "select") {
+  if ((e.ctrlKey || e.metaKey) && (e.code === "Space" || e.key === " ")) {
     e.preventDefault();
-    toggleOrbitRing();
+    toggleSpotlight();
+    return;
+  }
+  if (e.key === "Escape") {
+    toggleOrbitRing(false);
+    toggleSpotlight(false);
+  } else if ((e.key === "o" || e.key === "O") && tag !== "input" && tag !== "textarea" && tag !== "select") {
+    const sm = document.getElementById("spotlightModal");
+    if (!sm || sm.classList.contains("hidden")) {
+      e.preventDefault();
+      toggleOrbitRing();
+    }
   }
 });
+
+if (el.tierSimpleBtn) el.tierSimpleBtn.onclick = () => setExperienceTier("simple");
+if (el.tierCreatorBtn) el.tierCreatorBtn.onclick = () => setExperienceTier("creator");
+if (el.tierCinemaBtn) el.tierCinemaBtn.onclick = () => setExperienceTier("cinema");
+if (el.spotlightBtn) el.spotlightBtn.onclick = () => toggleSpotlight(true);
 
 document.querySelectorAll(".sfx-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -2020,17 +2063,6 @@ document.querySelectorAll(".sfx-tab").forEach((btn) => {
     renderSfxGrid();
   });
 });
-if (el.easyModeBtn) {
-  el.easyModeBtn.onclick = () => {
-    state.easyMode = !state.easyMode;
-    el.easyModeBtn.textContent = state.easyMode ? "Simple Mode: ON" : "Mode: Pro";
-    syncInspectorModeVisibility();
-    if (state.selected) selectItem(state.selected);
-    setStatus(state.easyMode
-      ? "Simple Mode ON: showing easy sliders, kid-friendly guides, and hiding technical color meters."
-      : "Pro Mode ON: all advanced sliders, technical guide details, and Live Video Scopes unlocked.");
-  };
-}
 if (el.sfxOnlineSearchBtn) {
   el.sfxOnlineSearchBtn.onclick = searchOnlineSfx;
 }
@@ -2387,6 +2419,13 @@ function loadBrandAndAudioPrefs() {
   } catch {}
   syncBrandKitUi();
   syncAutoSfxUi();
+  try {
+    const savedTier = localStorage.getItem("ec_studio_tier_v1");
+    if (savedTier) setExperienceTier(savedTier);
+    else setExperienceTier("simple");
+  } catch {
+    setExperienceTier("simple");
+  }
 }
 
 function saveBrandKitPrefs() {
@@ -2934,6 +2973,574 @@ function wireRhythmTab() {
     };
   });
   if (retBtn) retBtn.onclick = () => runRetime(Number(document.getElementById("retimeCustomNum")?.value || 3.0));
+  wireBezierEditor();
+}
+
+// === Phase 3: Spotlight Launcher (Ctrl+Space), Interactive Bezier Editor & SVG Importer ===
+const CUSTOM_BEZIERS_KEY = "ec_custom_beziers_v1";
+const BEZIER_PRESETS = [
+  { id: "apple", name: "Apple Smooth", x1: 0.22, y1: 1.0, x2: 0.36, y2: 1.0 },
+  { id: "whip", name: "Snappy Whip", x1: 0.08, y1: 0.92, x2: 0.18, y2: 1.0 },
+  { id: "slam", name: "Heavy Slam", x1: 0.85, y1: 0.04, x2: 0.96, y2: 0.85 },
+  { id: "linear", name: "Linear Flow", x1: 0.25, y1: 0.25, x2: 0.75, y2: 0.75 },
+  { id: "expo", name: "Expo Out", x1: 0.16, y1: 1.0, x2: 0.30, y2: 1.0 },
+  { id: "quart", name: "Quart In-Out", x1: 0.76, y1: 0.0, x2: 0.24, y2: 1.0 },
+  { id: "back", name: "Back Overshoot", x1: 0.34, y1: 1.45, x2: 0.64, y2: 1.0 },
+  { id: "float", name: "Gentle Float", x1: 0.45, y1: 0.05, x2: 0.55, y2: 0.95 }
+];
+
+function evalBezierT(t, p0, p1, p2, p3) {
+  const u = 1 - t;
+  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+}
+
+function solveBezierYForX(xTarget, x1, y1, x2, y2) {
+  let lo = 0, hi = 1, t = xTarget;
+  for (let i = 0; i < 14; i++) {
+    t = 0.5 * (lo + hi);
+    const x = evalBezierT(t, 0, x1, x2, 1);
+    if (x < xTarget) lo = t;
+    else hi = t;
+  }
+  return evalBezierT(t, 0, y1, y2, 1);
+}
+
+function drawBezierCanvas() {
+  const cvs = document.getElementById("bezierCanvas");
+  if (!cvs) return;
+  const g = cvs.getContext("2d");
+  const w = cvs.width, h = cvs.height;
+  const pad = 28;
+  const gw = w - pad * 2;
+  const gh = h - pad * 2;
+  const toX = (x) => pad + x * gw;
+  const toY = (y) => h - pad - y * gh;
+
+  g.fillStyle = "#07090f";
+  g.fillRect(0, 0, w, h);
+
+  // Unit grid
+  g.strokeStyle = "#162033";
+  g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const t = i / 4;
+    g.beginPath(); g.moveTo(toX(t), pad); g.lineTo(toX(t), h - pad); g.stroke();
+    g.beginPath(); g.moveTo(pad, toY(t)); g.lineTo(w - pad, toY(t)); g.stroke();
+  }
+
+  // Diagonal linear reference
+  g.strokeStyle = "#293548";
+  g.setLineDash([4, 4]);
+  g.beginPath(); g.moveTo(toX(0), toY(0)); g.lineTo(toX(1), toY(1)); g.stroke();
+  g.setLineDash([]);
+
+  const { x1, y1, x2, y2 } = state.bezier;
+  const p0 = [toX(0), toY(0)];
+  const c1 = [toX(x1), toY(y1)];
+  const c2 = [toX(x2), toY(y2)];
+  const p3 = [toX(1), toY(1)];
+
+  // Handle arms
+  g.strokeStyle = "#64748b";
+  g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(c1[0], c1[1]); g.stroke();
+  g.beginPath(); g.moveTo(p3[0], p3[1]); g.lineTo(c2[0], c2[1]); g.stroke();
+
+  // Bezier curve
+  g.strokeStyle = "#38bdf8";
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(p0[0], p0[1]);
+  g.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p3[0], p3[1]);
+  g.stroke();
+
+  // Endpoints & handles
+  for (const pt of [p0, p3]) {
+    g.fillStyle = "#94a3b8";
+    g.beginPath(); g.arc(pt[0], pt[1], 4, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = "#34d399";
+  g.beginPath(); g.arc(c1[0], c1[1], 6.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#f472b6";
+  g.beginPath(); g.arc(c2[0], c2[1], 6.5, 0, Math.PI * 2); g.fill();
+}
+
+function syncBezierInputs() {
+  const { x1, y1, x2, y2 } = state.bezier;
+  const ix1 = document.getElementById("bzX1");
+  const iy1 = document.getElementById("bzY1");
+  const ix2 = document.getElementById("bzX2");
+  const iy2 = document.getElementById("bzY2");
+  const tag = document.getElementById("bezierCssTag");
+  if (ix1) ix1.value = x1.toFixed(2);
+  if (iy1) iy1.value = y1.toFixed(2);
+  if (ix2) ix2.value = x2.toFixed(2);
+  if (iy2) iy2.value = y2.toFixed(2);
+  if (tag) tag.textContent = `cubic-bezier(${x1.toFixed(2)}, ${y1.toFixed(2)}, ${x2.toFixed(2)}, ${y2.toFixed(2)})`;
+  drawBezierCanvas();
+}
+
+function loadCustomBeziers() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_BEZIERS_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderSavedBeziers() {
+  const row = document.getElementById("bezierSavedRow");
+  if (!row) return;
+  const saved = loadCustomBeziers();
+  row.innerHTML = "";
+  for (const s of saved) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "recipe-chip";
+    b.textContent = `${s.name} (x)`;
+    b.title = `Click to load (${s.x1}, ${s.y1}, ${s.x2}, ${s.y2}) or right-click to delete`;
+    b.onclick = () => {
+      state.bezier = { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, label: s.name };
+      syncBezierInputs();
+    };
+    b.oncontextmenu = (ev) => {
+      ev.preventDefault();
+      const kept = loadCustomBeziers().filter((x) => x.name !== s.name);
+      try { localStorage.setItem(CUSTOM_BEZIERS_KEY, JSON.stringify(kept)); } catch {}
+      renderSavedBeziers();
+    };
+    row.appendChild(b);
+  }
+}
+
+function wireBezierEditor() {
+  const row = document.getElementById("bezierPresetRow");
+  const cvs = document.getElementById("bezierCanvas");
+  const applyBtn = document.getElementById("bezierApplyBtn");
+  const saveBtn = document.getElementById("bezierSaveBtn");
+  const dot = document.getElementById("bezierLiveDot");
+  if (!cvs || cvs.dataset.wired) return;
+  cvs.dataset.wired = "1";
+
+  if (row) {
+    row.innerHTML = "";
+    for (const p of BEZIER_PRESETS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "recipe-chip bezier-chip";
+      b.textContent = p.name;
+      b.onclick = () => {
+        row.querySelectorAll(".bezier-chip").forEach((c) => c.classList.remove("active"));
+        b.classList.add("active");
+        state.bezier = { x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, label: p.name };
+        syncBezierInputs();
+      };
+      row.appendChild(b);
+    }
+  }
+
+  let dragging = null;
+  const pad = 28;
+  const updateFromPtr = (ev) => {
+    const rect = cvs.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * cvs.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * cvs.height;
+    const gw = cvs.width - pad * 2;
+    const gh = cvs.height - pad * 2;
+    const nx = Math.max(0.05, Math.min(0.95, (px - pad) / gw));
+    const ny = Math.max(-0.5, Math.min(1.6, (cvs.height - pad - py) / gh));
+    if (dragging === "p1") {
+      state.bezier.x1 = Number(nx.toFixed(2));
+      state.bezier.y1 = Number(ny.toFixed(2));
+      state.bezier.label = "Custom Curve";
+    } else if (dragging === "p2") {
+      state.bezier.x2 = Number(nx.toFixed(2));
+      state.bezier.y2 = Number(ny.toFixed(2));
+      state.bezier.label = "Custom Curve";
+    }
+    syncBezierInputs();
+  };
+
+  cvs.addEventListener("pointerdown", (ev) => {
+    const rect = cvs.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * cvs.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * cvs.height;
+    const gw = cvs.width - pad * 2;
+    const gh = cvs.height - pad * 2;
+    const d1 = Math.hypot(px - (pad + state.bezier.x1 * gw), py - (cvs.height - pad - state.bezier.y1 * gh));
+    const d2 = Math.hypot(px - (pad + state.bezier.x2 * gw), py - (cvs.height - pad - state.bezier.y2 * gh));
+    dragging = d1 <= d2 ? "p1" : "p2";
+    cvs.setPointerCapture(ev.pointerId);
+    updateFromPtr(ev);
+  });
+  cvs.addEventListener("pointermove", (ev) => { if (dragging) updateFromPtr(ev); });
+  cvs.addEventListener("pointerup", () => { dragging = null; });
+
+  for (const [id, key, minV, maxV] of [
+    ["bzX1", "x1", 0.05, 0.99],
+    ["bzY1", "y1", -0.5, 1.6],
+    ["bzX2", "x2", 0.01, 0.95],
+    ["bzY2", "y2", -0.5, 1.6]
+  ]) {
+    const inp = document.getElementById(id);
+    if (inp) {
+      inp.oninput = () => {
+        const v = Math.max(minV, Math.min(maxV, Number(inp.value) || 0));
+        state.bezier[key] = Number(v.toFixed(2));
+        state.bezier.label = "Custom Curve";
+        drawBezierCanvas();
+        const tag = document.getElementById("bezierCssTag");
+        if (tag) tag.textContent = `cubic-bezier(${state.bezier.x1.toFixed(2)}, ${state.bezier.y1.toFixed(2)}, ${state.bezier.x2.toFixed(2)}, ${state.bezier.y2.toFixed(2)})`;
+      };
+    }
+  }
+
+  if (saveBtn) {
+    saveBtn.onclick = () => {
+      const nameInp = document.getElementById("bezierSaveName");
+      const name = (nameInp && nameInp.value.trim()) ? nameInp.value.trim() : `Curve ${loadCustomBeziers().length + 1}`;
+      const list = loadCustomBeziers().filter((x) => x.name !== name);
+      list.unshift({ name, x1: state.bezier.x1, y1: state.bezier.y1, x2: state.bezier.x2, y2: state.bezier.y2 });
+      try { localStorage.setItem(CUSTOM_BEZIERS_KEY, JSON.stringify(list.slice(0, 12))); } catch {}
+      if (nameInp) nameInp.value = "";
+      renderSavedBeziers();
+      rhythmStatus(`Saved custom curve '${name}'.`);
+    };
+  }
+
+  if (applyBtn) {
+    applyBtn.onclick = () => {
+      if (!state.connected) return rhythmStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+      runWithActionLock("applyBezier", async () => {
+        const r = await fetch("/api/rhythm/apply-bezier", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.bezier)
+        });
+        const d = await r.json();
+        rhythmStatus(d.ok ? d.message : (d.error || "Apply Bezier failed."), !d.ok);
+      });
+    };
+  }
+
+  if (dot) {
+    const startTs = performance.now();
+    const tick = (now) => {
+      const rhythmEl = document.getElementById("rhythmView");
+      if (rhythmEl && !rhythmEl.classList.contains("hidden")) {
+        const cycle = ((now - startTs) % 1400) / 1400;
+        const t = cycle < 0.78 ? (cycle / 0.78) : 1;
+        const prog = solveBezierYForX(t, state.bezier.x1, state.bezier.y1, state.bezier.x2, state.bezier.y2);
+        const pct = Math.max(2, Math.min(92, 4 + prog * 88));
+        dot.style.left = `${pct}%`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  renderSavedBeziers();
+  syncBezierInputs();
+}
+
+function wireSvgLogoImporter() {
+  const toggleBtn = document.getElementById("svgImportToggleBtn");
+  const bar = document.getElementById("svgImportBar");
+  const closeBtn = document.getElementById("svgCloseBtn");
+  const fileInp = document.getElementById("svgFileInput");
+  const dropZone = document.getElementById("svgDropZone");
+  const codeInp = document.getElementById("svgCodeInput");
+  const sampleBtn = document.getElementById("svgSampleBtn");
+  const previewBox = document.getElementById("svgPreviewBox");
+  const buildBtn = document.getElementById("svgBuildBtn");
+
+  if (toggleBtn && bar) toggleBtn.onclick = () => bar.classList.toggle("hidden");
+  if (closeBtn && bar) closeBtn.onclick = () => bar.classList.add("hidden");
+
+  const renderSvgPreview = () => {
+    if (!previewBox || !codeInp) return;
+    const raw = codeInp.value.trim();
+    if (!raw || !/<svg[\s>]/i.test(raw)) {
+      previewBox.textContent = "Paste or drop a .svg logo to preview";
+      return;
+    }
+    const img = document.createElement("img");
+    img.className = "svg-preview-img";
+    img.alt = "SVG preview";
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(raw)}`;
+    previewBox.innerHTML = "";
+    previewBox.appendChild(img);
+  };
+
+  if (codeInp) codeInp.oninput = renderSvgPreview;
+  if (fileInp) {
+    fileInp.onchange = async (ev) => {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      codeInp.value = await f.text();
+      const nameInp = document.getElementById("svgLogoName");
+      if (nameInp) nameInp.value = f.name.replace(/\.svg$/i, "");
+      renderSvgPreview();
+    };
+  }
+  if (dropZone) {
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
+    dropZone.ondragleave = () => dropZone.classList.remove("dragover");
+    dropZone.ondrop = async (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      codeInp.value = await f.text();
+      const nameInp = document.getElementById("svgLogoName");
+      if (nameInp) nameInp.value = f.name.replace(/\.svg$/i, "");
+      renderSvgPreview();
+    };
+  }
+  if (sampleBtn && codeInp) {
+    sampleBtn.onclick = () => {
+      codeInp.value = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#0F172A" stroke="#38BDF8" stroke-width="5"/><polygon points="60,24 71,48 97,51 77,69 83,95 60,82 37,95 43,69 23,51 49,48" fill="#FACC15"/></svg>';
+      const nameInp = document.getElementById("svgLogoName");
+      if (nameInp) nameInp.value = "Star Crest";
+      renderSvgPreview();
+    };
+  }
+  if (buildBtn) {
+    buildBtn.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+      const svgText = codeInp ? codeInp.value.trim() : "";
+      if (!svgText) return setStatus("Paste or drop an SVG logo first.", true);
+      runWithActionLock("importSvg", async () => {
+        const useTint = Boolean(document.getElementById("svgOverrideColChk")?.checked);
+        const body = {
+          svgText,
+          name: document.getElementById("svgLogoName")?.value || "Brand Logo",
+          targetSizePx: Number(document.getElementById("svgTargetSize")?.value || 520),
+          overrideColor: useTint ? (document.getElementById("svgOverrideCol")?.value || "") : ""
+        };
+        const r = await fetch("/api/tools/import-svg", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "SVG import failed."), !d.ok);
+        if (d.ok) pollStatus(true);
+      });
+    };
+  }
+}
+
+function buildSpotlightEntries(q) {
+  const query = String(q || "").trim().toLowerCase();
+  const entries = [];
+
+  for (const it of state.items) {
+    entries.push({
+      kind: "preset",
+      tag: it.category,
+      title: it.name,
+      sub: `${it.id} · ${it.role || it.category}`,
+      hay: `${it.name} ${it.id} ${it.category} ${it.role || ""} ${it.desc || ""}`.toLowerCase(),
+      preset: it
+    });
+  }
+  for (const sh of state.shadersList) {
+    entries.push({
+      kind: "shader",
+      tag: `WASM ABI-${sh.abi || 1}`,
+      title: sh.name,
+      sub: `${sh.id} · ${sh.category}`,
+      hay: `${sh.name} ${sh.id} ${sh.category} shader wasm`.toLowerCase(),
+      shaderId: sh.id
+    });
+  }
+  for (const l of state.lutsList) {
+    entries.push({
+      kind: "lut",
+      tag: "Cinema LUT",
+      title: l.name,
+      sub: `${l.file} · 3D Tetrahedral Film Look`,
+      hay: `${l.name} ${l.file} lut color film cinema`.toLowerCase(),
+      lut: l
+    });
+  }
+  for (const s of state.sfxItems) {
+    entries.push({
+      kind: "sfx",
+      tag: `SFX ${s.category}`,
+      title: s.name,
+      sub: `${s.durationSec ? s.durationSec.toFixed(2) + "s · " : ""}${s.desc || s.id}`,
+      hay: `${s.name} ${s.id} ${s.category} ${s.desc || ""} sfx sound audio`.toLowerCase(),
+      sfx: s
+    });
+  }
+
+  const quickActions = [
+    { id: "act_draft", title: "Toggle Draft / Fast Playback Mode", sub: "Mute heavy optical blurs & lower preview res", run: () => document.getElementById("toolDraftBtn")?.click() },
+    { id: "act_tidy", title: "Tidy Timeline & Trim Dead Tails", sub: "Color-code and sort active composition layers", run: () => document.getElementById("toolTidyBtn")?.click() },
+    { id: "act_health", title: "Run Pre-Flight Health Check", sub: "Scan clipped audio, forgotten draft mode, or borders", run: () => document.getElementById("toolHealthBtn")?.click() },
+    { id: "act_svg", title: "Open SVG Brand Logo Importer (Overlord Lite)", sub: "Convert .svg vector logo into native Shape Layers", run: () => { document.getElementById("brandKitBar")?.classList.remove("hidden"); document.getElementById("svgImportBar")?.classList.remove("hidden"); } },
+    { id: "act_tier_simple", title: "Switch Tier -> Simple (Beginner / Kid)", sub: "Plain English, max 5 sliders, calm interface", run: () => setExperienceTier("simple") },
+    { id: "act_tier_creator", title: "Switch Tier -> Creator & Brand Pro", sub: "Unlock full sliders, Brand Kit & Bezier Curve Editor", run: () => setExperienceTier("creator") },
+    { id: "act_tier_cinema", title: "Switch Tier -> Cinema & VFX Studio", sub: "Unlock technical Lab controls & Live Video Scopes", run: () => setExperienceTier("cinema") },
+    { id: "act_aspect_916", title: "Convert Comp Aspect -> 9:16 Vertical", sub: "Reframe active composition to 1080x1920", run: () => document.querySelector('.aspect-btn[data-aspect="9:16"]')?.click() },
+    { id: "act_bezier", title: "Open Interactive Cubic-Bezier Graph Editor", sub: "Jump to Timing & Rhythm Flow Studio", run: () => { switchView("rhythm"); } },
+    { id: "act_orbit", title: "Open Shortcut Wheel (Orbit Ring)", sub: "Pop up radial shortcut menu (Hotkey O)", run: () => toggleOrbitRing(true) }
+  ];
+  for (const a of quickActions) {
+    entries.push({
+      kind: "action",
+      tag: "Action",
+      title: a.title,
+      sub: a.sub,
+      hay: `${a.title} ${a.sub} command action`.toLowerCase(),
+      run: a.run
+    });
+  }
+
+  if (!query) return entries.slice(0, 28);
+  const terms = query.split(/\s+/).filter(Boolean);
+  return entries
+    .filter((e) => terms.every((t) => e.hay.includes(t)))
+    .sort((a, b) => {
+      const as = a.title.toLowerCase().startsWith(query) ? 0 : 1;
+      const bs = b.title.toLowerCase().startsWith(query) ? 0 : 1;
+      return as - bs;
+    })
+    .slice(0, 45);
+}
+
+function renderSpotlightList() {
+  const listEl = document.getElementById("spotlightList");
+  const cntEl = document.getElementById("spotlightCountLbl");
+  const inp = document.getElementById("spotlightInput");
+  if (!listEl) return;
+  const matches = buildSpotlightEntries(inp ? inp.value : "");
+  state.spotlightMatches = matches;
+  state.spotlightIdx = Math.max(0, Math.min(state.spotlightIdx, Math.max(0, matches.length - 1)));
+  if (cntEl) cntEl.textContent = `${matches.length} matching command(s) — Enter to apply, Shift+Enter to customize`;
+  listEl.innerHTML = "";
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "spotlight-meta";
+    empty.textContent = "No matching presets, shaders, LUTs, SFX, or actions.";
+    listEl.appendChild(empty);
+    return;
+  }
+  matches.forEach((m, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `spotlight-item ${idx === state.spotlightIdx ? "active" : ""}`;
+    b.innerHTML = `<div class="spotlight-item-main"><span class="spotlight-item-title"></span><span class="spotlight-item-sub"></span></div><span class="spot-tag"></span>`;
+    b.querySelector(".spotlight-item-title").textContent = m.title;
+    b.querySelector(".spotlight-item-sub").textContent = m.sub;
+    b.querySelector(".spot-tag").textContent = m.tag;
+    b.onmouseenter = () => { state.spotlightIdx = idx; };
+    b.onclick = (ev) => executeSpotlightEntry(m, ev.shiftKey);
+    listEl.appendChild(b);
+  });
+}
+
+function executeSpotlightEntry(entry, inspectOnly) {
+  if (!entry) return;
+  toggleSpotlight(false);
+  if (entry.kind === "preset" && entry.preset) {
+    switchView("presets");
+    selectItem(entry.preset);
+    if (!inspectOnly) applySelected();
+    return;
+  }
+  if (entry.kind === "shader") {
+    if (!state.connected) return setStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+    runWithActionLock("applyShader", async () => {
+      const r = await fetch("/api/tools/apply-shader", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shaderId: entry.shaderId })
+      });
+      const d = await r.json();
+      setStatus(d.ok ? d.message : (d.error || "Shader apply failed."), !d.ok);
+    });
+    return;
+  }
+  if (entry.kind === "lut") {
+    const lutPreset = state.items.find((x) => x.id === "cine_aces_linear_master" || x.id === "cine_kodak_2383");
+    if (lutPreset) {
+      switchView("presets");
+      selectItem(lutPreset);
+      if (!inspectOnly) applySelected();
+    }
+    return;
+  }
+  if (entry.kind === "sfx" && entry.sfx) {
+    if (!state.connected) return setStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+    runWithActionLock("spotSfx", async () => {
+      const r = await fetch("/api/sfx/insert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ localPath: entry.sfx.localPath, name: entry.sfx.name, gainDb: state.autoSfx.gainDb ?? -6, offsetSec: 0 })
+      });
+      const d = await r.json();
+      setStatus(d.ok ? d.message : (d.error || "SFX insert failed."), !d.ok);
+      if (d.ok) pollStatus(true);
+    });
+    return;
+  }
+  if (entry.kind === "action" && typeof entry.run === "function") {
+    entry.run();
+  }
+}
+
+function toggleSpotlight(force) {
+  const modal = document.getElementById("spotlightModal");
+  const inp = document.getElementById("spotlightInput");
+  if (!modal) return;
+  const show = force !== undefined ? force : modal.classList.contains("hidden");
+  modal.classList.toggle("hidden", !show);
+  if (show) {
+    state.spotlightIdx = 0;
+    if (inp) { inp.value = ""; inp.focus(); }
+    renderSpotlightList();
+  }
+}
+
+function wireSpotlightLauncher() {
+  const bd = document.getElementById("spotlightBackdrop");
+  const cls = document.getElementById("spotlightCloseBtn");
+  const inp = document.getElementById("spotlightInput");
+  if (bd) bd.onclick = () => toggleSpotlight(false);
+  if (cls) cls.onclick = () => toggleSpotlight(false);
+  if (inp) {
+    inp.oninput = () => {
+      state.spotlightIdx = 0;
+      renderSpotlightList();
+    };
+    inp.onkeydown = (e) => {
+      const matches = state.spotlightMatches || [];
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (matches.length) {
+          state.spotlightIdx = (state.spotlightIdx + 1) % matches.length;
+          renderSpotlightList();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (matches.length) {
+          state.spotlightIdx = (state.spotlightIdx - 1 + matches.length) % matches.length;
+          renderSpotlightList();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        executeSpotlightEntry(matches[state.spotlightIdx], e.shiftKey);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        toggleSpotlight(false);
+      }
+    };
+  }
 }
 
 // === Phase 3: Studio Tools Bar, Health Check, Draft Mode, Aspect, Safe Zones ===
@@ -3359,17 +3966,23 @@ async function init() {
   wireExportTab();
   wireVideoScopes();
   wireKidsGuide();
+  wireSpotlightLauncher();
+  wireSvgLogoImporter();
   syncInspectorModeVisibility();
   renderTabs();
-  const [catData, localData, sfxMapData, recipesData, sfxLib, modData] = await Promise.all([
+  const [catData, localData, sfxMapData, recipesData, sfxLib, modData, shadersData, lutsData] = await Promise.all([
     fetch("/api/catalog").then((r) => r.json()),
     fetch("/api/media/local").then((r) => r.json()),
     fetch("/sfx-map.json").then((r) => r.json()).catch(() => ({})),
     fetch("/recipes.json").then((r) => r.json()).catch(() => ({ sandboxes: [], recipes: [] })),
     fetch("/api/sfx/list").then((r) => r.json()).catch(() => ({ items: [] })),
-    fetch("/api/modules").then((r) => r.json()).catch(() => null)
+    fetch("/api/modules").then((r) => r.json()).catch(() => null),
+    fetch("/api/shaders/list").then((r) => r.json()).catch(() => ({ shaders: [] })),
+    fetch("/api/luts/list").then((r) => r.json()).catch(() => ({ items: [] }))
   ]);
   state.items = catData.items || [];
+  state.shadersList = shadersData.shaders || [];
+  state.lutsList = lutsData.items || [];
   state.localMedia = localData.items || [];
   state.userFolders = localData.userFolders || [];
   await syncSavedMoodboardFoldersOnBoot();

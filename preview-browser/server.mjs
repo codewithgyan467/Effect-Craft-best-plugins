@@ -40,6 +40,7 @@ import {
   tryServeModuleStatic,
   handleModuleApi
 } from "../gateway/module-loader.mjs";
+import { parseSvgToShapes } from "../gateway/svg-parser.mjs";
 
 const HUB_PATH = path.join(ROOT, "src", "scriptui", "EffectCraft Studio Hub.jsx");
 const DIST_PLUGINS = path.join(ROOT, "dist", "Plug-ins").replace(/\\/g, "/");
@@ -661,6 +662,33 @@ export function createServer() {
         return sendJson(res, 200, { ok: true, lutsDir: path.join(ROOT, "assets", "luts").replace(/\\/g, "/"), items });
       }
 
+      if (req.method === "GET" && urlPath === "/api/shaders/list") {
+        const caps = getCachedCapabilities();
+        const readDirManifests = (dirPath, abiVer) => {
+          if (!fs.existsSync(dirPath)) return [];
+          const files = fs.readdirSync(dirPath).filter((f) => f.endsWith(".manifest.json")).sort();
+          const out = [];
+          for (const f of files) {
+            try {
+              const raw = JSON.parse(fs.readFileSync(path.join(dirPath, f), "utf8"));
+              out.push({
+                id: raw.id || f.replace(".manifest.json", ""),
+                name: raw.name || raw.id || f,
+                category: raw.category || "Effect",
+                abi: abiVer,
+                params: Array.isArray(raw.params) ? raw.params : []
+              });
+            } catch {}
+          }
+          return out;
+        };
+        const shaders = [
+          ...readDirManifests(path.join(ROOT, "dist", "Plug-ins"), 1),
+          ...(caps?.supportsAbi2 ? readDirManifests(path.join(ROOT, "dist", "Plug-ins-ABI2"), 2) : [])
+        ];
+        return sendJson(res, 200, { ok: true, shaders });
+      }
+
       if (req.method === "GET" && urlPath === "/api/catalog") {
         const caps = getCachedCapabilities();
         return sendJson(res, 200, { items: getMergedCatalog(caps) });
@@ -1021,6 +1049,25 @@ try {
         return sendJson(res, 200, { ok: true, message: r?.result || `Applied motion feel: ${feel}` });
       }
 
+      if (req.method === "POST" && urlPath === "/api/rhythm/apply-bezier") {
+        const body = await readJsonBody(req);
+        const x1 = Number(body.x1);
+        const y1 = Number(body.y1);
+        const x2 = Number(body.x2);
+        const y2 = Number(body.y2);
+        const label = body.label ? String(body.label) : "";
+        if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) {
+          return sendJson(res, 400, { ok: false, error: "Invalid cubic-bezier control coordinates." });
+        }
+        const jsx = buildToolJsx(
+          `Studio: Bezier (${label || "Custom"})`,
+          `STUDIO_TOOLS.applyBezier(${x1}, ${y1}, ${x2}, ${y2}, ${JSON.stringify(label)});`
+        );
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Apply Bezier Curve" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Apply bezier failed." });
+        return sendJson(res, 200, { ok: true, message: r?.result || "Applied Bezier curve to keyframes." });
+      }
+
       if (req.method === "POST" && urlPath === "/api/rhythm/retime") {
         const { durationSec = 3.0 } = await readJsonBody(req);
         const jsx = buildToolJsx("Studio: Retime Template", `STUDIO_TOOLS.retimeTemplate(${Number(durationSec) || 3.0});`);
@@ -1042,6 +1089,48 @@ try {
         return sendJson(res, 200, { ok: true, ...parsed });
       }
 
+      if (req.method === "POST" && urlPath === "/api/tools/import-svg") {
+        const body = await readJsonBody(req);
+        const svgText = String(body.svgText || "");
+        const name = String(body.name || "Brand Logo").trim() || "Brand Logo";
+        const targetSizePx = Number(body.targetSizePx) || 520;
+        const overrideColor = body.overrideColor ? String(body.overrideColor).trim() : "";
+        let parsedSvg;
+        try {
+          parsedSvg = parseSvgToShapes(svgText, { targetSizePx });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+        const spec = {
+          name,
+          overrideColor,
+          shapes: parsedSvg.shapes
+        };
+        const jsx = buildToolJsx(`Studio: Import SVG (${name})`, `STUDIO_TOOLS.importSvgShapes(${JSON.stringify(spec)});`);
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Import SVG Brand Logo" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "SVG import failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, {
+          ok: true,
+          shapeCount: parsedSvg.shapes.length,
+          message: r?.result || `Imported ${parsedSvg.shapes.length} vector layer(s).`
+        });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/apply-shader") {
+        const body = await readJsonBody(req);
+        const shaderId = String(body.shaderId || "").trim();
+        if (!shaderId) return sendJson(res, 400, { ok: false, error: "shaderId is required." });
+        const jsx = buildToolJsx(
+          `Studio: Shader (${shaderId})`,
+          `var c = activeComp(); var l = selectedOrFirstLayer(c)[0]; ensureWasmPlugin(${JSON.stringify(shaderId)}); var fx = safeAddEffect(l, ${JSON.stringify(shaderId)}, {}); "Applied " + ${JSON.stringify(shaderId)} + " to '" + l.name + "'.";`
+        );
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Apply WASM Shader" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Shader apply failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, { ok: true, message: r?.result || `Applied ${shaderId}.` });
+      }
+
       if (req.method === "POST" && urlPath === "/api/tools/tidy") {
         const body = await readJsonBody(req);
         const trim = body.trimDeadTails !== false;
@@ -1061,6 +1150,48 @@ try {
         let parsed = {};
         try { parsed = JSON.parse(r?.result || "{}"); } catch {}
         return sendJson(res, 200, { ok: true, ...parsed });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/import-svg") {
+        const body = await readJsonBody(req);
+        const svgText = String(body.svgText || "");
+        const name = String(body.name || "Brand Logo").trim() || "Brand Logo";
+        const targetSizePx = Number(body.targetSizePx) || 520;
+        const overrideColor = body.overrideColor ? String(body.overrideColor).trim() : "";
+        let parsedSvg;
+        try {
+          parsedSvg = parseSvgToShapes(svgText, { targetSizePx });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+        const spec = {
+          name,
+          overrideColor,
+          shapes: parsedSvg.shapes
+        };
+        const jsx = buildToolJsx(`Studio: Import SVG (${name})`, `STUDIO_TOOLS.importSvgShapes(${JSON.stringify(spec)});`);
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Import SVG Brand Logo" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "SVG import failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, {
+          ok: true,
+          shapeCount: parsedSvg.shapes.length,
+          message: r?.result || `Imported ${parsedSvg.shapes.length} vector layer(s).`
+        });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/apply-shader") {
+        const body = await readJsonBody(req);
+        const shaderId = String(body.shaderId || "").trim();
+        if (!shaderId) return sendJson(res, 400, { ok: false, error: "shaderId is required." });
+        const jsx = buildToolJsx(
+          `Studio: Shader (${shaderId})`,
+          `var c = activeComp(); var l = selectedOrFirstLayer(c)[0]; ensureWasmPlugin(${JSON.stringify(shaderId)}); var fx = safeAddEffect(l, ${JSON.stringify(shaderId)}, {}); "Applied " + ${JSON.stringify(shaderId)} + " to '" + l.name + "'.";`
+        );
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Apply WASM Shader" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Shader apply failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, { ok: true, message: r?.result || `Applied ${shaderId}.` });
       }
 
       if (req.method === "POST" && urlPath === "/api/tools/aspect") {
@@ -1093,6 +1224,48 @@ try {
         let parsed = {};
         try { parsed = JSON.parse(r?.result || "{}"); } catch {}
         return sendJson(res, 200, { ok: true, ...parsed });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/import-svg") {
+        const body = await readJsonBody(req);
+        const svgText = String(body.svgText || "");
+        const name = String(body.name || "Brand Logo").trim() || "Brand Logo";
+        const targetSizePx = Number(body.targetSizePx) || 520;
+        const overrideColor = body.overrideColor ? String(body.overrideColor).trim() : "";
+        let parsedSvg;
+        try {
+          parsedSvg = parseSvgToShapes(svgText, { targetSizePx });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+        const spec = {
+          name,
+          overrideColor,
+          shapes: parsedSvg.shapes
+        };
+        const jsx = buildToolJsx(`Studio: Import SVG (${name})`, `STUDIO_TOOLS.importSvgShapes(${JSON.stringify(spec)});`);
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Import SVG Brand Logo" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "SVG import failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, {
+          ok: true,
+          shapeCount: parsedSvg.shapes.length,
+          message: r?.result || `Imported ${parsedSvg.shapes.length} vector layer(s).`
+        });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/apply-shader") {
+        const body = await readJsonBody(req);
+        const shaderId = String(body.shaderId || "").trim();
+        if (!shaderId) return sendJson(res, 400, { ok: false, error: "shaderId is required." });
+        const jsx = buildToolJsx(
+          `Studio: Shader (${shaderId})`,
+          `var c = activeComp(); var l = selectedOrFirstLayer(c)[0]; ensureWasmPlugin(${JSON.stringify(shaderId)}); var fx = safeAddEffect(l, ${JSON.stringify(shaderId)}, {}); "Applied " + ${JSON.stringify(shaderId)} + " to '" + l.name + "'.";`
+        );
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Apply WASM Shader" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Shader apply failed." });
+        invalidateStatusCache();
+        return sendJson(res, 200, { ok: true, message: r?.result || `Applied ${shaderId}.` });
       }
 
       // === Phase 4: Starter Sandboxes & Export Pipeline ===

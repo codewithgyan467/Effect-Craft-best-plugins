@@ -84,7 +84,18 @@
     "vfx_lightning_arc_strike": "sfx_vfx_lightning_crack.wav",
     "vfx_smoke_mist_atmosphere": "sfx_whoosh_deep.wav",
     "vfx_particles_weather_pro": "sfx_vfx_rain_ambience.wav",
-    "vfx_shockwave_beat_drop": "sfx_vfx_shockwave_boom.wav"
+    "vfx_shockwave_beat_drop": "sfx_vfx_shockwave_boom.wav",
+    "cine_condensation_macro": "sfx_brand_fizz_pour.wav",
+    "vfx_sling_portal_ring": "sfx_vfx_portal_sparks.wav",
+    "vfx_energy_shield_hex": "sfx_vfx_shield_impact.wav",
+    "vfx_dust_disintegration": "sfx_vfx_ash_whoosh.wav",
+    "vfx_muzzle_flash_spill": "sfx_vfx_muzzle_shot.wav",
+    "tpl_hero_visor_hud": "sfx_tech_radar_ping.wav",
+    "tpl_nike_kinetic_wall": "sfx_whoosh_fast.wav",
+    "tpl_brand_product_hero": "sfx_brand_fizz_pour.wav",
+    "tpl_snack_crunch_burst": "sfx_brand_crunch_hit.wav",
+    "tpl_apple_studio_stage": "sfx_chime_success.wav",
+    "trn_dust_ash_dissolve": "sfx_vfx_ash_whoosh.wav"
   },
   "categories": {
     "Transitions": "sfx_whoosh_fast.wav",

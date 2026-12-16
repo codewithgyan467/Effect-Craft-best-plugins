@@ -7163,6 +7163,315 @@
     ]
   },
   {
+    "id": "roto_ibk_keyer_pro",
+    "name": "Nuke-Style IBK Hair & Glass Chroma Keyer",
+    "category": "Motion & Rig",
+    "kind": "roto",
+    "role": "VFX Keying",
+    "desc": "Dynamic chroma-difference keyer preserving fine hair strands, semi-transparent glass reflections & motion blur with auto-despill.",
+    "guide": {
+      "summary": "Nuke-inspired IBK keyer that cleanly keys green or blue screens without losing wispy hair, veil fabric, or motion-blurred edges.",
+      "layersInfo": "Applies ecfx.ibk-keyer-pro WASM shader + optional ecfx.edge-extend-pro fringe removal onto selected footage.",
+      "howToUse": "Pick Green/Blue screen, tune Key Threshold, Hair Detail Preserve % & Despill Strength %, or inspect Alpha Matte.",
+      "proTip": "Flip View Mode to Alpha Matte while tuning Alpha Clean, then switch back to Final Result + enable Auto EdgeExtend."
+    },
+    "schema": [
+      {
+        "key": "screenCol",
+        "label": "Screen Color",
+        "type": "select",
+        "def": "Green Screen",
+        "options": [
+          "Green Screen",
+          "Blue Screen"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Choose green screen or blue screen backdrop.",
+        "simpleLabel": "Screen Color"
+      },
+      {
+        "key": "threshold",
+        "label": "Key Threshold",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Lower removes only pure screen; higher pulls deeper green/blue tones.",
+        "simpleLabel": "Key Threshold"
+      },
+      {
+        "key": "hairDetail",
+        "label": "Hair Detail Preserve %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Protects fine flyaway hair strands and soft edges.",
+        "simpleLabel": "Hair Detail Preserve %"
+      },
+      {
+        "key": "despill",
+        "label": "Despill Strength %",
+        "type": "range",
+        "def": 90,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Strips leftover green/blue light reflection off faces and shoulders.",
+        "simpleLabel": "Despill Strength %"
+      },
+      {
+        "key": "autoEdgeExtend",
+        "label": "Add EdgeExtend Halo Fix",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Also removes dark or colored edge halos around the cutout.",
+        "simpleLabel": "Add EdgeExtend Halo Fix"
+      },
+      {
+        "key": "balance",
+        "label": "Screen Balance %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Adjusts secondary red/blue weighting against key color.",
+        "simpleLabel": "Screen Balance %"
+      },
+      {
+        "key": "alphaClean",
+        "label": "Alpha Clean Black/White",
+        "type": "range",
+        "def": 24,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Cleans faint background noise and holes inside solid subjects.",
+        "simpleLabel": "Alpha Clean Black/White"
+      },
+      {
+        "key": "viewMode",
+        "label": "View Mode",
+        "type": "select",
+        "def": "Final Result",
+        "options": [
+          "Final Result",
+          "Alpha Matte"
+        ],
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Switch to grayscale Alpha Matte view to inspect screen holes.",
+        "simpleLabel": "View Mode"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/roto_ibk_keyer_pro/0.png",
+      "/previews/roto_ibk_keyer_pro/1.png",
+      "/previews/roto_ibk_keyer_pro/2.png",
+      "/previews/roto_ibk_keyer_pro/3.png"
+    ]
+  },
+  {
+    "id": "roto_edge_extend_pro",
+    "name": "Nuke-Style EdgeExtend Cutout Halo Remover",
+    "category": "Motion & Rig",
+    "kind": "roto",
+    "role": "VFX Compositing",
+    "desc": "Nuke-style EdgeExtend pushing clean interior subject colors outward over semi-transparent edges so cutouts have zero dark or green fringes.",
+    "guide": {
+      "summary": "Fixes ugly dark or bright halos around cut-out people and hair without shrinking thin outlines like a harsh choker.",
+      "layersInfo": "Applies compiled ecfx.edge-extend-pro WASM filter onto keyed or rotoed foreground layers.",
+      "howToUse": "Apply after IBK Keyer or Subject Cutout, then tune Extend Radius px, Edge Threshold, and Preserve Core %.",
+      "proTip": "Set Pre-Despill % to 65-90% when compositing blonde hair over bright sunlit skies."
+    },
+    "schema": [
+      {
+        "key": "radius",
+        "label": "Extend Radius px",
+        "type": "range",
+        "def": 6,
+        "min": 1,
+        "max": 28,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "How far clean inner colors stretch out onto soft edges.",
+        "simpleLabel": "Extend Radius px"
+      },
+      {
+        "key": "edgeThresh",
+        "label": "Edge Threshold",
+        "type": "range",
+        "def": 45,
+        "min": 5,
+        "max": 95,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Determines how semi-transparent an edge must be to receive color extension.",
+        "simpleLabel": "Edge Threshold"
+      },
+      {
+        "key": "presCore",
+        "label": "Preserve Core %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Keeps interior skin/eyes/clothes untouched while fixing outer borders.",
+        "simpleLabel": "Preserve Core %"
+      },
+      {
+        "key": "despill",
+        "label": "Pre-Despill %",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Neutralizes faint green bleed before extending edge pigment.",
+        "simpleLabel": "Pre-Despill %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls blend amount.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "softness",
+        "label": "Edge Softness",
+        "type": "range",
+        "def": 40,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Feathers transition between extended edge and inner core.",
+        "simpleLabel": "Edge Softness"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/roto_edge_extend_pro/0.png",
+      "/previews/roto_edge_extend_pro/1.png",
+      "/previews/roto_edge_extend_pro/2.png",
+      "/previews/roto_edge_extend_pro/3.png"
+    ]
+  },
+  {
+    "id": "mot_match_cut_align",
+    "name": "Nike-Style Match-Cut Onion-Skin Aligner",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "Match-Cut Guide",
+    "desc": "Creates a translucent 40% ghost guide layer of your outgoing clip + crosshair at CTI so you can line up eyes, sneakers & products dead-center.",
+    "guide": {
+      "summary": "Like tracing paper! Locks a half-see-through ghost copy of Clip A + center bullseye crosshair over Clip B so match-cuts hit cleanly.",
+      "layersInfo": "Spawns temporary [MATCH_CUT_GHOST] guide overlay + [MATCH_CUT_CROSSHAIR] locked guide over timeline.",
+      "howToUse": "Click outgoing clip at CTI, click Apply to place ghost guide, drag incoming clip cleanly on top, then toggle Remove Guide ON when finished.",
+      "proTip": "Set Mode = Center Crosshair Only when aligning multiple eyes or spinning sneakers across rapid 6-frame commercial cuts."
+    },
+    "schema": [
+      {
+        "key": "removeGuide",
+        "label": "Remove Ghost Guide Layers",
+        "type": "toggle",
+        "def": false,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Check ON and click Apply to cleanly delete all temporary Match-Cut guides.",
+        "simpleLabel": "Remove Ghost Guide Layers"
+      },
+      {
+        "key": "ghostOpacity",
+        "label": "Ghost Transparency %",
+        "type": "range",
+        "def": 40,
+        "min": 15,
+        "max": 75,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "See-through opacity of the ghost tracing frame.",
+        "simpleLabel": "Ghost Transparency %"
+      },
+      {
+        "key": "showCrosshair",
+        "label": "Show Center Bullseye Crosshair",
+        "type": "toggle",
+        "def": true,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Draws thin cyan alignment lines & center circle over the ghost frame.",
+        "simpleLabel": "Show Center Bullseye Crosshair"
+      },
+      {
+        "key": "holdSec",
+        "label": "Guide Hold Span sec",
+        "type": "range",
+        "def": 3,
+        "min": 0.5,
+        "max": 10,
+        "step": 0.5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How many seconds around playhead the tracing ghost stays visible.",
+        "simpleLabel": "Guide Hold Span sec"
+      },
+      {
+        "key": "crossCol",
+        "label": "Crosshair Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Color of alignment lines & center target ring.",
+        "simpleLabel": "Crosshair Color"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_match_cut_align/0.png",
+      "/previews/mot_match_cut_align/1.png",
+      "/previews/mot_match_cut_align/2.png",
+      "/previews/mot_match_cut_align/3.png"
+    ]
+  },
+  {
     "id": "cine_halation_35mm",
     "name": "35mm Film Halation",
     "category": "Cinematography",
@@ -10330,6 +10639,487 @@
       "/previews/cine_portra_400_editorial/1.png",
       "/previews/cine_portra_400_editorial/2.png",
       "/previews/cine_portra_400_editorial/3.png"
+    ]
+  },
+  {
+    "id": "cine_aces_linear_master",
+    "name": "ACES 2.0 Linear Light Cinema Pipeline",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "Hollywood Color",
+    "desc": "True scene-referred ACES 2.0 linear exposure, contrast pivot, highlight roll-off & saturation preservation without muddy darks.",
+    "guide": {
+      "summary": "Processes footage in physical linear light using ACES 2.0 highlight tone-mapping so bright skies and skin roll off gently like theatrical cinema.",
+      "layersInfo": "Applies compiled ecfx.aces-linear-lab WASM cinema pipeline onto selected clip(s).",
+      "howToUse": "Set Input Transfer (Rec709 / Log-C / S-Log3), dial Exposure EV, Linear Contrast & Highlight Roll-Off %.",
+      "proTip": "Put ACES 2.0 FIRST in your effect stack, then dial 65mm IMAX Emulsion right below it for true Nolan-grade tonal depth."
+    },
+    "schema": [
+      {
+        "key": "transfer",
+        "label": "Input Camera Profile",
+        "type": "select",
+        "def": "Rec709",
+        "options": [
+          "Rec709",
+          "Log-C",
+          "S-Log3"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Choose Rec709 for normal cameras/phones, or Log-C/S-Log3 for flat camera footage.",
+        "simpleLabel": "Input Camera Profile"
+      },
+      {
+        "key": "ev",
+        "label": "Exposure EV Stops",
+        "type": "range",
+        "def": 0.15,
+        "min": -4,
+        "max": 4,
+        "step": 0.05,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Brighten or darken footage in natural camera stops.",
+        "simpleLabel": "Exposure EV Stops"
+      },
+      {
+        "key": "contrast",
+        "label": "Cinema Contrast",
+        "type": "range",
+        "def": 1.08,
+        "min": 0.4,
+        "max": 2.2,
+        "step": 0.04,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Shapes midtone punch cleanly around 18% middle gray.",
+        "simpleLabel": "Cinema Contrast"
+      },
+      {
+        "key": "rolloff",
+        "label": "Highlight Soft Roll-Off %",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Smoothly protects bright lamps and clouds from harsh digital clipping.",
+        "simpleLabel": "Highlight Soft Roll-Off %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blends final graded frame with original video.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "satPres",
+        "label": "Color Richness Lock %",
+        "type": "range",
+        "def": 82,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Preserves rich pigment color inside rolled highlights.",
+        "simpleLabel": "Color Richness Lock %"
+      },
+      {
+        "key": "tonemap",
+        "label": "Tone Map Engine",
+        "type": "select",
+        "def": "ACES 2.0",
+        "options": [
+          "ACES 2.0",
+          "Filmic",
+          "Neutral"
+        ],
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Select ACES 2.0, Filmic curve, or soft Neutral compression.",
+        "simpleLabel": "Tone Map Engine"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_aces_linear_master/0.png",
+      "/previews/cine_aces_linear_master/1.png",
+      "/previews/cine_aces_linear_master/2.png",
+      "/previews/cine_aces_linear_master/3.png"
+    ]
+  },
+  {
+    "id": "cine_imax_65mm_nolan",
+    "name": "65mm IMAX Emulsion & Hazeltine Print (Nolan Style)",
+    "category": "Cinematography",
+    "kind": "cine",
+    "role": "65mm IMAX Lab",
+    "desc": "Large-format 65mm film print emulation with independent RGB dye-cloud grain, MTF optical softness, halation & Hazeltine printer lights.",
+    "guide": {
+      "summary": "Gives footage massive Oppenheimer/Interstellar 65mm depth using photochemical RGB dye grain, subtle optical lens softness, & Hazeltine color balance.",
+      "layersInfo": "Applies ecfx.imax-emulsion-65mm + optional ecfx.aces-linear-lab base curve on selected clip(s).",
+      "howToUse": "Choose 65mm Daylight or Tungsten, adjust Grain Strength %, Optical MTF Softness, and Halation Glow %.",
+      "proTip": "Nudge Hazeltine Red +6 and Blue -6 for rich warm theatrical tungsten skin under cool shadows."
+    },
+    "schema": [
+      {
+        "key": "stock",
+        "label": "IMAX Film Stock",
+        "type": "select",
+        "def": "65mm Daylight",
+        "options": [
+          "65mm Daylight",
+          "65mm Tungsten",
+          "35mm Archival"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Pick 65mm large-format fine grain or classic 35mm archival texture.",
+        "simpleLabel": "IMAX Film Stock"
+      },
+      {
+        "key": "grain",
+        "label": "Dye-Cloud Grain %",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adds natural per-channel photochemical emulsion texture.",
+        "simpleLabel": "Dye-Cloud Grain %"
+      },
+      {
+        "key": "mtf",
+        "label": "Optical MTF Softness",
+        "type": "range",
+        "def": 20,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Takes away harsh digital phone sharpening subtly.",
+        "simpleLabel": "Optical MTF Softness"
+      },
+      {
+        "key": "halation",
+        "label": "Highlight Halation %",
+        "type": "range",
+        "def": 32,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtle warm backlight film scatter around bright windows.",
+        "simpleLabel": "Highlight Halation %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall strength blend.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "hazR",
+        "label": "Hazeltine Red",
+        "type": "range",
+        "def": 4,
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical red printer-light offset.",
+        "simpleLabel": "Hazeltine Red"
+      },
+      {
+        "key": "hazG",
+        "label": "Hazeltine Green",
+        "type": "range",
+        "def": 0,
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical green printer-light offset.",
+        "simpleLabel": "Hazeltine Green"
+      },
+      {
+        "key": "hazB",
+        "label": "Hazeltine Blue",
+        "type": "range",
+        "def": -4,
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Photochemical blue printer-light offset.",
+        "simpleLabel": "Hazeltine Blue"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_imax_65mm_nolan/0.png",
+      "/previews/cine_imax_65mm_nolan/1.png",
+      "/previews/cine_imax_65mm_nolan/2.png",
+      "/previews/cine_imax_65mm_nolan/3.png"
+    ]
+  },
+  {
+    "id": "cine_lens_optics_match",
+    "name": "Physical Cinema Glass & Anamorphic Match",
+    "category": "Cinematography",
+    "kind": "lens",
+    "role": "Camera Optics",
+    "desc": "Simulates real Anamorphic 2x / Vintage Cooke glass: edge chroma, corner coma softness, barrel warp & optical cat's-eye vignette.",
+    "guide": {
+      "summary": "Adds authentic cinema camera lens physics so clean digital graphics or crisp video immediately look filmed through expensive glass.",
+      "layersInfo": "Applies compiled ecfx.cinema-lens-optics WASM optics simulator onto selected clip or Adjustment Layer.",
+      "howToUse": "Choose Anamorphic 2x, Vintage Cooke, or Wide 18mm, then adjust Distortion, Edge Chroma % & Vignette.",
+      "proTip": "Put this on a top Adjustment Layer over your whole VFX composite so portals, CGI titles & live-action match the exact same lens!"
+    },
+    "schema": [
+      {
+        "key": "profile",
+        "label": "Cinema Lens",
+        "type": "select",
+        "def": "Anamorphic 2x",
+        "options": [
+          "Anamorphic 2x",
+          "Vintage Cooke",
+          "Wide 18mm"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Select optical glass curvature & vignette geometry.",
+        "simpleLabel": "Cinema Lens"
+      },
+      {
+        "key": "distortion",
+        "label": "Barrel Curve",
+        "type": "range",
+        "def": 14,
+        "min": -50,
+        "max": 50,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Positive = classic convex glass bulge; negative = pincushion pull.",
+        "simpleLabel": "Barrel Curve"
+      },
+      {
+        "key": "chroma",
+        "label": "Corner Color Split %",
+        "type": "range",
+        "def": 26,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtle prism color fringing strictly toward frame corners.",
+        "simpleLabel": "Corner Color Split %"
+      },
+      {
+        "key": "vignette",
+        "label": "Optical Vignette %",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Natural oval cat's-eye lens darkening at outer edges.",
+        "simpleLabel": "Optical Vignette %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blend amount.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "coma",
+        "label": "Edge Coma Softness",
+        "type": "range",
+        "def": 30,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Softens extreme outer glass corners just like vintage prime lenses.",
+        "simpleLabel": "Edge Coma Softness"
+      },
+      {
+        "key": "breathing",
+        "label": "Focus Breathing %",
+        "type": "range",
+        "def": 3,
+        "min": -15,
+        "max": 15,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Slight focal breathing zoom scale compensation.",
+        "simpleLabel": "Focus Breathing %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_lens_optics_match/0.png",
+      "/previews/cine_lens_optics_match/1.png",
+      "/previews/cine_lens_optics_match/2.png",
+      "/previews/cine_lens_optics_match/3.png"
+    ]
+  },
+  {
+    "id": "cine_condensation_macro",
+    "name": "Macro Beverage Condensation & Softbox Gloss",
+    "category": "Cinematography",
+    "kind": "lens",
+    "role": "Tabletop Commercial",
+    "desc": "Coca-Cola style macro water condensation droplets, cold mist haze & sweeping glossy softbox highlight sheen across any bottle or product.",
+    "guide": {
+      "summary": "Drops refractive chilled water beads, frost mist & sweeping studio softbox gloss onto beverage bottles, cans, or luxury packshots.",
+      "layersInfo": "Applies compiled ecfx.studio-condensation WASM commercial engine cleanly on selected product footage.",
+      "howToUse": "Adjust Droplet Density %, Cold Mist Haze %, Specular Gloss % & Slide Speed — sweep glides smoothly across bottle.",
+      "proTip": "Animate Softbox Sweep Pos % from 0 -> 100 over 1.2s for an instant luxury commercial hero gleam!"
+    },
+    "schema": [
+      {
+        "key": "density",
+        "label": "Water Droplet Density %",
+        "type": "range",
+        "def": 58,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "How many refractive water beads appear on the product surface.",
+        "simpleLabel": "Water Droplet Density %"
+      },
+      {
+        "key": "mist",
+        "label": "Cold Chilled Mist %",
+        "type": "range",
+        "def": 32,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtle frosted ice condensation between droplets.",
+        "simpleLabel": "Cold Chilled Mist %"
+      },
+      {
+        "key": "gloss",
+        "label": "Softbox Gloss %",
+        "type": "range",
+        "def": 72,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Brightness of the white studio light reflection sweeping across glass.",
+        "simpleLabel": "Softbox Gloss %"
+      },
+      {
+        "key": "sweepPos",
+        "label": "Light Sweep Pos %",
+        "type": "range",
+        "def": 45,
+        "min": -20,
+        "max": 120,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Horizontal position of the glossy softbox reflection beam.",
+        "simpleLabel": "Light Sweep Pos %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall intensity blend.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "size",
+        "label": "Droplet Size %",
+        "type": "range",
+        "def": 100,
+        "min": 20,
+        "max": 220,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Scales individual bead sizes up or down.",
+        "simpleLabel": "Droplet Size %"
+      },
+      {
+        "key": "slideSpd",
+        "label": "Gravity Drip Speed",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Subtle slow bead slide speed over time.",
+        "simpleLabel": "Gravity Drip Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/cine_condensation_macro/0.png",
+      "/previews/cine_condensation_macro/1.png",
+      "/previews/cine_condensation_macro/2.png",
+      "/previews/cine_condensation_macro/3.png"
     ]
   },
   {
@@ -14585,6 +15375,597 @@
     ]
   },
   {
+    "id": "vfx_sling_portal_ring",
+    "name": "Blockbuster Spark & Energy Portal Ring",
+    "category": "Trending & VFX",
+    "kind": "neon",
+    "role": "Marvel VFX",
+    "desc": "Spinning molten golden Doctor-Strange style spark portal with flying tangential arc embers, hot rim bloom & interior swirl.",
+    "guide": {
+      "summary": "Builds a spinning molten spark portal ring with flying fiery ember streaks — works cleanly over footage via Screen blending.",
+      "layersInfo": "Applies compiled ecfx.sling-portal + optional ecfx.deep-glow WASM stack onto selected clip or solid.",
+      "howToUse": "Dial Portal Size %, Spin Speed, Spark Density & Core Color, or keyframe Portal Open % 0->100 to grow the portal open!",
+      "proTip": "Apply onto a black Solid or Adjustment Layer set to Screen, or pick 'Portal Sparks Only' for alpha compositing!"
+    },
+    "schema": [
+      {
+        "key": "openPct",
+        "label": "Portal Open %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls how wide the spark portal opens (0 = closed, 100 = full).",
+        "simpleLabel": "Portal Open %"
+      },
+      {
+        "key": "radius",
+        "label": "Portal Size %",
+        "type": "range",
+        "def": 32,
+        "min": 5,
+        "max": 80,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Overall circle size on screen.",
+        "simpleLabel": "Portal Size %"
+      },
+      {
+        "key": "spin",
+        "label": "Spin Speed",
+        "type": "range",
+        "def": 120,
+        "min": -300,
+        "max": 300,
+        "step": 10,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How fast sparks whip around the portal ring.",
+        "simpleLabel": "Spin Speed"
+      },
+      {
+        "key": "sparks",
+        "label": "Spark Density %",
+        "type": "range",
+        "def": 75,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Amount of flying tangential spark arcs.",
+        "simpleLabel": "Spark Density %"
+      },
+      {
+        "key": "coreCol",
+        "label": "Spark Core Color",
+        "type": "color",
+        "def": "#FF8814",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Base plasma glow tint (golden orange, sci-fi blue, emerald...).",
+        "simpleLabel": "Spark Core Color"
+      },
+      {
+        "key": "cx",
+        "label": "Center X %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Horizontal portal center %.",
+        "simpleLabel": "Center X %"
+      },
+      {
+        "key": "cy",
+        "label": "Center Y %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Vertical portal center %.",
+        "simpleLabel": "Center Y %"
+      },
+      {
+        "key": "compMode",
+        "label": "Composite Mode",
+        "type": "select",
+        "def": "Screen Over Footage",
+        "options": [
+          "Screen Over Footage",
+          "Portal Sparks Only"
+        ],
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Blend directly over video or render sparks on transparent alpha.",
+        "simpleLabel": "Composite Mode"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_sling_portal_ring/0.png",
+      "/previews/vfx_sling_portal_ring/1.png",
+      "/previews/vfx_sling_portal_ring/2.png",
+      "/previews/vfx_sling_portal_ring/3.png"
+    ]
+  },
+  {
+    "id": "vfx_energy_shield_hex",
+    "name": "Sci-Fi Hexagonal Force Field Impact",
+    "category": "Trending & VFX",
+    "kind": "neon",
+    "role": "Sci-Fi Shield",
+    "desc": "Translucent sci-fi Fresnel energy dome with procedural hexagonal grid geometry & keyframed laser-hit ripple wave at CTI.",
+    "guide": {
+      "summary": "Creates a glowing hexagonal sci-fi energy barrier that ripples with a bright impact shockwave from where shots strike!",
+      "layersInfo": "Applies compiled ecfx.energy-shield-hex and keyframes Impact Ripple 0->100% starting at CTI.",
+      "howToUse": "Move CTI to impact moment, pick Shield Color & Hex Size, and set Impact X/Y % hit coordinates.",
+      "proTip": "Great for gaming shields, superhero barrier hits, and futuristic tech product reveals."
+    },
+    "schema": [
+      {
+        "key": "opacity",
+        "label": "Shield Visibility %",
+        "type": "range",
+        "def": 75,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall brightness/opacity of the force field.",
+        "simpleLabel": "Shield Visibility %"
+      },
+      {
+        "key": "hexScale",
+        "label": "Hexagon Size %",
+        "type": "range",
+        "def": 100,
+        "min": 20,
+        "max": 250,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Scales the sci-fi hex honeycomb pattern size.",
+        "simpleLabel": "Hexagon Size %"
+      },
+      {
+        "key": "fresnel",
+        "label": "Edge Rim Glow %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Makes curved outer edges glow brighter than the middle.",
+        "simpleLabel": "Edge Rim Glow %"
+      },
+      {
+        "key": "shieldCol",
+        "label": "Shield Color",
+        "type": "color",
+        "def": "#2EB8FF",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Hex force field energy color.",
+        "simpleLabel": "Shield Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Ripple Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How quickly the impact wave expands outward across the shield.",
+        "simpleLabel": "Ripple Speed x"
+      },
+      {
+        "key": "impactX",
+        "label": "Hit Spot X %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Horizontal laser/punch hit center %.",
+        "simpleLabel": "Hit Spot X %"
+      },
+      {
+        "key": "impactY",
+        "label": "Hit Spot Y %",
+        "type": "range",
+        "def": 50,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Vertical hit center %.",
+        "simpleLabel": "Hit Spot Y %"
+      },
+      {
+        "key": "compMode",
+        "label": "Composite Mode",
+        "type": "select",
+        "def": "Screen Over Footage",
+        "options": [
+          "Screen Over Footage",
+          "Shield Only (Alpha)"
+        ],
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Screen over clip or isolate shield with alpha.",
+        "simpleLabel": "Composite Mode"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_energy_shield_hex/0.png",
+      "/previews/vfx_energy_shield_hex/1.png",
+      "/previews/vfx_energy_shield_hex/2.png",
+      "/previews/vfx_energy_shield_hex/3.png"
+    ]
+  },
+  {
+    "id": "vfx_dust_disintegration",
+    "name": "Ash & Ember Wind Disintegration",
+    "category": "Trending & VFX",
+    "kind": "burst",
+    "role": "Snap Disintegrate",
+    "desc": "Keyframes directional ash particle erosion turning cut-out characters or bold titles into drifting wind-swept ash & glowing embers.",
+    "guide": {
+      "summary": "Animates a person, object, or title crumbling cleanly into drifting dark ash grains and fiery glowing ember particles!",
+      "layersInfo": "Applies compiled ecfx.dust-disintegration and keyframes Dissolve Progress 0->100% starting at CTI.",
+      "howToUse": "Place CTI where crumbling starts, pick Wind Direction deg, Ember Color & Ash Grain Size.",
+      "proTip": "Put this on a cut-out subject sitting over an intact background plate so ONLY the character turns into wind-blown dust!"
+    },
+    "schema": [
+      {
+        "key": "windAngle",
+        "label": "Wind Direction deg",
+        "type": "range",
+        "def": -22,
+        "min": -180,
+        "max": 180,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Angle direction the ash & embers blow away.",
+        "simpleLabel": "Wind Direction deg"
+      },
+      {
+        "key": "driftPx",
+        "label": "Blow Distance px",
+        "type": "range",
+        "def": 125,
+        "min": 10,
+        "max": 320,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How far dust particles fly downwind before fading out.",
+        "simpleLabel": "Blow Distance px"
+      },
+      {
+        "key": "emberGlow",
+        "label": "Ember Fire Edge %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Glowing ember rim brightness along the dissolving edge.",
+        "simpleLabel": "Ember Fire Edge %"
+      },
+      {
+        "key": "emberCol",
+        "label": "Ember Glow Color",
+        "type": "color",
+        "def": "#FF6B14",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Glow tint along crumbling ash line.",
+        "simpleLabel": "Ember Glow Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Crumble Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Speed of full ash disintegration animation.",
+        "simpleLabel": "Crumble Speed x"
+      },
+      {
+        "key": "grainSize",
+        "label": "Ash Grain Size",
+        "type": "range",
+        "def": 80,
+        "min": 15,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Scales individual ash dust particle size.",
+        "simpleLabel": "Ash Grain Size"
+      },
+      {
+        "key": "seed",
+        "label": "Random Seed",
+        "type": "range",
+        "def": 42,
+        "min": 1,
+        "max": 999,
+        "step": 1,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Changes ash erosion noise shape.",
+        "simpleLabel": "Random Seed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_dust_disintegration/0.png",
+      "/previews/vfx_dust_disintegration/1.png",
+      "/previews/vfx_dust_disintegration/2.png",
+      "/previews/vfx_dust_disintegration/3.png"
+    ]
+  },
+  {
+    "id": "vfx_muzzle_flash_spill",
+    "name": "Ballistic Muzzle Flash + Interactive Room Spill",
+    "category": "Trending & VFX",
+    "kind": "burst",
+    "role": "Action VFX",
+    "desc": "Keyframes a realistic multi-lobe gunfire flash burst, smoke puff & warm orange room light bounce illuminating nearby walls/faces at CTI.",
+    "guide": {
+      "summary": "Adds procedural action gunfire flash + warm ambient light bounce illuminating nearby walls & actors right on the firing frame!",
+      "layersInfo": "Applies compiled ecfx.muzzle-flash-pro and keyframes a sharp 3-frame flash spike at CTI.",
+      "howToUse": "Move CTI to gunshot frame, point Origin X/Y % at barrel tip, pick Barrel Angle & Room Light Spill %.",
+      "proTip": "Keyframing Trigger from 0 -> 100 -> 0 in just 2-3 frames creates crisp Hollywood single-frame muzzle bounce!"
+    },
+    "schema": [
+      {
+        "key": "ox",
+        "label": "Barrel Tip X %",
+        "type": "range",
+        "def": 62,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Horizontal gun barrel location (0=left, 100=right).",
+        "simpleLabel": "Barrel Tip X %"
+      },
+      {
+        "key": "oy",
+        "label": "Barrel Tip Y %",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Vertical barrel height (0=top, 100=bottom).",
+        "simpleLabel": "Barrel Tip Y %"
+      },
+      {
+        "key": "angle",
+        "label": "Aim Angle deg",
+        "type": "range",
+        "def": 0,
+        "min": -180,
+        "max": 180,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Angle direction muzzle blast shoots (0 = right, 180 = left).",
+        "simpleLabel": "Aim Angle deg"
+      },
+      {
+        "key": "flashScale",
+        "label": "Flash Size %",
+        "type": "range",
+        "def": 95,
+        "min": 10,
+        "max": 250,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Overall gunfire blast size.",
+        "simpleLabel": "Flash Size %"
+      },
+      {
+        "key": "lightSpill",
+        "label": "Room Light Bounce %",
+        "type": "range",
+        "def": 80,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Illuminates nearby objects & walls with warm gunfire bounce!",
+        "simpleLabel": "Room Light Bounce %"
+      },
+      {
+        "key": "smoke",
+        "label": "Gun Smoke Puff %",
+        "type": "range",
+        "def": 55,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Propellant smoke puff ahead of barrel.",
+        "simpleLabel": "Gun Smoke Puff %"
+      },
+      {
+        "key": "tintCol",
+        "label": "Flash Color",
+        "type": "color",
+        "def": "#FFAE40",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Core gunfire color tint.",
+        "simpleLabel": "Flash Color"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_muzzle_flash_spill/0.png",
+      "/previews/vfx_muzzle_flash_spill/1.png",
+      "/previews/vfx_muzzle_flash_spill/2.png",
+      "/previews/vfx_muzzle_flash_spill/3.png"
+    ]
+  },
+  {
+    "id": "vfx_heat_haze_shimmer",
+    "name": "Jet Exhaust & Desert Heat Haze",
+    "category": "Trending & VFX",
+    "kind": "ripple",
+    "role": "Atmosphere Warp",
+    "desc": "Rising multi-octave convective heat distortion shimmering behind fireballs, car exhaust, deserts & sci-fi thrusters.",
+    "guide": {
+      "summary": "Warms and ripples the air cleanly with convective heat mirage shimmer without needing displacement maps.",
+      "layersInfo": "Applies compiled ecfx.heat-haze-refract WASM shader onto selected clip(s).",
+      "howToUse": "Adjust Haze Strength, Rise Speed, Turbulence Scale & Chroma Mirage %.",
+      "proTip": "Set Vertical Mask Start % to 40-55% when only ground asphalt or jet thrusters should distort!"
+    },
+    "schema": [
+      {
+        "key": "strength",
+        "label": "Shimmer Strength %",
+        "type": "range",
+        "def": 38,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "How strongly rising heat waves bend background pixels.",
+        "simpleLabel": "Shimmer Strength %"
+      },
+      {
+        "key": "riseSpeed",
+        "label": "Rise Speed %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 300,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How fast heat waves float upward.",
+        "simpleLabel": "Rise Speed %"
+      },
+      {
+        "key": "maskStart",
+        "label": "Start Height %",
+        "type": "range",
+        "def": 15,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Vertical cutoff (0 = full screen, 50 = bottom half only).",
+        "simpleLabel": "Start Height %"
+      },
+      {
+        "key": "warmth",
+        "label": "Hot Air Glow %",
+        "type": "range",
+        "def": 22,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Subtle golden warm air tint inside heat plume.",
+        "simpleLabel": "Hot Air Glow %"
+      },
+      {
+        "key": "mix",
+        "label": "Mix %",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blend amount.",
+        "simpleLabel": "Mix %"
+      },
+      {
+        "key": "turbScale",
+        "label": "Wave Size %",
+        "type": "range",
+        "def": 100,
+        "min": 20,
+        "max": 250,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Controls scale of air turbulence pockets.",
+        "simpleLabel": "Wave Size %"
+      },
+      {
+        "key": "mirage",
+        "label": "Chroma Mirage %",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Rainbow heat dispersion along shimmer ripples.",
+        "simpleLabel": "Chroma Mirage %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/vfx_heat_haze_shimmer/0.png",
+      "/previews/vfx_heat_haze_shimmer/1.png",
+      "/previews/vfx_heat_haze_shimmer/2.png",
+      "/previews/vfx_heat_haze_shimmer/3.png"
+    ]
+  },
+  {
     "id": "trn_whip_zoom",
     "name": "Whip Zoom Cut (CTI)",
     "category": "Transitions",
@@ -16715,6 +18096,105 @@
       "/previews/trn_explosion_shockwave_cut/1.png",
       "/previews/trn_explosion_shockwave_cut/2.png",
       "/previews/trn_explosion_shockwave_cut/3.png"
+    ]
+  },
+  {
+    "id": "trn_dust_ash_dissolve",
+    "name": "Ash & Ember Wind Disintegration Cut (CTI)",
+    "category": "Transitions",
+    "kind": "burst",
+    "role": "Ash Cut",
+    "desc": "Blockbuster ash-particle wind transition sweeping outgoing clip into glowing embers across CTI.",
+    "guide": {
+      "summary": "Dissolves your outgoing video clip cleanly into wind-swept ash grains and fiery embers right at your cut point!",
+      "layersInfo": "Applies compiled ecfx.dust-disintegration and keyframes Progress 0->100% cleanly across CTI.",
+      "howToUse": "Place CTI at the end of Clip A sitting above Clip B, choose Wind Angle & Ember Color, then Apply.",
+      "proTip": "Works best when Clip A sits one track above Clip B so Clip B shines through as ash blows away!"
+    },
+    "schema": [
+      {
+        "key": "windAngle",
+        "label": "Wind Direction deg",
+        "type": "range",
+        "def": -22,
+        "min": -180,
+        "max": 180,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Angle direction ash blows off-screen.",
+        "simpleLabel": "Wind Direction deg"
+      },
+      {
+        "key": "driftPx",
+        "label": "Drift Distance px",
+        "type": "range",
+        "def": 140,
+        "min": 10,
+        "max": 320,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How far dust particles fly.",
+        "simpleLabel": "Drift Distance px"
+      },
+      {
+        "key": "emberGlow",
+        "label": "Ember Edge Glow %",
+        "type": "range",
+        "def": 95,
+        "min": 0,
+        "max": 150,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Fiery ember brightness along dissolving frontier.",
+        "simpleLabel": "Ember Edge Glow %"
+      },
+      {
+        "key": "emberCol",
+        "label": "Ember Color",
+        "type": "color",
+        "def": "#FF6B14",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Color of glowing embers.",
+        "simpleLabel": "Ember Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Cut Speed x",
+        "type": "range",
+        "def": 1,
+        "min": 0.3,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Transition duration across CTI.",
+        "simpleLabel": "Cut Speed x"
+      },
+      {
+        "key": "grainSize",
+        "label": "Ash Grain Size",
+        "type": "range",
+        "def": 85,
+        "min": 15,
+        "max": 200,
+        "step": 5,
+        "group": "Advanced Tuning",
+        "simple": false,
+        "hint": "Ash dust particle clump size.",
+        "simpleLabel": "Ash Grain Size"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_dust_ash_dissolve/0.png",
+      "/previews/trn_dust_ash_dissolve/1.png",
+      "/previews/trn_dust_ash_dissolve/2.png",
+      "/previews/trn_dust_ash_dissolve/3.png"
     ]
   },
   {
@@ -29214,6 +30694,556 @@
       "/previews/tpl_avatar_commentary/1.png",
       "/previews/tpl_avatar_commentary/2.png",
       "/previews/tpl_avatar_commentary/3.png"
+    ]
+  },
+  {
+    "id": "tpl_hero_visor_hud",
+    "name": "Sci-Fi Curved Helmet Visor HUD",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Blockbuster HUD",
+    "desc": "Marvel helmet-style AR curved glass visor HUD with targeting reticle, animated horizon ticks, power gauge & cinema lens optics curvature.",
+    "guide": {
+      "summary": "Builds an authentic armored helmet POV display with targeting arcs, animated scanner bars, pitch horizon ticks & wide visor optical curve.",
+      "layersInfo": "Background footage + Wide Visor Curve Rings + Target Reticle + System Callout & Power Gauge + ecfx.cinema-lens-optics glass warp.",
+      "howToUse": "Enter Target Tag, Power Readout, HUD System Status & Accent Color, then click Apply.",
+      "proTip": "Put your actor POV clip or sci-fi footage underneath — Cinema Lens Optics wraps HUD edges gently around the visor glass!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "HUD System Label",
+        "type": "text",
+        "def": "SYSTEMS ONLINE // MK-LXXXV",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Top AR helmet status line.",
+        "simpleLabel": "HUD System Label"
+      },
+      {
+        "key": "targetTxt",
+        "label": "Target Lock Tag",
+        "type": "text",
+        "def": "LOCK: 0.42s",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Floating targeting reticle callout.",
+        "simpleLabel": "Target Lock Tag"
+      },
+      {
+        "key": "powerTxt",
+        "label": "Power Gauge %",
+        "type": "text",
+        "def": "ARC PWR 98%",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Side energy telemetry readout.",
+        "simpleLabel": "Power Gauge %"
+      },
+      {
+        "key": "accentColor",
+        "label": "HUD Neon Accent",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Primary AR visor reticle and ring color.",
+        "simpleLabel": "HUD Neon Accent"
+      },
+      {
+        "key": "lensCurve",
+        "label": "Visor Glass Curve",
+        "type": "range",
+        "def": 18,
+        "min": 0,
+        "max": 45,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Physical barrel warp mimicking curved helmet visor glass.",
+        "simpleLabel": "Visor Glass Curve"
+      },
+      {
+        "key": "mediaPath",
+        "label": "POV Backdrop Clip",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": false,
+        "hint": "Optional background footage seen through the helmet HUD.",
+        "simpleLabel": "POV Backdrop Clip"
+      },
+      {
+        "key": "fontFamily",
+        "label": "HUD Font Family",
+        "type": "text",
+        "def": "Courier New",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Technical HUD readout typeface.",
+        "simpleLabel": "HUD Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#E0F2FE",
+        "group": "Colors",
+        "simple": false,
+        "hint": "HUD typography ink color.",
+        "simpleLabel": "Primary Text Color"
+      },
+      {
+        "key": "bgColor",
+        "label": "Vignette Matte Color",
+        "type": "color",
+        "def": "#020617",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Inner helmet frame corner dark mask color.",
+        "simpleLabel": "Vignette Matte Color"
+      },
+      {
+        "key": "warnCol",
+        "label": "Alert Accent Color",
+        "type": "color",
+        "def": "#FB923C",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Secondary reticle target ring accent.",
+        "simpleLabel": "Alert Accent Color"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_hero_visor_hud/0.png",
+      "/previews/tpl_hero_visor_hud/1.png",
+      "/previews/tpl_hero_visor_hud/2.png",
+      "/previews/tpl_hero_visor_hud/3.png"
+    ]
+  },
+  {
+    "id": "tpl_nike_kinetic_wall",
+    "name": "Nike / Adidas Kinetic Sport Type Wall",
+    "category": "Templates",
+    "kind": "type",
+    "role": "Global Brand Ad",
+    "desc": "High-contrast athletic ad poster with repeating horizontal speed-type marquee walls, B&W hero plate & electric Volt/brand accent manifesto.",
+    "guide": {
+      "summary": "Builds an iconic Nike/Adidas-style kinetic sports ad featuring sliding giant background typography rows + crisp hero tagline slam.",
+      "layersInfo": "High-Contrast Dark Studio Plate + 3 Scrolling Repeating Type Walls + Bold Hero Tagline Slam + Sub-CTA Accent Pill.",
+      "howToUse": "Type your Wall Repeat Phrase, Hero Tagline, pick Volt/Brand Accent Color & optional Athlete Photo/Video.",
+      "proTip": "Follow with 'Match-Cut Onion-Skin Aligner' right at frame 12 to slam straight into a second shoe or athlete angle!"
+    },
+    "schema": [
+      {
+        "key": "wallText",
+        "label": "Repeating Wall Word",
+        "type": "text",
+        "def": "MOVE FASTER • NO EXCUSES • ",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Scrolls behind the athlete across 3 kinetic wall strips.",
+        "simpleLabel": "Repeating Wall Word"
+      },
+      {
+        "key": "headline",
+        "label": "Hero Slam Tagline",
+        "type": "text",
+        "def": "OWN EVERY SECOND.",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Giant punch-in brand headline centered on screen.",
+        "simpleLabel": "Hero Slam Tagline"
+      },
+      {
+        "key": "ctaTxt",
+        "label": "Brand Tagline Pill",
+        "type": "text",
+        "def": "AIR VOLT EDITION",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Bottom accent pill badge.",
+        "simpleLabel": "Brand Tagline Pill"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Athlete / Sneaker Clip",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Athlete photo, shoe hero shot, or sprint clip.",
+        "simpleLabel": "Athlete / Sneaker Clip"
+      },
+      {
+        "key": "accentColor",
+        "label": "Brand Isolation Accent",
+        "type": "color",
+        "def": "#D9F90B",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Signature Volt Green / Crimson isolation color.",
+        "simpleLabel": "Brand Isolation Accent"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Impact",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Ultra-bold condensed sports display font.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Foreground headline white/light color.",
+        "simpleLabel": "Primary Color"
+      },
+      {
+        "key": "bgColor",
+        "label": "Backdrop Ink",
+        "type": "color",
+        "def": "#09090B",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Studio arena dark canvas color.",
+        "simpleLabel": "Backdrop Ink"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_nike_kinetic_wall/0.png",
+      "/previews/tpl_nike_kinetic_wall/1.png",
+      "/previews/tpl_nike_kinetic_wall/2.png",
+      "/previews/tpl_nike_kinetic_wall/3.png"
+    ]
+  },
+  {
+    "id": "tpl_brand_product_hero",
+    "name": "Coca-Cola / Luxury Macro Product Packshot",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Global Brand Ad",
+    "desc": "Commercial beverage & luxury product packshot with chilled condensation droplets, travelling softbox gloss, hero tagline & spec chips.",
+    "guide": {
+      "summary": "Frames any beverage bottle, perfume, or hero SKU inside a rich studio spotlight with cold condensation droplets & sweeping gloss.",
+      "layersInfo": "Rich Brand Radial Studio Backdrop + Hero Product Slot (+ ecfx.studio-condensation) + Animated Tagline + Floating Spec Badges.",
+      "howToUse": "Set Brand Tagline, Spec Chip, Legal Micro Note, Brand Color & drop your Bottle/Product image into Media Slot.",
+      "proTip": "Auto-SFX drops crisp Bottle Pop & Cold Carbonation Fizz right at the start of the reveal!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Hero Brand Headline",
+        "type": "text",
+        "def": "ICE COLD REFRESHMENT.",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold commercial tagline.",
+        "simpleLabel": "Hero Brand Headline"
+      },
+      {
+        "key": "subline",
+        "label": "Flavor / Variant Pill",
+        "type": "text",
+        "def": "ORIGINAL TASTE · 0 SUGAR",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Floating badge highlight below tagline.",
+        "simpleLabel": "Flavor / Variant Pill"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Product / Bottle Image",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Center bottle, can, perfume, or product hero image.",
+        "simpleLabel": "Product / Bottle Image"
+      },
+      {
+        "key": "accentColor",
+        "label": "Brand Hero Color",
+        "type": "color",
+        "def": "#DC2626",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Signature brand studio backdrop accent color.",
+        "simpleLabel": "Brand Hero Color"
+      },
+      {
+        "key": "dropletAmt",
+        "label": "Cold Condensation %",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Controls water droplets & chilled bottle frost haze.",
+        "simpleLabel": "Cold Condensation %"
+      },
+      {
+        "key": "legalTxt",
+        "label": "Footer Micro Note",
+        "type": "text",
+        "def": "SERVE CHILLED AT 3°C · LIMITED EDITION",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Authentic small commercial bottom caption.",
+        "simpleLabel": "Footer Micro Note"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Montserrat",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Clean modern ad typography.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Headline typography color.",
+        "simpleLabel": "Primary Text Color"
+      },
+      {
+        "key": "bgColor",
+        "label": "Studio Rim Dark",
+        "type": "color",
+        "def": "#140406",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Deep edge backdrop studio shade.",
+        "simpleLabel": "Studio Rim Dark"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_brand_product_hero/0.png",
+      "/previews/tpl_brand_product_hero/1.png",
+      "/previews/tpl_brand_product_hero/2.png",
+      "/previews/tpl_brand_product_hero/3.png"
+    ]
+  },
+  {
+    "id": "tpl_snack_crunch_burst",
+    "name": "Lay's / D2C High-Speed Snack Burst Ad",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Global Brand Ad",
+    "desc": "Vibrant retail snack & D2C ad layout with radial speed burst backdrop, squash-and-stretch product bounce, flavor badges & offer ribbon.",
+    "guide": {
+      "summary": "Builds a colorful high-energy snack/D2C commercial where your product bounces in with squash-and-stretch surrounded by flavor badges.",
+      "layersInfo": "Warm Radial Color Backdrop + Rotating Speed Halo + Bouncing Product Slot + Top Offer Ribbon + Flavor Badges.",
+      "howToUse": "Enter Flavor Title, Offer Ribbon, Callout 1/2, drop product packshot image & adjust Brand Gold/Red colors.",
+      "proTip": "Auto-SFX fires our crisp Commercial Snack Crunch & Pop right when the product bounces onto screen!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Flavor / Product Name",
+        "type": "text",
+        "def": "CLASSIC CRUNCH",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Bold joyful flavor headline.",
+        "simpleLabel": "Flavor / Product Name"
+      },
+      {
+        "key": "ribbon",
+        "label": "Top Offer Ribbon",
+        "type": "text",
+        "def": "100% REAL POTATO",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Top punchy promo banner ribbon.",
+        "simpleLabel": "Top Offer Ribbon"
+      },
+      {
+        "key": "callout1",
+        "label": "Floating Badge",
+        "type": "text",
+        "def": "EXTRA CRISPY",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Pop-in side flavor burst tag.",
+        "simpleLabel": "Floating Badge"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Snack Bag / Hero Product",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Drop bag, shoe, drink, or product image here.",
+        "simpleLabel": "Snack Bag / Hero Product"
+      },
+      {
+        "key": "accentColor",
+        "label": "Brand Gold Backdrop",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Vibrant primary brand background color.",
+        "simpleLabel": "Brand Gold Backdrop"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Impact",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Chunky fun commercial retail font.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Headline Color",
+        "type": "color",
+        "def": "#FFFFFF",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main headline color.",
+        "simpleLabel": "Primary Headline Color"
+      },
+      {
+        "key": "ribbonCol",
+        "label": "Badge Red Color",
+        "type": "color",
+        "def": "#DC2626",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Ribbon & burst badge accent color.",
+        "simpleLabel": "Badge Red Color"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_snack_crunch_burst/0.png",
+      "/previews/tpl_snack_crunch_burst/1.png",
+      "/previews/tpl_snack_crunch_burst/2.png",
+      "/previews/tpl_snack_crunch_burst/3.png"
+    ]
+  },
+  {
+    "id": "tpl_apple_studio_stage",
+    "name": "Apple Infinite Cyclorama Hardware Stage",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Global Brand Ad",
+    "desc": "Seamless minimalist Apple keynote cyclorama studio floor, soft grounded ambient-occlusion puddle shadow & silky 2.5D hardware glide.",
+    "guide": {
+      "summary": "Recreates an ultra-clean Apple hardware studio reveal with soft cyclorama gradients, grounded floor contact shadow & smooth dolly glide.",
+      "layersInfo": "Minimal Cyclorama Gradient Backdrop + Ground Contact Shadow Oval + Beveled Hardware Showcase Slot + Precision Product Headline.",
+      "howToUse": "Enter Product Title, Subtitle Spec, drop device/UI image into Media Slot & pick Light/Titanium or Dark Obsidian style.",
+      "proTip": "Follow with 'Apple Keynote' curve in Beats & Speed for unmistakable Apple deceleration curves!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Hardware Name",
+        "type": "text",
+        "def": "Studio Pro. Reimagined.",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Minimalist Apple-style short headline.",
+        "simpleLabel": "Hardware Name"
+      },
+      {
+        "key": "subline",
+        "label": "Sub-Spec Caption",
+        "type": "text",
+        "def": "M-Series Extreme Silicon · Titanium Frame",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Thin refined hardware subtitle below headline.",
+        "simpleLabel": "Sub-Spec Caption"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Product / UI Screenshot",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Hardware photo, UI screen, or product cut.",
+        "simpleLabel": "Product / UI Screenshot"
+      },
+      {
+        "key": "stageTheme",
+        "label": "Stage Lighting",
+        "type": "select",
+        "def": "Bright Cyclorama",
+        "options": [
+          "Bright Cyclorama",
+          "Obsidian Titanium"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Choose signature light Apple studio white or Pro Obsidian black stage.",
+        "simpleLabel": "Stage Lighting"
+      },
+      {
+        "key": "accentColor",
+        "label": "Spec Accent Color",
+        "type": "color",
+        "def": "#0EA5E9",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Subtle spec glow & rim border tint.",
+        "simpleLabel": "Spec Accent Color"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Clean geometric sans-serif typeface.",
+        "simpleLabel": "Font Family"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Text Color",
+        "type": "color",
+        "def": "#0F172A",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Auto-overridden on Obsidian stage unless customized.",
+        "simpleLabel": "Primary Text Color"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_apple_studio_stage/0.png",
+      "/previews/tpl_apple_studio_stage/1.png",
+      "/previews/tpl_apple_studio_stage/2.png",
+      "/previews/tpl_apple_studio_stage/3.png"
     ]
   },
   {

@@ -501,6 +501,66 @@
         summary: "Burns the screen away with glowing fiery orange embers and dark charred ash edges!",
         usedFor: "Cool paper transitions or dramatic documentary reveals.",
         tip: "Move the Burn Progress dot from 0% to 100% — or try 'Transitions -> Burning Paper Ember Cut' which animates automatically!"
+      },
+      cine_aces_linear_master: {
+        summary: "Paints bright sunny scenes in Hollywood ACES movie light so bright skies & faces stay smooth instead of glaring harsh white!",
+        usedFor: "Making camera or phone clips immediately look theatrical before adding film grain or glows.",
+        tip: "Keep Input Profile on 'Rec709' for normal videos, or choose 'Log-C/S-Log3' if your camera shot gray flat footage."
+      },
+      cine_imax_65mm_nolan: {
+        summary: "Adds giant 65mm IMAX theater film texture, tiny dye grain & subtle lens warmth just like big Hollywood epics!",
+        usedFor: "Blockbuster intros, moody portraits, and cinematic storytelling.",
+        tip: "Slightly bump 'Optical MTF Softness' up to soften ugly harsh digital sharpening."
+      },
+      roto_ibk_keyer_pro: {
+        summary: "Erases green or blue screens WITHOUT chopping off wispy hair, glasses, or blurry hands!",
+        usedFor: "Green-screen and blue-screen shots where basic keyers leave chunky edges.",
+        tip: "Turn ON 'Add EdgeExtend Halo Fix' to automatically erase green rim lines around shoulders!"
+      },
+      roto_edge_extend_pro: {
+        summary: "Stretches clean jacket/hair color outward onto semi-transparent borders so cut-out people never have dark or green rings around them!",
+        usedFor: "Clean VFX cutouts right after keying or AI Subject Cutout.",
+        tip: "Keep 'Preserve Core %' above 80% so faces and eyes stay razor sharp."
+      },
+      mot_match_cut_align: {
+        summary: "Lays a 40% see-through tracing ghost of Clip A + center crosshair bullseye on your timeline so you can line up Clip B dead-center!",
+        usedFor: "Fast Nike-style match cuts between shoes, eyes, faces, or bottles.",
+        tip: "Once Clip B is lined up on top of the bullseye, tick 'Remove Ghost Guide Layers' and click Apply to clean up!"
+      },
+      vfx_sling_portal_ring: {
+        summary: "Draws a spinning fiery orange Doctor-Strange spark portal shooting bright streaks out from the ring!",
+        usedFor: "Action transitions, superhero edits, and magic reveals.",
+        tip: "Animate 'Portal Open %' from 0% -> 85% to watch the sparks spin open!"
+      },
+      vfx_energy_shield_hex: {
+        summary: "Puts a glowing hexagonal sci-fi shield dome over screen that ripples outward when a shot hits it!",
+        usedFor: "Superhero scenes, tech launches, and gaming shields.",
+        tip: "Drag Hit Spot X/Y % to pick where the impact shockwave ripples from!"
+      },
+      tpl_hero_visor_hud: {
+        summary: "Adds an inside-the-helmet glowing sci-fi AR display with rotating rings, target lock reticle & curved visor glass!",
+        usedFor: "Gaming POVs, superhero suit shots, and sci-fi tech promos.",
+        tip: "Leave 'Visor Glass Curve' at 18+ so the HUD text bends softly around helmet glass edges!"
+      },
+      tpl_nike_kinetic_wall: {
+        summary: "Builds a bold sliding wall of repeating sports words behind your clip with electric brand-color isolation!",
+        usedFor: "Gym, sneaker, running, and high-energy Nike/Adidas style reels.",
+        tip: "Use 'Extra' Match-Cut Ghost right after to slam straight into the next sneaker shot!"
+      },
+      tpl_brand_product_hero: {
+        summary: "Frames any bottle, can, or luxury item with cold refractive water droplets & a sweeping commercial gloss gleam!",
+        usedFor: "Coca-Cola style drink shots, perfumes, and hero product ads.",
+        tip: "Drop your bottle image into the Media Slot — Auto Sound adds a crisp cap-pop fizz automatically!"
+      },
+      tpl_snack_crunch_burst: {
+        summary: "Bounces your product bag in with cartoon squash-and-stretch on a bright studio burst with floating flavor badges!",
+        usedFor: "Snack ads (Lay's style), food reels, and colorful D2C flash offers.",
+        tip: "Auto Sound plays a punchy crunch & ding right when the product bounces onto the floor!"
+      },
+      tpl_apple_studio_stage: {
+        summary: "Rests your phone, laptop, or app screen on a spotless Apple keynote studio floor with soft ground shadow & silky glide!",
+        usedFor: "Tech launches, SaaS showcase ads, and luxury minimalist product reveals.",
+        tip: "Switch Stage Lighting between Bright Cyclorama White and Obsidian Titanium Dark in 1 click!"
       }
     };
 

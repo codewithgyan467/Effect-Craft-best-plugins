@@ -4920,6 +4920,157 @@
         return "Split '" + src.name + "' into " + createdCount + " " + (mode === 0 ? "word" : "line") + " layer(s).";
       }
     },
+    {
+      id: "roto_ibk_keyer_pro",
+      name: "Nuke-Style IBK Hair & Glass Chroma Keyer",
+      category: "Motion & Rig",
+      kind: "roto",
+      role: "VFX Keying",
+      colors: [C.mint, C.accent],
+      desc: "Dynamic chroma-difference keyer preserving fine hair strands, semi-transparent glass reflections & motion blur with auto-despill.",
+      guide: {
+        summary: "Nuke-inspired IBK keyer that cleanly keys green or blue screens without losing wispy hair, veil fabric, or motion-blurred edges.",
+        layersInfo: "Applies ecfx.ibk-keyer-pro WASM shader + optional ecfx.edge-extend-pro fringe removal onto selected footage.",
+        howToUse: "Pick Green/Blue screen, tune Key Threshold, Hair Detail Preserve % & Despill Strength %, or inspect Alpha Matte.",
+        proTip: "Flip View Mode to Alpha Matte while tuning Alpha Clean, then switch back to Final Result + enable Auto EdgeExtend."
+      },
+      schema: [
+        fHint(fSel("screenCol", "Screen Color", "Green Screen", ["Green Screen", "Blue Screen"], "Effects & Polish"), true, "Choose green screen or blue screen backdrop."),
+        fHint(fNum("threshold", "Key Threshold", 48, 0, 100, 1, "Effects & Polish"), true, "Lower removes only pure screen; higher pulls deeper green/blue tones."),
+        fHint(fNum("hairDetail", "Hair Detail Preserve %", 85, 0, 100, 2, "Effects & Polish"), true, "Protects fine flyaway hair strands and soft edges."),
+        fHint(fNum("despill", "Despill Strength %", 90, 0, 100, 2, "Effects & Polish"), true, "Strips leftover green/blue light reflection off faces and shoulders."),
+        fHint(fBool("autoEdgeExtend", "Add EdgeExtend Halo Fix", true, "Effects & Polish"), true, "Also removes dark or colored edge halos around the cutout."),
+        fHint(fNum("balance", "Screen Balance %", 50, 0, 100, 2, "Advanced Tuning"), false, "Adjusts secondary red/blue weighting against key color."),
+        fHint(fNum("alphaClean", "Alpha Clean Black/White", 24, 0, 100, 2, "Advanced Tuning"), false, "Cleans faint background noise and holes inside solid subjects."),
+        fHint(fSel("viewMode", "View Mode", "Final Result", ["Final Result", "Alpha Matte"], "Advanced Tuning"), false, "Switch to grayscale Alpha Matte view to inspect screen holes.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var sOpts = ["Green Screen", "Blue Screen"];
+        var vOpts = ["Final Result", "Alpha Matte"];
+        var p = {
+          1: vSelIndex("screenCol", sOpts, 0),
+          2: vNum("threshold", 48, 0, 100),
+          3: vNum("balance", 50, 0, 100),
+          4: vNum("hairDetail", 85, 0, 100),
+          5: vNum("despill", 90, 0, 100),
+          6: vNum("alphaClean", 24, 0, 100),
+          7: vSelIndex("viewMode", vOpts, 0)
+        };
+        var addEdge = vBool("autoEdgeExtend", true);
+        for (var i = 0; i < ls.length; i++) {
+          safeAddEffect(ls[i], "ecfx.ibk-keyer-pro", p);
+          if (addEdge && hasPluginLoaded("ecfx.edge-extend-pro")) {
+            try { safeAddEffect(ls[i], "ecfx.edge-extend-pro", { 1: 5, 2: 45, 3: 88, 4: 40, 5: 65, 6: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Applied Nuke-Style IBK Hair & Glass Chroma Keyer.";
+      }
+    },
+    {
+      id: "roto_edge_extend_pro",
+      name: "Nuke-Style EdgeExtend Cutout Halo Remover",
+      category: "Motion & Rig",
+      kind: "roto",
+      role: "VFX Compositing",
+      colors: [C.mint, C.text],
+      desc: "Nuke-style EdgeExtend pushing clean interior subject colors outward over semi-transparent edges so cutouts have zero dark or green fringes.",
+      guide: {
+        summary: "Fixes ugly dark or bright halos around cut-out people and hair without shrinking thin outlines like a harsh choker.",
+        layersInfo: "Applies compiled ecfx.edge-extend-pro WASM filter onto keyed or rotoed foreground layers.",
+        howToUse: "Apply after IBK Keyer or Subject Cutout, then tune Extend Radius px, Edge Threshold, and Preserve Core %.",
+        proTip: "Set Pre-Despill % to 65-90% when compositing blonde hair over bright sunlit skies."
+      },
+      schema: [
+        fHint(fNum("radius", "Extend Radius px", 6, 1, 28, 1, "Effects & Polish"), true, "How far clean inner colors stretch out onto soft edges."),
+        fHint(fNum("edgeThresh", "Edge Threshold", 45, 5, 95, 2, "Effects & Polish"), true, "Determines how semi-transparent an edge must be to receive color extension."),
+        fHint(fNum("presCore", "Preserve Core %", 85, 0, 100, 2, "Effects & Polish"), true, "Keeps interior skin/eyes/clothes untouched while fixing outer borders."),
+        fHint(fNum("despill", "Pre-Despill %", 65, 0, 100, 2, "Effects & Polish"), true, "Neutralizes faint green bleed before extending edge pigment."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Controls blend amount."),
+        fHint(fNum("softness", "Edge Softness", 40, 0, 100, 2, "Advanced Tuning"), false, "Feathers transition between extended edge and inner core.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          1: vNum("radius", 6, 1, 28),
+          2: vNum("edgeThresh", 45, 5, 95),
+          3: vNum("presCore", 85, 0, 100),
+          4: vNum("softness", 40, 0, 100),
+          5: vNum("despill", 65, 0, 100),
+          6: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.edge-extend-pro", p);
+        return "Applied Nuke-Style EdgeExtend Halo Remover.";
+      }
+    },
+    {
+      id: "mot_match_cut_align",
+      name: "Nike-Style Match-Cut Onion-Skin Aligner",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "Match-Cut Guide",
+      colors: [C.accent, C.amber],
+      desc: "Creates a translucent 40% ghost guide layer of your outgoing clip + crosshair at CTI so you can line up eyes, sneakers & products dead-center.",
+      guide: {
+        summary: "Like tracing paper! Locks a half-see-through ghost copy of Clip A + center bullseye crosshair over Clip B so match-cuts hit cleanly.",
+        layersInfo: "Spawns temporary [MATCH_CUT_GHOST] guide overlay + [MATCH_CUT_CROSSHAIR] locked guide over timeline.",
+        howToUse: "Click outgoing clip at CTI, click Apply to place ghost guide, drag incoming clip cleanly on top, then toggle Remove Guide ON when finished.",
+        proTip: "Set Mode = Center Crosshair Only when aligning multiple eyes or spinning sneakers across rapid 6-frame commercial cuts."
+      },
+      schema: [
+        fHint(fBool("removeGuide", "Remove Ghost Guide Layers", false, "Layout & Motion"), true, "Check ON and click Apply to cleanly delete all temporary Match-Cut guides."),
+        fHint(fNum("ghostOpacity", "Ghost Transparency %", 40, 15, 75, 5, "Layout & Motion"), true, "See-through opacity of the ghost tracing frame."),
+        fHint(fBool("showCrosshair", "Show Center Bullseye Crosshair", true, "Layout & Motion"), true, "Draws thin cyan alignment lines & center circle over the ghost frame."),
+        fHint(fNum("holdSec", "Guide Hold Span sec", 3.0, 0.5, 10.0, 0.5, "Layout & Motion"), true, "How many seconds around playhead the tracing ghost stays visible."),
+        fHint(fColor("crossCol", "Crosshair Color", "#38BDF8"), true, "Color of alignment lines & center target ring.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        for (var ri = c.numLayers; ri >= 1; ri--) {
+          var rl = c.layer(ri);
+          if (rl && (rl.name === "[MATCH_CUT_GHOST]" || rl.name === "[MATCH_CUT_CROSSHAIR]")) {
+            try { rl.locked = false; rl.remove(); } catch (ignore) {}
+          }
+        }
+        if (vBool("removeGuide", false)) {
+          return "Removed Match-Cut Onion-Skin Ghost Guides cleanly.";
+        }
+        var ls = selectedOrFirstLayer(c);
+        var src = ls[0];
+        var ghostOp = vNum("ghostOpacity", 40, 15, 75);
+        var span = vNum("holdSec", 3.0, 0.5, 10.0);
+        var chCol = vColHex("crossCol", "#38BDF8");
+        try {
+          if (src && typeof src.duplicate === "function") {
+            var ghost = src.duplicate();
+            ghost.name = "[MATCH_CUT_GHOST]";
+            ghost.moveToBeginning();
+            try { ghost.guideLayer = true; } catch (ignore) {}
+            try { safeSetValue(c, ghost.transform.opacity, ghostOp); } catch (ignore) {}
+            try {
+              ghost.inPoint = Math.max(0, t0 - span * 0.25);
+              ghost.outPoint = Math.min(c.duration, t0 + span * 0.75);
+            } catch (ignore) {}
+            try { ghost.locked = true; } catch (ignore) {}
+          }
+        } catch (ignore) {}
+        if (vBool("showCrosshair", true)) {
+          var guideRig = addNullRig(c, c.width * 0.5, c.height * 0.5, "[MATCH_CUT_CROSSHAIR]");
+          try { guideRig.guideLayer = true; } catch (ignore) {}
+          var hBar = addShapeLayer(c, { kind: "rect", name: "[MATCH_CUT_CROSSHAIR]", size: [c.width, 2], fill: chCol });
+          hBar.transform.position.setValue([c.width * 0.5, c.height * 0.5]);
+          try { hBar.guideLayer = true; hBar.transform.opacity.setValue(72); } catch (ignore) {}
+          var vBar = addShapeLayer(c, { kind: "rect", name: "[MATCH_CUT_CROSSHAIR]", size: [2, c.height], fill: chCol });
+          vBar.transform.position.setValue([c.width * 0.5, c.height * 0.5]);
+          try { vBar.guideLayer = true; vBar.transform.opacity.setValue(72); } catch (ignore) {}
+          try { guideRig.remove(); } catch (ignore) {}
+        }
+        return "Spawned Match-Cut Onion-Skin Ghost (" + ghostOp + "%) + Crosshair at CTI.";
+      }
+    },
 
     // === CINEMATOGRAPHY (22 Fully Customizable Film Grades) ===
     {
@@ -6166,6 +6317,168 @@
           if (hal > 1 || gr > 0.5) safeAddEffect(ls[i], "ecfx.film-halation", { 1: 76, 2: 18, 3: 55, 4: hal, 5: gr, 6: 85 });
         }
         return "Applied Kodak Portra 400 Editorial Warmth.";
+      }
+    },
+    {
+      id: "cine_aces_linear_master",
+      name: "ACES 2.0 Linear Light Cinema Pipeline",
+      category: "Cinematography",
+      kind: "cine",
+      role: "Hollywood Color",
+      colors: [[0.92, 0.72, 0.42, 1], [0.12, 0.22, 0.36, 1]],
+      desc: "True scene-referred ACES 2.0 linear exposure, contrast pivot, highlight roll-off & saturation preservation without muddy darks.",
+      guide: {
+        summary: "Processes footage in physical linear light using ACES 2.0 highlight tone-mapping so bright skies and skin roll off gently like theatrical cinema.",
+        layersInfo: "Applies compiled ecfx.aces-linear-lab WASM cinema pipeline onto selected clip(s).",
+        howToUse: "Set Input Transfer (Rec709 / Log-C / S-Log3), dial Exposure EV, Linear Contrast & Highlight Roll-Off %.",
+        proTip: "Put ACES 2.0 FIRST in your effect stack, then dial 65mm IMAX Emulsion right below it for true Nolan-grade tonal depth."
+      },
+      schema: [
+        fHint(fSel("transfer", "Input Camera Profile", "Rec709", ["Rec709", "Log-C", "S-Log3"], "Effects & Polish"), true, "Choose Rec709 for normal cameras/phones, or Log-C/S-Log3 for flat camera footage."),
+        fHint(fNum("ev", "Exposure EV Stops", 0.15, -4.0, 4.0, 0.05, "Effects & Polish"), true, "Brighten or darken footage in natural camera stops."),
+        fHint(fNum("contrast", "Cinema Contrast", 1.08, 0.4, 2.2, 0.04, "Effects & Polish"), true, "Shapes midtone punch cleanly around 18% middle gray."),
+        fHint(fNum("rolloff", "Highlight Soft Roll-Off %", 65, 0, 100, 2, "Effects & Polish"), true, "Smoothly protects bright lamps and clouds from harsh digital clipping."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Blends final graded frame with original video."),
+        fHint(fNum("satPres", "Color Richness Lock %", 82, 0, 100, 2, "Advanced Tuning"), false, "Preserves rich pigment color inside rolled highlights."),
+        fHint(fSel("tonemap", "Tone Map Engine", "ACES 2.0", ["ACES 2.0", "Filmic", "Neutral"], "Advanced Tuning"), false, "Select ACES 2.0, Filmic curve, or soft Neutral compression.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var tOpts = ["Rec709", "Log-C", "S-Log3"];
+        var mOpts = ["ACES 2.0", "Filmic", "Neutral"];
+        var p = {
+          1: vSelIndex("transfer", tOpts, 0),
+          2: vNum("ev", 0.15, -4.0, 4.0),
+          3: vNum("contrast", 1.08, 0.4, 2.2),
+          4: vNum("rolloff", 65, 0, 100),
+          5: vNum("satPres", 82, 0, 100),
+          6: vSelIndex("tonemap", mOpts, 0),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.aces-linear-lab", p);
+        return "Applied ACES 2.0 Linear Light Cinema Pipeline.";
+      }
+    },
+    {
+      id: "cine_imax_65mm_nolan",
+      name: "65mm IMAX Emulsion & Hazeltine Print (Nolan Style)",
+      category: "Cinematography",
+      kind: "cine",
+      role: "65mm IMAX Lab",
+      colors: [[0.85, 0.64, 0.34, 1], [0.16, 0.24, 0.32, 1]],
+      desc: "Large-format 65mm film print emulation with independent RGB dye-cloud grain, MTF optical softness, halation & Hazeltine printer lights.",
+      guide: {
+        summary: "Gives footage massive Oppenheimer/Interstellar 65mm depth using photochemical RGB dye grain, subtle optical lens softness, & Hazeltine color balance.",
+        layersInfo: "Applies ecfx.imax-emulsion-65mm + optional ecfx.aces-linear-lab base curve on selected clip(s).",
+        howToUse: "Choose 65mm Daylight or Tungsten, adjust Grain Strength %, Optical MTF Softness, and Halation Glow %.",
+        proTip: "Nudge Hazeltine Red +6 and Blue -6 for rich warm theatrical tungsten skin under cool shadows."
+      },
+      schema: [
+        fHint(fSel("stock", "IMAX Film Stock", "65mm Daylight", ["65mm Daylight", "65mm Tungsten", "35mm Archival"], "Effects & Polish"), true, "Pick 65mm large-format fine grain or classic 35mm archival texture."),
+        fHint(fNum("grain", "Dye-Cloud Grain %", 28, 0, 100, 2, "Effects & Polish"), true, "Adds natural per-channel photochemical emulsion texture."),
+        fHint(fNum("mtf", "Optical MTF Softness", 20, 0, 100, 2, "Effects & Polish"), true, "Takes away harsh digital phone sharpening subtly."),
+        fHint(fNum("halation", "Highlight Halation %", 32, 0, 100, 2, "Effects & Polish"), true, "Subtle warm backlight film scatter around bright windows."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Overall strength blend."),
+        fHint(fNum("hazR", "Hazeltine Red", 4, -50, 50, 1, "Advanced Tuning"), false, "Photochemical red printer-light offset."),
+        fHint(fNum("hazG", "Hazeltine Green", 0, -50, 50, 1, "Advanced Tuning"), false, "Photochemical green printer-light offset."),
+        fHint(fNum("hazB", "Hazeltine Blue", -4, -50, 50, 1, "Advanced Tuning"), false, "Photochemical blue printer-light offset.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var sOpts = ["65mm Daylight", "65mm Tungsten", "35mm Archival"];
+        var p = {
+          1: vSelIndex("stock", sOpts, 0),
+          2: vNum("grain", 28, 0, 100),
+          3: vNum("mtf", 20, 0, 100),
+          4: vNum("halation", 32, 0, 100),
+          5: vNum("hazR", 4, -50, 50),
+          6: vNum("hazG", 0, -50, 50),
+          7: vNum("hazB", -4, -50, 50),
+          8: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.imax-emulsion-65mm", p);
+        return "Applied 65mm IMAX Emulsion & Hazeltine Print.";
+      }
+    },
+    {
+      id: "cine_lens_optics_match",
+      name: "Physical Cinema Glass & Anamorphic Match",
+      category: "Cinematography",
+      kind: "lens",
+      role: "Camera Optics",
+      colors: [C.accent, [0.10, 0.14, 0.24, 1]],
+      desc: "Simulates real Anamorphic 2x / Vintage Cooke glass: edge chroma, corner coma softness, barrel warp & optical cat's-eye vignette.",
+      guide: {
+        summary: "Adds authentic cinema camera lens physics so clean digital graphics or crisp video immediately look filmed through expensive glass.",
+        layersInfo: "Applies compiled ecfx.cinema-lens-optics WASM optics simulator onto selected clip or Adjustment Layer.",
+        howToUse: "Choose Anamorphic 2x, Vintage Cooke, or Wide 18mm, then adjust Distortion, Edge Chroma % & Vignette.",
+        proTip: "Put this on a top Adjustment Layer over your whole VFX composite so portals, CGI titles & live-action match the exact same lens!"
+      },
+      schema: [
+        fHint(fSel("profile", "Cinema Lens", "Anamorphic 2x", ["Anamorphic 2x", "Vintage Cooke", "Wide 18mm"], "Effects & Polish"), true, "Select optical glass curvature & vignette geometry."),
+        fHint(fNum("distortion", "Barrel Curve", 14, -50, 50, 2, "Effects & Polish"), true, "Positive = classic convex glass bulge; negative = pincushion pull."),
+        fHint(fNum("chroma", "Corner Color Split %", 26, 0, 100, 2, "Effects & Polish"), true, "Subtle prism color fringing strictly toward frame corners."),
+        fHint(fNum("vignette", "Optical Vignette %", 28, 0, 100, 2, "Effects & Polish"), true, "Natural oval cat's-eye lens darkening at outer edges."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Blend amount."),
+        fHint(fNum("coma", "Edge Coma Softness", 30, 0, 100, 2, "Advanced Tuning"), false, "Softens extreme outer glass corners just like vintage prime lenses."),
+        fHint(fNum("breathing", "Focus Breathing %", 3, -15, 15, 1, "Advanced Tuning"), false, "Slight focal breathing zoom scale compensation.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var pOpts = ["Anamorphic 2x", "Vintage Cooke", "Wide 18mm"];
+        var p = {
+          1: vSelIndex("profile", pOpts, 0),
+          2: vNum("distortion", 14, -50, 50),
+          3: vNum("chroma", 26, 0, 100),
+          4: vNum("coma", 30, 0, 100),
+          5: vNum("vignette", 28, 0, 100),
+          6: vNum("breathing", 3, -15, 15),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.cinema-lens-optics", p);
+        return "Applied Physical Cinema Glass & Anamorphic Match.";
+      }
+    },
+    {
+      id: "cine_condensation_macro",
+      name: "Macro Beverage Condensation & Softbox Gloss",
+      category: "Cinematography",
+      kind: "lens",
+      role: "Tabletop Commercial",
+      colors: [[0.85, 0.96, 1.0, 1], [0.90, 0.14, 0.18, 1]],
+      desc: "Coca-Cola style macro water condensation droplets, cold mist haze & sweeping glossy softbox highlight sheen across any bottle or product.",
+      guide: {
+        summary: "Drops refractive chilled water beads, frost mist & sweeping studio softbox gloss onto beverage bottles, cans, or luxury packshots.",
+        layersInfo: "Applies compiled ecfx.studio-condensation WASM commercial engine cleanly on selected product footage.",
+        howToUse: "Adjust Droplet Density %, Cold Mist Haze %, Specular Gloss % & Slide Speed — sweep glides smoothly across bottle.",
+        proTip: "Animate Softbox Sweep Pos % from 0 -> 100 over 1.2s for an instant luxury commercial hero gleam!"
+      },
+      schema: [
+        fHint(fNum("density", "Water Droplet Density %", 58, 0, 100, 2, "Effects & Polish"), true, "How many refractive water beads appear on the product surface."),
+        fHint(fNum("mist", "Cold Chilled Mist %", 32, 0, 100, 2, "Effects & Polish"), true, "Subtle frosted ice condensation between droplets."),
+        fHint(fNum("gloss", "Softbox Gloss %", 72, 0, 150, 2, "Effects & Polish"), true, "Brightness of the white studio light reflection sweeping across glass."),
+        fHint(fNum("sweepPos", "Light Sweep Pos %", 45, -20, 120, 2, "Effects & Polish"), true, "Horizontal position of the glossy softbox reflection beam."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Overall intensity blend."),
+        fHint(fNum("size", "Droplet Size %", 100, 20, 220, 5, "Advanced Tuning"), false, "Scales individual bead sizes up or down."),
+        fHint(fNum("slideSpd", "Gravity Drip Speed", 65, 0, 200, 5, "Advanced Tuning"), false, "Subtle slow bead slide speed over time.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          1: vNum("density", 58, 0, 100),
+          2: vNum("size", 100, 20, 220),
+          3: vNum("mist", 32, 0, 100),
+          4: vNum("sweepPos", 45, -20, 120),
+          5: vNum("gloss", 72, 0, 150),
+          6: vNum("slideSpd", 65, 0, 200),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.studio-condensation", p);
+        return "Applied Macro Beverage Condensation & Softbox Gloss.";
       }
     },
 
@@ -7816,6 +8129,229 @@
         return "Applied Shockwave Beat-Drop Distortion Ring at CTI.";
       }
     },
+    {
+      id: "vfx_sling_portal_ring",
+      name: "Blockbuster Spark & Energy Portal Ring",
+      category: "Trending & VFX",
+      kind: "neon",
+      role: "Marvel VFX",
+      colors: [[1.0, 0.52, 0.08, 1], [1.0, 0.88, 0.35, 1]],
+      desc: "Spinning molten golden Doctor-Strange style spark portal with flying tangential arc embers, hot rim bloom & interior swirl.",
+      guide: {
+        summary: "Builds a spinning molten spark portal ring with flying fiery ember streaks — works cleanly over footage via Screen blending.",
+        layersInfo: "Applies compiled ecfx.sling-portal + optional ecfx.deep-glow WASM stack onto selected clip or solid.",
+        howToUse: "Dial Portal Size %, Spin Speed, Spark Density & Core Color, or keyframe Portal Open % 0->100 to grow the portal open!",
+        proTip: "Apply onto a black Solid or Adjustment Layer set to Screen, or pick 'Portal Sparks Only' for alpha compositing!"
+      },
+      schema: [
+        fHint(fNum("openPct", "Portal Open %", 85, 0, 100, 2, "Effects & Polish"), true, "Controls how wide the spark portal opens (0 = closed, 100 = full)."),
+        fHint(fNum("radius", "Portal Size %", 32, 5, 80, 1, "Layout & Motion"), true, "Overall circle size on screen."),
+        fHint(fNum("spin", "Spin Speed", 120, -300, 300, 10, "Layout & Motion"), true, "How fast sparks whip around the portal ring."),
+        fHint(fNum("sparks", "Spark Density %", 75, 0, 100, 2, "Effects & Polish"), true, "Amount of flying tangential spark arcs."),
+        fHint(fColor("coreCol", "Spark Core Color", "#FF8814"), true, "Base plasma glow tint (golden orange, sci-fi blue, emerald...)."),
+        fHint(fNum("cx", "Center X %", 50, 0, 100, 1, "Advanced Tuning"), false, "Horizontal portal center %."),
+        fHint(fNum("cy", "Center Y %", 50, 0, 100, 1, "Advanced Tuning"), false, "Vertical portal center %."),
+        fHint(fSel("compMode", "Composite Mode", "Screen Over Footage", ["Screen Over Footage", "Portal Sparks Only"], "Advanced Tuning"), false, "Blend directly over video or render sparks on transparent alpha.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var mOpts = ["Screen Over Footage", "Portal Sparks Only"];
+        var p = {
+          1: vNum("openPct", 85, 0, 100),
+          2: vNum("cx", 50, 0, 100),
+          3: vNum("cy", 50, 0, 100),
+          4: vNum("radius", 32, 5, 80),
+          5: vNum("spin", 120, -300, 300),
+          6: vNum("sparks", 75, 0, 100),
+          7: vColRgba("coreCol", "#FF8814"),
+          8: vSelIndex("compMode", mOpts, 0)
+        };
+        for (var i = 0; i < ls.length; i++) {
+          safeAddEffect(ls[i], "ecfx.sling-portal", p);
+          if (hasPluginLoaded("ecfx.deep-glow")) {
+            try { safeAddEffect(ls[i], "ecfx.deep-glow", { 1: 78, 2: 24, 3: 85, 4: 55, 5: 10, 6: 100, 7: 0, 8: 45 }); } catch (ignore) {}
+          }
+        }
+        return "Applied Blockbuster Spark & Energy Portal Ring.";
+      }
+    },
+    {
+      id: "vfx_energy_shield_hex",
+      name: "Sci-Fi Hexagonal Force Field Impact",
+      category: "Trending & VFX",
+      kind: "neon",
+      role: "Sci-Fi Shield",
+      colors: [[0.18, 0.72, 1.0, 1], [0.85, 0.96, 1.0, 1]],
+      desc: "Translucent sci-fi Fresnel energy dome with procedural hexagonal grid geometry & keyframed laser-hit ripple wave at CTI.",
+      guide: {
+        summary: "Creates a glowing hexagonal sci-fi energy barrier that ripples with a bright impact shockwave from where shots strike!",
+        layersInfo: "Applies compiled ecfx.energy-shield-hex and keyframes Impact Ripple 0->100% starting at CTI.",
+        howToUse: "Move CTI to impact moment, pick Shield Color & Hex Size, and set Impact X/Y % hit coordinates.",
+        proTip: "Great for gaming shields, superhero barrier hits, and futuristic tech product reveals."
+      },
+      schema: [
+        fHint(fNum("opacity", "Shield Visibility %", 75, 0, 100, 2, "Effects & Polish"), true, "Overall brightness/opacity of the force field."),
+        fHint(fNum("hexScale", "Hexagon Size %", 100, 20, 250, 5, "Layout & Motion"), true, "Scales the sci-fi hex honeycomb pattern size."),
+        fHint(fNum("fresnel", "Edge Rim Glow %", 85, 0, 150, 2, "Effects & Polish"), true, "Makes curved outer edges glow brighter than the middle."),
+        fHint(fColor("shieldCol", "Shield Color", "#2EB8FF"), true, "Hex force field energy color."),
+        fHint(fNum("animSpeed", "Ripple Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "How quickly the impact wave expands outward across the shield."),
+        fHint(fNum("impactX", "Hit Spot X %", 50, 0, 100, 1, "Advanced Tuning"), false, "Horizontal laser/punch hit center %."),
+        fHint(fNum("impactY", "Hit Spot Y %", 50, 0, 100, 1, "Advanced Tuning"), false, "Vertical hit center %."),
+        fHint(fSel("compMode", "Composite Mode", "Screen Over Footage", ["Screen Over Footage", "Shield Only (Alpha)"], "Advanced Tuning"), false, "Screen over clip or isolate shield with alpha.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(0.75);
+        var mOpts = ["Screen Over Footage", "Shield Only (Alpha)"];
+        var p = {
+          1: vNum("opacity", 75, 0, 100),
+          3: vNum("impactX", 50, 0, 100),
+          4: vNum("impactY", 50, 0, 100),
+          5: vNum("hexScale", 100, 20, 250),
+          6: vNum("fresnel", 85, 0, 150),
+          7: vColRgba("shieldCol", "#2EB8FF"),
+          8: vSelIndex("compMode", mOpts, 0)
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.energy-shield-hex", p);
+          fx.property(2).setValueAtTime(t0, 0);
+          fx.property(2).setValueAtTime(t0 + dur, 100);
+        }
+        return "Applied Sci-Fi Hexagonal Force Field & Impact Ripple.";
+      }
+    },
+    {
+      id: "vfx_dust_disintegration",
+      name: "Ash & Ember Wind Disintegration",
+      category: "Trending & VFX",
+      kind: "burst",
+      role: "Snap Disintegrate",
+      colors: [[1.0, 0.42, 0.08, 1], [0.22, 0.22, 0.24, 1]],
+      desc: "Keyframes directional ash particle erosion turning cut-out characters or bold titles into drifting wind-swept ash & glowing embers.",
+      guide: {
+        summary: "Animates a person, object, or title crumbling cleanly into drifting dark ash grains and fiery glowing ember particles!",
+        layersInfo: "Applies compiled ecfx.dust-disintegration and keyframes Dissolve Progress 0->100% starting at CTI.",
+        howToUse: "Place CTI where crumbling starts, pick Wind Direction deg, Ember Color & Ash Grain Size.",
+        proTip: "Put this on a cut-out subject sitting over an intact background plate so ONLY the character turns into wind-blown dust!"
+      },
+      schema: [
+        fHint(fNum("windAngle", "Wind Direction deg", -22, -180, 180, 5, "Layout & Motion"), true, "Angle direction the ash & embers blow away."),
+        fHint(fNum("driftPx", "Blow Distance px", 125, 10, 320, 5, "Layout & Motion"), true, "How far dust particles fly downwind before fading out."),
+        fHint(fNum("emberGlow", "Ember Fire Edge %", 85, 0, 150, 2, "Effects & Polish"), true, "Glowing ember rim brightness along the dissolving edge."),
+        fHint(fColor("emberCol", "Ember Glow Color", "#FF6B14"), true, "Glow tint along crumbling ash line."),
+        fHint(fNum("animSpeed", "Crumble Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Speed of full ash disintegration animation."),
+        fHint(fNum("grainSize", "Ash Grain Size", 80, 15, 200, 5, "Advanced Tuning"), false, "Scales individual ash dust particle size."),
+        fHint(fNum("seed", "Random Seed", 42, 1, 999, 1, "Advanced Tuning"), false, "Changes ash erosion noise shape.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(1.35);
+        var p = {
+          2: vNum("windAngle", -22, -180, 180),
+          3: vNum("grainSize", 80, 15, 200),
+          4: vNum("driftPx", 125, 10, 320),
+          5: vNum("emberGlow", 85, 0, 150),
+          6: vColRgba("emberCol", "#FF6B14"),
+          7: vNum("seed", 42, 1, 999)
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.dust-disintegration", p);
+          fx.property(1).setValueAtTime(t0, 0);
+          fx.property(1).setValueAtTime(t0 + dur, 100);
+        }
+        return "Applied Ash & Ember Wind Disintegration at CTI.";
+      }
+    },
+    {
+      id: "vfx_muzzle_flash_spill",
+      name: "Ballistic Muzzle Flash + Interactive Room Spill",
+      category: "Trending & VFX",
+      kind: "burst",
+      role: "Action VFX",
+      colors: [[1.0, 0.72, 0.25, 1], [0.95, 0.38, 0.08, 1]],
+      desc: "Keyframes a realistic multi-lobe gunfire flash burst, smoke puff & warm orange room light bounce illuminating nearby walls/faces at CTI.",
+      guide: {
+        summary: "Adds procedural action gunfire flash + warm ambient light bounce illuminating nearby walls & actors right on the firing frame!",
+        layersInfo: "Applies compiled ecfx.muzzle-flash-pro and keyframes a sharp 3-frame flash spike at CTI.",
+        howToUse: "Move CTI to gunshot frame, point Origin X/Y % at barrel tip, pick Barrel Angle & Room Light Spill %.",
+        proTip: "Keyframing Trigger from 0 -> 100 -> 0 in just 2-3 frames creates crisp Hollywood single-frame muzzle bounce!"
+      },
+      schema: [
+        fHint(fNum("ox", "Barrel Tip X %", 62, 0, 100, 1, "Layout & Motion"), true, "Horizontal gun barrel location (0=left, 100=right)."),
+        fHint(fNum("oy", "Barrel Tip Y %", 48, 0, 100, 1, "Layout & Motion"), true, "Vertical barrel height (0=top, 100=bottom)."),
+        fHint(fNum("angle", "Aim Angle deg", 0, -180, 180, 5, "Layout & Motion"), true, "Angle direction muzzle blast shoots (0 = right, 180 = left)."),
+        fHint(fNum("flashScale", "Flash Size %", 95, 10, 250, 5, "Effects & Polish"), true, "Overall gunfire blast size."),
+        fHint(fNum("lightSpill", "Room Light Bounce %", 80, 0, 150, 2, "Effects & Polish"), true, "Illuminates nearby objects & walls with warm gunfire bounce!"),
+        fHint(fNum("smoke", "Gun Smoke Puff %", 55, 0, 100, 2, "Advanced Tuning"), false, "Propellant smoke puff ahead of barrel."),
+        fHint(fColor("tintCol", "Flash Color", "#FFAE40"), false, "Core gunfire color tint.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var fps = c.frameRate || 30;
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          2: vNum("ox", 62, 0, 100),
+          3: vNum("oy", 48, 0, 100),
+          4: vNum("angle", 0, -180, 180),
+          5: vNum("flashScale", 95, 10, 250),
+          6: vNum("lightSpill", 80, 0, 150),
+          7: vNum("smoke", 55, 0, 100),
+          8: vColRgba("tintCol", "#FFAE40")
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.muzzle-flash-pro", p);
+          fx.property(1).setValueAtTime(Math.max(0, t0 - (1.0 / fps)), 0);
+          fx.property(1).setValueAtTime(t0, 95);
+          fx.property(1).setValueAtTime(t0 + (2.0 / fps), 0);
+        }
+        return "Keyframed Ballistic Muzzle Flash & Interactive Room Spill at CTI.";
+      }
+    },
+    {
+      id: "vfx_heat_haze_shimmer",
+      name: "Jet Exhaust & Desert Heat Haze",
+      category: "Trending & VFX",
+      kind: "ripple",
+      role: "Atmosphere Warp",
+      colors: [[1.0, 0.72, 0.35, 1], [0.22, 0.48, 0.75, 1]],
+      desc: "Rising multi-octave convective heat distortion shimmering behind fireballs, car exhaust, deserts & sci-fi thrusters.",
+      guide: {
+        summary: "Warms and ripples the air cleanly with convective heat mirage shimmer without needing displacement maps.",
+        layersInfo: "Applies compiled ecfx.heat-haze-refract WASM shader onto selected clip(s).",
+        howToUse: "Adjust Haze Strength, Rise Speed, Turbulence Scale & Chroma Mirage %.",
+        proTip: "Set Vertical Mask Start % to 40-55% when only ground asphalt or jet thrusters should distort!"
+      },
+      schema: [
+        fHint(fNum("strength", "Shimmer Strength %", 38, 0, 100, 2, "Effects & Polish"), true, "How strongly rising heat waves bend background pixels."),
+        fHint(fNum("riseSpeed", "Rise Speed %", 100, 0, 300, 5, "Layout & Motion"), true, "How fast heat waves float upward."),
+        fHint(fNum("maskStart", "Start Height %", 15, 0, 100, 2, "Layout & Motion"), true, "Vertical cutoff (0 = full screen, 50 = bottom half only)."),
+        fHint(fNum("warmth", "Hot Air Glow %", 22, 0, 100, 2, "Effects & Polish"), true, "Subtle golden warm air tint inside heat plume."),
+        fHint(fNum("mix", "Mix %", 100, 0, 100, 2, "Effects & Polish"), true, "Blend amount."),
+        fHint(fNum("turbScale", "Wave Size %", 100, 20, 250, 5, "Advanced Tuning"), false, "Controls scale of air turbulence pockets."),
+        fHint(fNum("mirage", "Chroma Mirage %", 28, 0, 100, 2, "Advanced Tuning"), false, "Rainbow heat dispersion along shimmer ripples.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          1: vNum("strength", 38, 0, 100),
+          2: vNum("turbScale", 100, 20, 250),
+          3: vNum("riseSpeed", 100, 0, 300),
+          4: vNum("maskStart", 15, 0, 100),
+          5: vNum("mirage", 28, 0, 100),
+          6: vNum("warmth", 22, 0, 100),
+          7: vNum("mix", 100, 0, 100)
+        };
+        for (var i = 0; i < ls.length; i++) safeAddEffect(ls[i], "ecfx.heat-haze-refract", p);
+        return "Applied Jet Exhaust & Desert Heat Haze.";
+      }
+    },
 
     // === TRANSITIONS (23 Fully Customizable Timeline Transitions) ===
     {
@@ -8845,6 +9381,50 @@
           }
         }
         return "Keyframed Fireball Explosion & Shockwave Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_dust_ash_dissolve",
+      name: "Ash & Ember Wind Disintegration Cut (CTI)",
+      category: "Transitions",
+      kind: "burst",
+      role: "Ash Cut",
+      colors: [[1.0, 0.42, 0.08, 1], [0.24, 0.24, 0.28, 1]],
+      desc: "Blockbuster ash-particle wind transition sweeping outgoing clip into glowing embers across CTI.",
+      guide: {
+        summary: "Dissolves your outgoing video clip cleanly into wind-swept ash grains and fiery embers right at your cut point!",
+        layersInfo: "Applies compiled ecfx.dust-disintegration and keyframes Progress 0->100% cleanly across CTI.",
+        howToUse: "Place CTI at the end of Clip A sitting above Clip B, choose Wind Angle & Ember Color, then Apply.",
+        proTip: "Works best when Clip A sits one track above Clip B so Clip B shines through as ash blows away!"
+      },
+      schema: [
+        fHint(fNum("windAngle", "Wind Direction deg", -22, -180, 180, 5, "Layout & Motion"), true, "Angle direction ash blows off-screen."),
+        fHint(fNum("driftPx", "Drift Distance px", 140, 10, 320, 5, "Layout & Motion"), true, "How far dust particles fly."),
+        fHint(fNum("emberGlow", "Ember Edge Glow %", 95, 0, 150, 2, "Effects & Polish"), true, "Fiery ember brightness along dissolving frontier."),
+        fHint(fColor("emberCol", "Ember Color", "#FF6B14"), true, "Color of glowing embers."),
+        fHint(fNum("animSpeed", "Cut Speed x", 1.0, 0.3, 2.5, 0.1, "Layout & Motion"), true, "Transition duration across CTI."),
+        fHint(fNum("grainSize", "Ash Grain Size", 85, 15, 200, 5, "Advanced Tuning"), false, "Ash dust particle clump size.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var dur = speedDur(0.95);
+        var p = {
+          2: vNum("windAngle", -22, -180, 180),
+          3: vNum("grainSize", 85, 15, 200),
+          4: vNum("driftPx", 140, 10, 320),
+          5: vNum("emberGlow", 95, 0, 150),
+          6: vColRgba("emberCol", "#FF6B14"),
+          7: 42
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.dust-disintegration", p);
+          fx.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.45), 0);
+          fx.property(1).setValueAtTime(t0, 48);
+          fx.property(1).setValueAtTime(t0 + dur * 0.55, 100);
+        }
+        return "Keyframed Ash & Ember Wind Disintegration Cut at CTI.";
       }
     },
 
@@ -16563,6 +17143,408 @@
         return "Created 2D Talking Avatar Commentary Stage.";
       }
     },
+    {
+      id: "tpl_hero_visor_hud",
+      name: "Sci-Fi Curved Helmet Visor HUD",
+      category: "Templates",
+      kind: "box",
+      role: "Blockbuster HUD",
+      colors: [[0.22, 0.78, 1.0, 1], [0.98, 0.45, 0.16, 1]],
+      desc: "Marvel helmet-style AR curved glass visor HUD with targeting reticle, animated horizon ticks, power gauge & cinema lens optics curvature.",
+      guide: {
+        summary: "Builds an authentic armored helmet POV display with targeting arcs, animated scanner bars, pitch horizon ticks & wide visor optical curve.",
+        layersInfo: "Background footage + Wide Visor Curve Rings + Target Reticle + System Callout & Power Gauge + ecfx.cinema-lens-optics glass warp.",
+        howToUse: "Enter Target Tag, Power Readout, HUD System Status & Accent Color, then click Apply.",
+        proTip: "Put your actor POV clip or sci-fi footage underneath — Cinema Lens Optics wraps HUD edges gently around the visor glass!"
+      },
+      schema: [
+        fHint(fText("headline", "HUD System Label", "SYSTEMS ONLINE // MK-LXXXV"), true, "Top AR helmet status line."),
+        fHint(fText("targetTxt", "Target Lock Tag", "LOCK: 0.42s"), true, "Floating targeting reticle callout."),
+        fHint(fText("powerTxt", "Power Gauge %", "ARC PWR 98%"), true, "Side energy telemetry readout."),
+        fHint(fColor("accentColor", "HUD Neon Accent", "#38BDF8"), true, "Primary AR visor reticle and ring color."),
+        fHint(fNum("lensCurve", "Visor Glass Curve", 18, 0, 45, 1, "Effects & Polish"), true, "Physical barrel warp mimicking curved helmet visor glass."),
+        fHint(fMedia("mediaPath", "POV Backdrop Clip"), false, "Optional background footage seen through the helmet HUD."),
+        fHint(fText("fontFamily", "HUD Font Family", "Courier New"), false, "Technical HUD readout typeface."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#E0F2FE"), false, "HUD typography ink color."),
+        fHint(fColor("bgColor", "Vignette Matte Color", "#020617"), false, "Inner helmet frame corner dark mask color."),
+        fHint(fColor("warnCol", "Alert Accent Color", "#FB923C"), false, "Secondary reticle target ring accent.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var inkHex = vColHex("primaryColor", "#E0F2FE");
+        var warnHex = vColHex("warnCol", "#FB923C");
+        var bgHex = vColHex("bgColor", "#020617");
+        var curveAmt = vNum("lensCurve", 18, 0, 45);
+
+        ensurePlateMedia(c, "01_neon_tokyo.jpg", { pad: 20 });
+
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Visor HUD Master Rig");
+        var outerRing = addShapeLayer(c, { kind: "ellipse", name: "Visor Outer Arc", size: [Math.round(u * 0.92), Math.round(u * 0.92)], fill: false, stroke: accHex, strokeWidth: 2 });
+        outerRing.parent = rig;
+        outerRing.transform.position.setValue([0, 0]);
+        try { outerRing.transform.opacity.setValue(48); } catch (ignore) {}
+        if (outerRing.transform.rotation.canSetExpression) {
+          outerRing.transform.rotation.expression = "time * 14;";
+        }
+
+        var retRing = addShapeLayer(c, { kind: "ellipse", name: "Target Lock Reticle", size: [Math.round(u * 0.28), Math.round(u * 0.28)], fill: false, stroke: warnHex, strokeWidth: 3 });
+        retRing.parent = rig;
+        retRing.transform.position.setValue([Math.round(u * 0.14), -Math.round(u * 0.04)]);
+        retRing.transform.scale.setValueAtTime(t0, [180, 180]);
+        retRing.transform.scale.setValueAtTime(t0 + speedDur(0.35), [100, 100]);
+        easeAll(retRing.transform.scale, 88, 74);
+
+        var barLeft = addShapeLayer(c, { kind: "rounded", name: "Telemetry Side Strip L", size: [Math.round(u * 0.24), Math.max(8, Math.round(u * 0.024))], fill: accHex });
+        barLeft.parent = rig;
+        barLeft.transform.position.setValue([-Math.round(c.width * 0.28), 0]);
+
+        var sysTxt = addTextLayer(c, { text: vStr("headline", "SYSTEMS ONLINE // MK-LXXXV"), name: "HUD System Status", size: Math.max(10, Math.round(u * 0.036)), fill: inkHex, justify: "center" });
+        sysTxt.parent = rig;
+        sysTxt.transform.position.setValue([0, -Math.round(c.height * 0.36)]);
+
+        var tgtTxt = addTextLayer(c, { text: vStr("targetTxt", "LOCK: 0.42s"), name: "Target Telemetry", size: Math.max(10, Math.round(u * 0.032)), fill: warnHex, justify: "left" });
+        tgtTxt.parent = rig;
+        tgtTxt.transform.position.setValue([Math.round(u * 0.32), -Math.round(u * 0.04)]);
+
+        var pwrTxt = addTextLayer(c, { text: vStr("powerTxt", "ARC PWR 98%"), name: "Power Readout", size: Math.max(10, Math.round(u * 0.034)), fill: accHex, justify: "left" });
+        pwrTxt.parent = rig;
+        pwrTxt.transform.position.setValue([-Math.round(c.width * 0.36), -Math.round(u * 0.08)]);
+
+        var maskFrame = addShapeLayer(c, { kind: "rounded", name: "Helmet Inner Vignette", size: [c.width + 20, c.height + 20], fill: false, stroke: bgHex, strokeWidth: Math.round(u * 0.08) });
+        maskFrame.transform.position.setValue([c.width * 0.5, c.height * 0.5]);
+
+        if (curveAmt > 0.5 && hasPluginLoaded("ecfx.cinema-lens-optics")) {
+          var adj = c.layers.addSolid([1, 1, 1], "Visor Glass Optics", c.width, c.height, 1, c.duration);
+          adj.adjustmentLayer = true;
+          adj.moveToBeginning();
+          if (adj) {
+            try { safeAddEffect(adj, "ecfx.cinema-lens-optics", { 1: 2, 2: curveAmt, 3: 32, 4: 25, 5: 38, 6: 2, 7: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Created Sci-Fi Curved Helmet Visor HUD.";
+      }
+    },
+    {
+      id: "tpl_nike_kinetic_wall",
+      name: "Nike / Adidas Kinetic Sport Type Wall",
+      category: "Templates",
+      kind: "type",
+      role: "Global Brand Ad",
+      colors: [[0.82, 0.98, 0.05, 1], [0.06, 0.07, 0.08, 1]],
+      desc: "High-contrast athletic ad poster with repeating horizontal speed-type marquee walls, B&W hero plate & electric Volt/brand accent manifesto.",
+      guide: {
+        summary: "Builds an iconic Nike/Adidas-style kinetic sports ad featuring sliding giant background typography rows + crisp hero tagline slam.",
+        layersInfo: "High-Contrast Dark Studio Plate + 3 Scrolling Repeating Type Walls + Bold Hero Tagline Slam + Sub-CTA Accent Pill.",
+        howToUse: "Type your Wall Repeat Phrase, Hero Tagline, pick Volt/Brand Accent Color & optional Athlete Photo/Video.",
+        proTip: "Follow with 'Match-Cut Onion-Skin Aligner' right at frame 12 to slam straight into a second shoe or athlete angle!"
+      },
+      schema: [
+        fHint(fText("wallText", "Repeating Wall Word", "MOVE FASTER • NO EXCUSES • "), true, "Scrolls behind the athlete across 3 kinetic wall strips."),
+        fHint(fText("headline", "Hero Slam Tagline", "OWN EVERY SECOND."), true, "Giant punch-in brand headline centered on screen."),
+        fHint(fText("ctaTxt", "Brand Tagline Pill", "AIR VOLT EDITION"), true, "Bottom accent pill badge."),
+        fHint(fMedia("mediaPath", "Athlete / Sneaker Clip"), true, "Athlete photo, shoe hero shot, or sprint clip."),
+        fHint(fColor("accentColor", "Brand Isolation Accent", "#D9F90B"), true, "Signature Volt Green / Crimson isolation color."),
+        fHint(fText("fontFamily", "Font Family", "Impact"), false, "Ultra-bold condensed sports display font."),
+        fHint(fColor("primaryColor", "Primary Color", "#FFFFFF"), false, "Foreground headline white/light color."),
+        fHint(fColor("bgColor", "Backdrop Ink", "#09090B"), false, "Studio arena dark canvas color.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var accHex = vColHex("accentColor", "#D9F90B");
+        var inkHex = vColHex("primaryColor", "#FFFFFF");
+        var bgHex = vColHex("bgColor", "#09090B");
+
+        var bg = c.layers.addSolid(hexToRgb01(bgHex), "Sport Arena Canvas", c.width, c.height, 1, c.duration);
+        var plate = importMediaToComp(c, resolveMediaSlot("mediaPath", "05_vintage_car.jpg"), false);
+        if (plate) {
+          fitCover(c, plate, 0);
+          plate.name = "Hero Sport Subject";
+          try { safeSetValue(c, plate.transform.opacity, 82); } catch (ignore) {}
+          if (hasPluginLoaded("ecfx.lut-3d-pro")) {
+            try { safeAddEffect(plate, "ecfx.lut-3d-pro", { 1: 6, 2: 88, 3: 46, 4: 45, 5: 35, 6: 0, 7: 100 }); } catch (ignore) {}
+          }
+        }
+
+        var wallWord = vStr("wallText", "MOVE FASTER • NO EXCUSES • ");
+        var repeatStr = wallWord + wallWord + wallWord;
+        for (var r = 0; r < 3; r++) {
+          var wt = addTextLayer(c, { text: repeatStr, name: "Kinetic Wall Row " + (r + 1), size: Math.round(u * 0.12), fill: r === 1 ? accHex : inkHex, justify: "center" });
+          wt.transform.position.setValue([c.width * 0.5, c.height * (0.24 + r * 0.26)]);
+          try { safeSetValue(c, wt.transform.opacity, r === 1 ? 26 : 14); } catch (ignore) {}
+          if (wt.transform.position.canSetExpression) {
+            var dir = (r % 2 === 0) ? 1 : -1;
+            wt.transform.position.expression = "[value[0] + Math.sin(time * 2.2) * " + (dir * 95) + ", value[1]];";
+          }
+        }
+
+        var hero = addTextLayer(c, { text: vStr("headline", "OWN EVERY SECOND."), name: "Nike Hero Manifesto", size: Math.round(u * 0.13), fill: inkHex, justify: "center" });
+        hero.transform.position.setValue([c.width * 0.5, c.height * 0.5]);
+        hero.transform.scale.setValueAtTime(t0, [195, 195]);
+        hero.transform.scale.setValueAtTime(t0 + speedDur(0.24), [96, 96]);
+        hero.transform.scale.setValueAtTime(t0 + speedDur(0.36), [100, 100]);
+        easeAll(hero.transform.scale, 88, 72);
+        maybeDropShadow(hero, true);
+
+        var pillW = Math.round(u * 0.44);
+        var pillH = Math.max(28, Math.round(u * 0.085));
+        var pillRig = addNullRig(c, c.width * 0.5, c.height * 0.72, "Brand Tag Pill Rig");
+        var pillBg = addShapeLayer(c, { kind: "rounded", name: "Volt Brand Pill", size: [pillW, pillH], fill: accHex });
+        pillBg.parent = pillRig;
+        pillBg.transform.position.setValue([0, 0]);
+        var pillTxt = addTextLayer(c, { text: vStr("ctaTxt", "AIR VOLT EDITION"), name: "Brand Sub Tag", size: Math.max(10, Math.round(pillH * 0.42)), fill: "#09090B", justify: "center" });
+        pillTxt.parent = pillRig;
+        pillTxt.transform.position.setValue([0, Math.round(pillH * 0.13)]);
+        pillRig.transform.scale.setValueAtTime(t0 + speedDur(0.18), [0, 0]);
+        pillRig.transform.scale.setValueAtTime(t0 + speedDur(0.42), [100, 100]);
+        easeAll(pillRig.transform.scale, 86, 74);
+
+        return "Created Nike / Adidas Kinetic Sport Type Wall.";
+      }
+    },
+    {
+      id: "tpl_brand_product_hero",
+      name: "Coca-Cola / Luxury Macro Product Packshot",
+      category: "Templates",
+      kind: "box",
+      role: "Global Brand Ad",
+      colors: [[0.88, 0.09, 0.16, 1], [0.98, 0.96, 0.92, 1]],
+      desc: "Commercial beverage & luxury product packshot with chilled condensation droplets, travelling softbox gloss, hero tagline & spec chips.",
+      guide: {
+        summary: "Frames any beverage bottle, perfume, or hero SKU inside a rich studio spotlight with cold condensation droplets & sweeping gloss.",
+        layersInfo: "Rich Brand Radial Studio Backdrop + Hero Product Slot (+ ecfx.studio-condensation) + Animated Tagline + Floating Spec Badges.",
+        howToUse: "Set Brand Tagline, Spec Chip, Legal Micro Note, Brand Color & drop your Bottle/Product image into Media Slot.",
+        proTip: "Auto-SFX drops crisp Bottle Pop & Cold Carbonation Fizz right at the start of the reveal!"
+      },
+      schema: [
+        fHint(fText("headline", "Hero Brand Headline", "ICE COLD REFRESHMENT."), true, "Main bold commercial tagline."),
+        fHint(fText("subline", "Flavor / Variant Pill", "ORIGINAL TASTE · 0 SUGAR"), true, "Floating badge highlight below tagline."),
+        fHint(fMedia("mediaPath", "Product / Bottle Image"), true, "Center bottle, can, perfume, or product hero image."),
+        fHint(fColor("accentColor", "Brand Hero Color", "#DC2626"), true, "Signature brand studio backdrop accent color."),
+        fHint(fNum("dropletAmt", "Cold Condensation %", 65, 0, 100, 2, "Effects & Polish"), true, "Controls water droplets & chilled bottle frost haze."),
+        fHint(fText("legalTxt", "Footer Micro Note", "SERVE CHILLED AT 3°C · LIMITED EDITION"), false, "Authentic small commercial bottom caption."),
+        fHint(fText("fontFamily", "Font Family", "Montserrat"), false, "Clean modern ad typography."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#FFFFFF"), false, "Headline typography color."),
+        fHint(fColor("bgColor", "Studio Rim Dark", "#140406"), false, "Deep edge backdrop studio shade.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var accHex = vColHex("accentColor", "#DC2626");
+        var inkHex = vColHex("primaryColor", "#FFFFFF");
+        var bgHex = vColHex("bgColor", "#140406");
+        var dropAmt = vNum("dropletAmt", 65, 0, 100);
+
+        c.layers.addSolid(hexToRgb01(bgHex), "Commercial Studio Bg", c.width, c.height, 1, c.duration);
+        var glowOrb = addShapeLayer(c, { kind: "ellipse", name: "Studio Cyclorama Spotlight", size: [Math.round(u * 0.95), Math.round(u * 0.95)], fill: accHex });
+        glowOrb.transform.position.setValue([c.width * 0.5, c.height * 0.44]);
+        try { safeSetValue(c, glowOrb.transform.opacity, 36); } catch (ignore) {}
+
+        var prodRig = addNullRig(c, c.width * 0.5, c.height * 0.42, "Macro Product Rig");
+        var cardW = Math.round(u * 0.44);
+        var cardH = Math.round(u * 0.56);
+        var cardBg = addShapeLayer(c, { kind: "rounded", name: "Packshot Frame", size: [cardW, cardH], fill: "#1F1215", stroke: accHex, strokeWidth: 2 });
+        cardBg.parent = prodRig;
+        cardBg.transform.position.setValue([0, 0]);
+        maybeDropShadow(cardBg, true);
+
+        var prod = importMediaToComp(c, resolveMediaSlot("mediaPath", "06_dark_academia.jpg"), false);
+        if (prod) {
+          prod.name = "Hero Product Slot";
+          prod.parent = prodRig;
+          prod.transform.position.setValue([0, 0]);
+          fitBox(prod, cardW - 14, cardH - 14);
+          if (dropAmt > 1 && hasPluginLoaded("ecfx.studio-condensation")) {
+            try {
+              var cond = safeAddEffect(prod, "ecfx.studio-condensation", { 1: dropAmt, 2: 105, 3: 32, 5: 80, 6: 65, 7: 100 });
+              cond.property(4).setValueAtTime(t0, -10);
+              cond.property(4).setValueAtTime(t0 + speedDur(1.4), 115);
+            } catch (ignore) {}
+          }
+        }
+        prodRig.transform.scale.setValueAtTime(t0, [82, 82]);
+        prodRig.transform.scale.setValueAtTime(t0 + speedDur(0.45), [100, 100]);
+        easeAll(prodRig.transform.scale, 88, 72);
+
+        var head = addTextLayer(c, { text: vStr("headline", "ICE COLD REFRESHMENT."), name: "Commercial Hero Headline", size: Math.max(16, Math.round(u * 0.068)), fill: inkHex, justify: "center" });
+        head.transform.position.setValue([c.width * 0.5, c.height * 0.78]);
+        maybeDropShadow(head, true);
+
+        var sub = addTextLayer(c, { text: vStr("subline", "ORIGINAL TASTE · 0 SUGAR"), name: "Variant Pill Tag", size: Math.max(10, Math.round(u * 0.032)), fill: accHex, justify: "center" });
+        sub.transform.position.setValue([c.width * 0.5, c.height * 0.85]);
+
+        var leg = addTextLayer(c, { text: vStr("legalTxt", "SERVE CHILLED AT 3°C · LIMITED EDITION"), name: "Legal Footer", size: Math.max(8, Math.round(u * 0.020)), fill: "#CBD5E1", justify: "center" });
+        leg.transform.position.setValue([c.width * 0.5, c.height * 0.94]);
+
+        return "Created Coca-Cola / Luxury Macro Product Packshot.";
+      }
+    },
+    {
+      id: "tpl_snack_crunch_burst",
+      name: "Lay's / D2C High-Speed Snack Burst Ad",
+      category: "Templates",
+      kind: "box",
+      role: "Global Brand Ad",
+      colors: [[0.98, 0.78, 0.06, 1], [0.92, 0.16, 0.12, 1]],
+      desc: "Vibrant retail snack & D2C ad layout with radial speed burst backdrop, squash-and-stretch product bounce, flavor badges & offer ribbon.",
+      guide: {
+        summary: "Builds a colorful high-energy snack/D2C commercial where your product bounces in with squash-and-stretch surrounded by flavor badges.",
+        layersInfo: "Warm Radial Color Backdrop + Rotating Speed Halo + Bouncing Product Slot + Top Offer Ribbon + Flavor Badges.",
+        howToUse: "Enter Flavor Title, Offer Ribbon, Callout 1/2, drop product packshot image & adjust Brand Gold/Red colors.",
+        proTip: "Auto-SFX fires our crisp Commercial Snack Crunch & Pop right when the product bounces onto screen!"
+      },
+      schema: [
+        fHint(fText("headline", "Flavor / Product Name", "CLASSIC CRUNCH"), true, "Bold joyful flavor headline."),
+        fHint(fText("ribbon", "Top Offer Ribbon", "100% REAL POTATO"), true, "Top punchy promo banner ribbon."),
+        fHint(fText("callout1", "Floating Badge", "EXTRA CRISPY"), true, "Pop-in side flavor burst tag."),
+        fHint(fMedia("mediaPath", "Snack Bag / Hero Product"), true, "Drop bag, shoe, drink, or product image here."),
+        fHint(fColor("accentColor", "Brand Gold Backdrop", "#FACC15"), true, "Vibrant primary brand background color."),
+        fHint(fText("fontFamily", "Font Family", "Impact"), false, "Chunky fun commercial retail font."),
+        fHint(fColor("primaryColor", "Primary Headline Color", "#FFFFFF"), false, "Main headline color."),
+        fHint(fColor("ribbonCol", "Badge Red Color", "#DC2626"), false, "Ribbon & burst badge accent color.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var accHex = vColHex("accentColor", "#FACC15");
+        var ribHex = vColHex("ribbonCol", "#DC2626");
+        var inkHex = vColHex("primaryColor", "#FFFFFF");
+
+        c.layers.addSolid(hexToRgb01(accHex), "Vibrant Brand Base", c.width, c.height, 1, c.duration);
+        var halo = addShapeLayer(c, { kind: "ellipse", name: "Radial Energy Halo", size: [Math.round(u * 0.85), Math.round(u * 0.85)], fill: "#FEF08A", stroke: ribHex, strokeWidth: 8 });
+        halo.transform.position.setValue([c.width * 0.5, c.height * 0.46]);
+        try { safeSetValue(c, halo.transform.opacity, 55); } catch (ignore) {}
+
+        var prodRig = addNullRig(c, c.width * 0.5, c.height * 0.45, "Snack Bounce Rig");
+        var card = addShapeLayer(c, { kind: "rounded", name: "Snack Hero Card", size: [Math.round(u * 0.44), Math.round(u * 0.52)], fill: ribHex, stroke: "#FFFFFF", strokeWidth: 4 });
+        card.parent = prodRig;
+        card.transform.position.setValue([0, 0]);
+        maybeDropShadow(card, true);
+
+        var prod = importMediaToComp(c, resolveMediaSlot("mediaPath", "03_mountain_golden.jpg"), false);
+        if (prod) {
+          prod.name = "Snack Packshot Media";
+          prod.parent = prodRig;
+          prod.transform.position.setValue([0, 0]);
+          fitBox(prod, Math.round(u * 0.40), Math.round(u * 0.48));
+        }
+
+        // Squash & stretch rubber slam
+        prodRig.transform.scale.setValueAtTime(t0, [0, 0]);
+        prodRig.transform.scale.setValueAtTime(t0 + speedDur(0.18), [118, 86]);
+        prodRig.transform.scale.setValueAtTime(t0 + speedDur(0.32), [94, 108]);
+        prodRig.transform.scale.setValueAtTime(t0 + speedDur(0.46), [100, 100]);
+        easeAll(prodRig.transform.scale, 86, 74);
+
+        var ribBg = addShapeLayer(c, { kind: "rounded", name: "Offer Ribbon Pill", size: [Math.round(u * 0.56), Math.max(30, Math.round(u * 0.09))], fill: ribHex });
+        ribBg.transform.position.setValue([c.width * 0.5, c.height * 0.14]);
+        var ribTxt = addTextLayer(c, { text: vStr("ribbon", "100% REAL POTATO"), name: "Offer Ribbon Label", size: Math.max(11, Math.round(u * 0.038)), fill: "#FFFFFF", justify: "center" });
+        ribTxt.transform.position.setValue([c.width * 0.5, c.height * 0.14 + Math.round(u * 0.012)]);
+
+        var head = addTextLayer(c, { text: vStr("headline", "CLASSIC CRUNCH"), name: "Flavor Title", size: Math.max(18, Math.round(u * 0.085)), fill: inkHex, justify: "center" });
+        head.transform.position.setValue([c.width * 0.5, c.height * 0.80]);
+        maybeDropShadow(head, true);
+
+        var bRig = addNullRig(c, c.width * 0.5 + Math.round(u * 0.25), c.height * 0.30, "Flavor Badge Rig");
+        var bBg = addShapeLayer(c, { kind: "rounded", name: "Crispy Callout Pill", size: [Math.round(u * 0.28), Math.max(26, Math.round(u * 0.08))], fill: "#111827", stroke: "#FFFFFF", strokeWidth: 2 });
+        bBg.parent = bRig;
+        bBg.transform.position.setValue([0, 0]);
+        var bTxt = addTextLayer(c, { text: vStr("callout1", "EXTRA CRISPY"), name: "Crispy Callout Text", size: Math.max(10, Math.round(u * 0.030)), fill: accHex, justify: "center" });
+        bTxt.parent = bRig;
+        bTxt.transform.position.setValue([0, Math.round(u * 0.01)]);
+        bRig.transform.rotation.setValue(-8);
+        bRig.transform.scale.setValueAtTime(t0 + speedDur(0.24), [0, 0]);
+        bRig.transform.scale.setValueAtTime(t0 + speedDur(0.46), [100, 100]);
+        easeAll(bRig.transform.scale, 88, 72);
+
+        return "Created Lay's / D2C High-Speed Snack Burst Ad.";
+      }
+    },
+    {
+      id: "tpl_apple_studio_stage",
+      name: "Apple Infinite Cyclorama Hardware Stage",
+      category: "Templates",
+      kind: "box",
+      role: "Global Brand Ad",
+      colors: [[0.96, 0.97, 0.99, 1], [0.06, 0.08, 0.12, 1]],
+      desc: "Seamless minimalist Apple keynote cyclorama studio floor, soft grounded ambient-occlusion puddle shadow & silky 2.5D hardware glide.",
+      guide: {
+        summary: "Recreates an ultra-clean Apple hardware studio reveal with soft cyclorama gradients, grounded floor contact shadow & smooth dolly glide.",
+        layersInfo: "Minimal Cyclorama Gradient Backdrop + Ground Contact Shadow Oval + Beveled Hardware Showcase Slot + Precision Product Headline.",
+        howToUse: "Enter Product Title, Subtitle Spec, drop device/UI image into Media Slot & pick Light/Titanium or Dark Obsidian style.",
+        proTip: "Follow with 'Apple Keynote' curve in Beats & Speed for unmistakable Apple deceleration curves!"
+      },
+      schema: [
+        fHint(fText("headline", "Hardware Name", "Studio Pro. Reimagined."), true, "Minimalist Apple-style short headline."),
+        fHint(fText("subline", "Sub-Spec Caption", "M-Series Extreme Silicon · Titanium Frame"), true, "Thin refined hardware subtitle below headline."),
+        fHint(fMedia("mediaPath", "Product / UI Screenshot"), true, "Hardware photo, UI screen, or product cut."),
+        fHint(fSel("stageTheme", "Stage Lighting", "Bright Cyclorama", ["Bright Cyclorama", "Obsidian Titanium"], "Effects & Polish"), true, "Choose signature light Apple studio white or Pro Obsidian black stage."),
+        fHint(fColor("accentColor", "Spec Accent Color", "#0EA5E9"), true, "Subtle spec glow & rim border tint."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Clean geometric sans-serif typeface."),
+        fHint(fColor("primaryColor", "Primary Text Color", "#0F172A"), false, "Auto-overridden on Obsidian stage unless customized.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var isDark = vSelIndex("stageTheme", ["Bright Cyclorama", "Obsidian Titanium"], 0) === 1;
+        var bgHex = isDark ? "#090B10" : "#F3F4F6";
+        var cardHex = isDark ? "#11151E" : "#FFFFFF";
+        var inkHex = vColHex("primaryColor", isDark ? "#F8FAFC" : "#0F172A");
+        if (isDark && inkHex.toUpperCase() === "#0F172A") inkHex = "#F8FAFC";
+        var subHex = isDark ? "#94A3B8" : "#475569";
+        var accHex = vColHex("accentColor", "#0EA5E9");
+
+        c.layers.addSolid(hexToRgb01(bgHex), "Infinite Cyclorama Floor", c.width, c.height, 1, c.duration);
+
+        // Soft floor ambient occlusion shadow oval
+        var shadow = addShapeLayer(c, { kind: "ellipse", name: "Floor Contact Shadow", size: [Math.round(u * 0.56), Math.max(16, Math.round(u * 0.055))], fill: isDark ? "#000000" : "#94A3B8" });
+        shadow.transform.position.setValue([c.width * 0.5, c.height * 0.67]);
+        try { safeSetValue(c, shadow.transform.opacity, isDark ? 65 : 32); } catch (ignore) {}
+
+        var devRig = addNullRig(c, c.width * 0.5, c.height * 0.44, "Apple Hardware Stage Rig");
+        var dW = Math.round(u * 0.58);
+        var dH = Math.round(u * 0.36);
+        var frame = addShapeLayer(c, { kind: "rounded", name: "Hardware Bezel Stage", size: [dW, dH], fill: cardHex, stroke: accHex, strokeWidth: 1.5 });
+        frame.parent = devRig;
+        frame.transform.position.setValue([0, 0]);
+        maybeDropShadow(frame, true);
+
+        var scr = importMediaToComp(c, resolveMediaSlot("mediaPath", "02_leica_camera.jpg"), false);
+        if (scr) {
+          scr.name = "Hardware Hero Slot";
+          scr.parent = devRig;
+          scr.transform.position.setValue([0, 0]);
+          fitBox(scr, dW - 12, dH - 12);
+          if (hasPluginLoaded("ecfx.light-sweep")) {
+            try {
+              var sw = safeAddEffect(scr, "ecfx.light-sweep", { 2: 28, 3: 24, 4: 42, 5: [0.95, 0.98, 1.0, 1.0], 6: 60 });
+              sw.property(1).setValueAtTime(t0 + speedDur(0.2), -15);
+              sw.property(1).setValueAtTime(t0 + speedDur(1.5), 115);
+            } catch (ignore) {}
+          }
+        }
+
+        // Apple-smooth gentle scale glide
+        devRig.transform.scale.setValueAtTime(t0, [90, 90]);
+        devRig.transform.scale.setValueAtTime(t0 + speedDur(1.1), [100, 100]);
+        easeAll(devRig.transform.scale, 85, 33);
+
+        var head = addTextLayer(c, { text: vStr("headline", "Studio Pro. Reimagined."), name: "Keynote Title", size: Math.max(16, Math.round(u * 0.068)), fill: inkHex, justify: "center" });
+        head.transform.position.setValue([c.width * 0.5, c.height * 0.77]);
+
+        var sub = addTextLayer(c, { text: vStr("subline", "M-Series Extreme Silicon · Titanium Frame"), name: "Hardware Spec", size: Math.max(10, Math.round(u * 0.030)), fill: subHex, justify: "center" });
+        sub.transform.position.setValue([c.width * 0.5, c.height * 0.84]);
+
+        return "Created Apple Infinite Cyclorama Hardware Stage.";
+      }
+    },
 
     // === CREATOR STYLES (1-Click Effects Applied to Selected Layer) ===
     {
@@ -17417,7 +18399,18 @@
     vfx_lightning_arc_strike: "sfx_vfx_lightning_crack.wav",
     vfx_smoke_mist_atmosphere: "sfx_whoosh_deep.wav",
     vfx_particles_weather_pro: "sfx_vfx_rain_ambience.wav",
-    vfx_shockwave_beat_drop: "sfx_vfx_shockwave_boom.wav"
+    vfx_shockwave_beat_drop: "sfx_vfx_shockwave_boom.wav",
+    cine_condensation_macro: "sfx_brand_fizz_pour.wav",
+    vfx_sling_portal_ring: "sfx_vfx_portal_sparks.wav",
+    vfx_energy_shield_hex: "sfx_vfx_shield_impact.wav",
+    vfx_dust_disintegration: "sfx_vfx_ash_whoosh.wav",
+    vfx_muzzle_flash_spill: "sfx_vfx_muzzle_shot.wav",
+    tpl_hero_visor_hud: "sfx_tech_radar_ping.wav",
+    tpl_nike_kinetic_wall: "sfx_whoosh_fast.wav",
+    tpl_brand_product_hero: "sfx_brand_fizz_pour.wav",
+    tpl_snack_crunch_burst: "sfx_brand_crunch_hit.wav",
+    tpl_apple_studio_stage: "sfx_chime_success.wav",
+    trn_dust_ash_dissolve: "sfx_vfx_ash_whoosh.wav"
   };
 
   var SFX_CAT_MAP = {
@@ -17754,6 +18747,8 @@
         "ecfx.glass-refraction": 1, "ecfx.radial-blur": 1, "ecfx.pro-morph-blur": 1,
         "ecfx.fire-explosion": 1, "ecfx.shatter-glass": 1, "ecfx.smoke-mist": 1,
         "ecfx.particles-pro": 1, "ecfx.lut-3d-pro": 1,
+        "ecfx.aces-linear-lab": 1, "ecfx.imax-emulsion-65mm": 1, "ecfx.sling-portal": 1,
+        "ecfx.energy-shield-hex": 1, "ecfx.dust-disintegration": 1, "ecfx.studio-condensation": 1,
         "ec.blur.gaussian": 1, "ec.blur.cameralens": 1, "ADBE Gaussian Blur 2": 1
       };
 

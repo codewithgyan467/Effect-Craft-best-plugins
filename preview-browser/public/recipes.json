@@ -134,6 +134,32 @@
         { "title": "3. Bouncy Motion", "presets": ["mot_squash_stretch", "type_bounce_words"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_desi_tabla_accent.wav", "sfx_desi_dramatic_sting.wav", "sfx_desi_dholak_hit.wav", "sfx_meme_cartoon_bonk.wav", "sfx_meme_correct_ding.wav"] }
       ]
+    },
+    {
+      "id": "recipe_cinema_marvel",
+      "name": "Hollywood Cinema & Marvel VFX",
+      "vibe": "65mm IMAX · ACES 2.0 · Nuke Compositing · Blockbuster VFX",
+      "description": "Scene-referred ACES 2.0 color science, 65mm Nolan emulsion, Nuke-style IBK hair keying + EdgeExtend halo cleanup, spark portals, shields & ash cuts.",
+      "brandKit": { "font": "Montserrat", "primaryColor": "#E0F2FE", "accentColor": "#FF8814" },
+      "steps": [
+        { "title": "1. Cinema Color & Lens", "presets": ["cine_aces_linear_master", "cine_imax_65mm_nolan", "cine_lens_optics_match"] },
+        { "title": "2. Keying & HUD", "presets": ["roto_ibk_keyer_pro", "roto_edge_extend_pro", "tpl_hero_visor_hud"] },
+        { "title": "3. Blockbuster VFX & Cut", "presets": ["vfx_sling_portal_ring", "vfx_energy_shield_hex", "vfx_muzzle_flash_spill", "trn_dust_ash_dissolve"] },
+        { "title": "4. Matched SFX", "sfxFiles": ["sfx_vfx_portal_sparks.wav", "sfx_vfx_shield_impact.wav", "sfx_vfx_muzzle_shot.wav", "sfx_vfx_ash_whoosh.wav", "sfx_tech_radar_ping.wav"] }
+      ]
+    },
+    {
+      "id": "recipe_global_brand",
+      "name": "Global Brand Commercial (Nike / Coca-Cola / Apple)",
+      "vibe": "Kinetic Type · Macro Condensation · Match Cuts · Infinite Studio",
+      "description": "Commercial agency pipelines featuring Nike Volt kinetic walls, Coca-Cola condensation packshots, Lay's snack bounce bursts, Apple stages & onion-skin match cuts.",
+      "brandKit": { "font": "Impact", "primaryColor": "#FFFFFF", "accentColor": "#D9F90B" },
+      "steps": [
+        { "title": "1. Stage & Macro Finish", "presets": ["cine_condensation_macro", "cine_lut_3d_film_print", "mot_match_cut_align"] },
+        { "title": "2. Hero Brand Stages", "presets": ["tpl_nike_kinetic_wall", "tpl_brand_product_hero", "tpl_snack_crunch_burst", "tpl_apple_studio_stage", "tpl_price_slash_promo"] },
+        { "title": "3. Clean Whip Cut", "presets": ["trn_whip_zoom"] },
+        { "title": "4. Matched SFX", "sfxFiles": ["sfx_brand_fizz_pour.wav", "sfx_brand_crunch_hit.wav", "sfx_whoosh_fast.wav", "sfx_chime_success.wav"] }
+      ]
     }
   ]
 }

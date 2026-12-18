@@ -13,7 +13,8 @@
   },
   "scripts": {
     "start": "node launch-studio.mjs",
-    "test": "node scripts/smoke-test.mjs",
+    "test": "node --test tests/*.test.mjs && node scripts/smoke-test.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
     "build:wasm": "node scripts/build-wasm.mjs && node modules/wasm-abi2/build-abi2.mjs",
     "build:wasm:abi2": "node modules/wasm-abi2/build-abi2.mjs",
     "build:scriptui": "node scripts/sync-scriptui.mjs",

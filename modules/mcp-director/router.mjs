@@ -22,6 +22,7 @@ export async function handleRequest(req, res, subPath, fullUrl, ctx) {
     const toolList = Object.entries(TOOL_REGISTRY).map(([name, spec]) => ({
       name,
       description: spec.description,
+      annotations: spec.annotations,
       params: spec.params
     }));
     return sendJson(res, 200, {

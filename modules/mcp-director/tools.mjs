@@ -23,6 +23,12 @@ const CATALOG_PATH = path.join(PUBLIC_DIR, "catalog.json");
 export const TOOL_REGISTRY = {
   apply_edit_recipe: {
     description: "Apply a curated 4-step Edit Recipe kit (or first preset steps) to the active composition.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       recipeId: { type: "string", required: true },
       maxSteps: { type: "number", required: false, min: 1, max: 4 }
@@ -30,6 +36,12 @@ export const TOOL_REGISTRY = {
   },
   set_brand_kit: {
     description: "Configure Project Brand Kit font, primary color, and accent color for templates & typography.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     params: {
       font: { type: "string", required: true },
       primaryColor: { type: "string", required: true },
@@ -39,6 +51,12 @@ export const TOOL_REGISTRY = {
   },
   apply_preset_with_sfx: {
     description: "Apply any catalog preset by ID with optional variable overrides and automatic matched CC0 SFX.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       presetId: { type: "string", required: true },
       vars: { type: "object", required: false },
@@ -47,6 +65,12 @@ export const TOOL_REGISTRY = {
   },
   run_whisper_captions_and_cut_silences: {
     description: "Spawn ephemeral local Whisper worker to generate word-timed captions and cut dead air.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       language: { type: "string", required: false, enum: ["auto", "en", "hi", "hinglish"] },
       cutSilences: { type: "boolean", required: false },
@@ -57,6 +81,12 @@ export const TOOL_REGISTRY = {
   },
   detect_beats_and_add_markers: {
     description: "Push rhythmic beat markers to the active EffectCraft composition.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     params: {
       bpm: { type: "number", required: false, min: 50, max: 220 },
       durationSec: { type: "number", required: false, min: 1, max: 60 },
@@ -65,36 +95,72 @@ export const TOOL_REGISTRY = {
   },
   snap_cuts_to_beats: {
     description: "Snap selected layers or add pulse hits aligned cleanly to comp beat markers.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       mode: { type: "string", required: false, enum: ["align", "pulse"] }
     }
   },
   convert_aspect_ratio: {
     description: "Convert active composition dimensions & re-frame layers to target social aspect ratio.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     params: {
       aspect: { type: "string", required: true, enum: ["16:9", "9:16", "1:1", "4:5"] }
     }
   },
   toggle_draft_mode: {
     description: "Enable or disable Draft / Fast Edit playback mode cleanly.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       enabled: { type: "boolean", required: false }
     }
   },
   tidy_timeline: {
     description: "Color-code layer roles, normalize auto-generated names, and trim dead layer tails.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     params: {
       trimDeadTails: { type: "boolean", required: false }
     }
   },
   run_health_check: {
     description: "Scan comp for black-edge shakes missing motion tile, audio clipping, or export blockers, optionally auto-fixing.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
+    },
     params: {
       autoFix: { type: "boolean", required: false }
     }
   },
   rig_2d_character: {
     description: "Build 1-undo 2D sprite character hierarchy with hair spring, auto-blink, lip-sync & 360 turn slider.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       cleanupMatte: { type: "boolean", required: false },
       addTurn360: { type: "boolean", required: false },
@@ -103,6 +169,12 @@ export const TOOL_REGISTRY = {
   },
   compile_ecpack: {
     description: "Package an FX node graph + optional Brand Kit into an append-only .ecpack ZIP bundle in assets/generated/.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       name: { type: "string", required: true },
       pluginIds: { type: "array", required: false }
@@ -110,6 +182,12 @@ export const TOOL_REGISTRY = {
   },
   effectcraft_mcp_call: {
     description: "Invoke a native EffectCraft MCP JSON-RPC tool via effectcraft-cli mcp stdio server when available.",
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false
+    },
     params: {
       method: { type: "string", required: false, enum: ["tools/list", "tools/call"] },
       toolName: { type: "string", required: false },
@@ -371,156 +449,186 @@ export async function runNativeMcpJsonRpc({ method = "tools/list", toolName = ""
   });
 }
 
-export async function executeDirectorStep(step, capabilities) {
+async function runDirectorControlJsx(scriptName, jsxCode, deps = {}, timeoutMs = undefined, refreshCache = true) {
+  const runControl = deps.execControl || execControl;
+  const clearCache = deps.invalidateStatusCache || invalidateStatusCache;
+  const res = await runControl("engine.execute", { command: "script.run", params: { code: jsxCode, name: scriptName } }, timeoutMs);
+  if (res && (res.error || res.ok === false)) {
+    throw new Error(res.error?.message || res.error);
+  }
+  if (refreshCache) clearCache();
+  return res;
+}
+
+export async function handleSetBrandKit(args) {
+  return {
+    ok: true,
+    clientAction: "setBrandKit",
+    brandKit: { font: args.font, primaryColor: args.primaryColor, accentColor: args.accentColor, enabled: args.enabled !== false },
+    message: `Prepared Brand Kit (${args.font} · ${args.primaryColor} / ${args.accentColor}).`,
+    mutatedComp: false
+  };
+}
+
+export async function handleCompileEcpack(args, _capabilities, deps = {}) {
+  const exportPack = deps.exportEcpackBundle || exportEcpackBundle;
+  const ids = Array.isArray(args.pluginIds) && args.pluginIds.length > 0 ? args.pluginIds : ["ecfx.deep-glow", "ecfx.film-halation"];
+  const nodes = ids.map((pid, idx) => ({ id: `fx_${idx}`, kind: "shader", pluginId: pid, label: pid }));
+  const edges = [];
+  for (let i = 0; i < nodes.length - 1; i++) edges.push({ from: nodes[i].id, to: nodes[i + 1].id });
+  const out = exportPack({ name: args.name, graph: { nodes, edges, macros: [] }, includeEcprojFragment: true });
+  return { ok: true, ...out, message: `Compiled .ecpack bundle ${out.fileName} (${out.bytes} B)`, mutatedComp: false };
+}
+
+export async function handleEffectcraftMcpCall(args, capabilities, deps = {}) {
+  if (!capabilities?.supportsMcp) {
+    return { ok: false, message: "Native MCP CLI unavailable on this host.", mutatedComp: false };
+  }
+  const invokeMcp = deps.runNativeMcpJsonRpc || runNativeMcpJsonRpc;
+  const mcpRes = await invokeMcp({ method: args.method || "tools/list", toolName: args.toolName || "", args: args.args || {} });
+  return { ok: mcpRes.ok, message: mcpRes.ok ? `Native MCP ${args.method || "tools/list"} succeeded.` : mcpRes.error, data: mcpRes.result, mutatedComp: false };
+}
+
+export async function handleApplyPresetWithSfx(args, _capabilities, deps = {}) {
+  let cat = "";
+  try {
+    const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
+    cat = catalog.find((x) => x.id === args.presetId)?.category || "";
+  } catch {}
+  const resolveSfx = deps.resolveAutoSfxServer || resolveAutoSfxServer;
+  const buildPreset = deps.buildItemJsx || buildItemJsx;
+  const sfxFile = resolveSfx(args.presetId, cat);
+  const jsx = buildPreset(args.presetId, false, args.vars || {}, sfxFile ? { enabled: true, gainDb: Number(args.gainDb ?? -6), file: sfxFile, category: cat } : null);
+  const res = await runDirectorControlJsx(`Director: ${args.presetId}`, jsx, deps);
+  return { ok: true, message: res?.result || `Applied ${args.presetId}`, mutatedComp: true };
+}
+
+export async function handleApplyEditRecipe(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const rData = JSON.parse(fs.readFileSync(RECIPES_PATH, "utf8"));
+  const recipe = (rData.recipes || []).find((x) => x.id === args.recipeId);
+  if (!recipe) throw new Error(`Unknown recipeId: ${args.recipeId}`);
+  const capSteps = Math.max(1, Math.min(4, Number(args.maxSteps || 2)));
+  const presetsToRun = [];
+  for (const st of recipe.steps || []) {
+    for (const pid of st.presets || []) {
+      if (presetsToRun.length < capSteps) presetsToRun.push(pid);
+    }
+  }
+  const batchJs = presetsToRun.map((pid) => `if (ITEM_BY_ID[${JSON.stringify(pid)}]) { ITEM_BY_ID[${JSON.stringify(pid)}].apply(); }`).join("\n");
+  const jsx = buildTool(`Director Recipe: ${recipe.name}`, `tryAutoLoadPlugins(); ${batchJs} "Applied recipe ${recipe.name} (${presetsToRun.length} layer step(s)).";`);
+  const res = await runDirectorControlJsx(`Director Recipe ${recipe.id}`, jsx, deps, 30000);
+  return { ok: true, message: res?.result || `Applied recipe ${recipe.name}`, mutatedComp: true };
+}
+
+export async function handleRunWhisperCaptionsAndCutSilences(args, capabilities, deps = {}) {
+  const enqueue = deps.enqueueAiJob || enqueueAiJob;
+  const pollJob = deps.getJob || getJob;
+  const importJob = deps.importAiJobToComp || importAiJobToComp;
+  const job = enqueue({ pipeline: "whisper", params: args, dryRun: args.dryRun !== false, capabilities });
+  for (let i = 0; i < 60; i++) {
+    const cur = pollJob(job.id);
+    if (cur && (cur.status === "completed" || cur.status === "failed")) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const imp = await importJob(job.id);
+  return { ok: true, message: imp.message, mutatedComp: true };
+}
+
+export async function handleDetectBeatsAndAddMarkers(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const bpm = Number(args.bpm || 128);
+  const dur = Number(args.durationSec || 8);
+  const beats = [];
+  const stepSec = 60 / bpm;
+  for (let t = 0; t <= dur; t += stepSec) beats.push(Number(t.toFixed(3)));
+  const jsx = buildTool("Director: Add Beat Markers", `STUDIO_TOOLS.applyMarkers(${JSON.stringify(beats)}, ${args.clearExisting !== false ? "true" : "false"}, "", -2);`);
+  const r = await runDirectorControlJsx("DirectorBeatMarkers", jsx, deps);
+  return { ok: true, message: r?.result || `Added ${beats.length} beat markers.`, mutatedComp: true };
+}
+
+export async function handleSnapCutsToBeats(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const jsx = buildTool("Director: Snap to Beats", `STUDIO_TOOLS.snapToBeats(${JSON.stringify(args.mode || "align")});`);
+  const r = await runDirectorControlJsx("DirectorSnapBeats", jsx, deps, undefined, false);
+  return { ok: true, message: r?.result || "Snapped layers to beats.", mutatedComp: true };
+}
+
+export async function handleConvertAspectRatio(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const jsx = buildTool(`Director: Aspect ${args.aspect}`, `STUDIO_TOOLS.convertAspect(${JSON.stringify(args.aspect)});`);
+  const r = await runDirectorControlJsx("DirectorAspect", jsx, deps);
+  return { ok: true, message: r?.result || `Converted aspect to ${args.aspect}`, mutatedComp: true };
+}
+
+export async function handleToggleDraftMode(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const valArg = args.enabled === undefined ? "undefined" : (args.enabled ? "true" : "false");
+  const jsx = buildTool("Director: Draft Mode", `JSON.stringify(STUDIO_TOOLS.toggleDraftMode(${valArg}));`);
+  const r = await runDirectorControlJsx("DirectorDraftMode", jsx, deps);
+  const parsed = JSON.parse(r?.result || "{}");
+  return { ok: true, message: parsed.message || "Toggled Draft Mode.", mutatedComp: true };
+}
+
+export async function handleTidyTimeline(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const jsx = buildTool("Director: Tidy Timeline", `STUDIO_TOOLS.tidyTimeline(${args.trimDeadTails !== false ? "true" : "false"});`);
+  const r = await runDirectorControlJsx("DirectorTidy", jsx, deps);
+  return { ok: true, message: r?.result || "Tidied timeline.", mutatedComp: true };
+}
+
+export async function handleRunHealthCheck(args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const jsx = args.autoFix
+    ? buildTool("Director: Fix Comp Health", "JSON.stringify(STUDIO_TOOLS.fixHealth([]));")
+    : buildTool("Director: Health Scan", "JSON.stringify(STUDIO_TOOLS.healthCheck());");
+  const r = await runDirectorControlJsx("DirectorHealth", jsx, deps, undefined, Boolean(args.autoFix));
+  const parsed = JSON.parse(r?.result || "{}");
+  return { ok: true, message: parsed.message || `Scanned comp (${(parsed.issues || []).length} issue(s)).`, data: parsed, mutatedComp: Boolean(args.autoFix) };
+}
+
+export async function handleRig2dCharacter(_args, _capabilities, deps = {}) {
+  const buildTool = deps.buildToolJsx || buildToolJsx;
+  const jsx = buildTool(
+    "Director: 2D Character Rig",
+    `
+    var c = activeComp();
+    var master = c.layers.addNull();
+    master.name = "Character Master Null";
+    safeSetValue(c, master.transform.position, [c.width * 0.5, c.height * 0.6]);
+    var sl = master.effect.addProperty("ADBE Slider Control");
+    sl.name = "Turn Angle (0-360)";
+    "Built 2D Character Master Rig in active comp.";
+    `
+  );
+  const r = await runDirectorControlJsx("DirectorCharRig", jsx, deps);
+  return { ok: true, message: r?.result || "Rigged 2D character.", mutatedComp: true };
+}
+
+/** Explicit static dispatch map resolving every declared MCP tool name to its handler function. */
+export const TOOL_HANDLERS = Object.freeze({
+  apply_edit_recipe: handleApplyEditRecipe,
+  set_brand_kit: handleSetBrandKit,
+  apply_preset_with_sfx: handleApplyPresetWithSfx,
+  run_whisper_captions_and_cut_silences: handleRunWhisperCaptionsAndCutSilences,
+  detect_beats_and_add_markers: handleDetectBeatsAndAddMarkers,
+  snap_cuts_to_beats: handleSnapCutsToBeats,
+  convert_aspect_ratio: handleConvertAspectRatio,
+  toggle_draft_mode: handleToggleDraftMode,
+  tidy_timeline: handleTidyTimeline,
+  run_health_check: handleRunHealthCheck,
+  rig_2d_character: handleRig2dCharacter,
+  compile_ecpack: handleCompileEcpack,
+  effectcraft_mcp_call: handleEffectcraftMcpCall
+});
+
+export async function executeDirectorStep(step, capabilities, deps = {}) {
   const val = validateToolStep(step);
   if (!val.ok) throw new Error(val.error);
   const { tool, args } = val;
-
-  if (tool === "set_brand_kit") {
-    return {
-      ok: true,
-      clientAction: "setBrandKit",
-      brandKit: { font: args.font, primaryColor: args.primaryColor, accentColor: args.accentColor, enabled: args.enabled !== false },
-      message: `Prepared Brand Kit (${args.font} · ${args.primaryColor} / ${args.accentColor}).`,
-      mutatedComp: false
-    };
+  const handler = Object.hasOwn(TOOL_HANDLERS, tool) ? TOOL_HANDLERS[tool] : null;
+  if (typeof handler !== "function") {
+    throw new Error(`Unhandled tool: ${tool}`);
   }
-
-  if (tool === "compile_ecpack") {
-    const ids = Array.isArray(args.pluginIds) && args.pluginIds.length > 0 ? args.pluginIds : ["ecfx.deep-glow", "ecfx.film-halation"];
-    const nodes = ids.map((pid, idx) => ({ id: `fx_${idx}`, kind: "shader", pluginId: pid, label: pid }));
-    const edges = [];
-    for (let i = 0; i < nodes.length - 1; i++) edges.push({ from: nodes[i].id, to: nodes[i + 1].id });
-    const out = exportEcpackBundle({ name: args.name, graph: { nodes, edges, macros: [] }, includeEcprojFragment: true });
-    return { ok: true, ...out, message: `Compiled .ecpack bundle ${out.fileName} (${out.bytes} B)`, mutatedComp: false };
-  }
-
-  if (tool === "effectcraft_mcp_call") {
-    if (!capabilities?.supportsMcp) {
-      return { ok: false, message: "Native MCP CLI unavailable on this host.", mutatedComp: false };
-    }
-    const mcpRes = await runNativeMcpJsonRpc({ method: args.method || "tools/list", toolName: args.toolName || "", args: args.args || {} });
-    return { ok: mcpRes.ok, message: mcpRes.ok ? `Native MCP ${args.method || "tools/list"} succeeded.` : mcpRes.error, data: mcpRes.result, mutatedComp: false };
-  }
-
-  if (tool === "apply_preset_with_sfx") {
-    let cat = "";
-    try {
-      const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
-      cat = catalog.find((x) => x.id === args.presetId)?.category || "";
-    } catch {}
-    const sfxFile = resolveAutoSfxServer(args.presetId, cat);
-    const jsx = buildItemJsx(args.presetId, false, args.vars || {}, sfxFile ? { enabled: true, gainDb: Number(args.gainDb ?? -6), file: sfxFile, category: cat } : null);
-    const res = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: `Director: ${args.presetId}` } });
-    if (res && (res.error || res.ok === false)) throw new Error(res.error?.message || res.error);
-    invalidateStatusCache();
-    return { ok: true, message: res?.result || `Applied ${args.presetId}`, mutatedComp: true };
-  }
-
-  if (tool === "apply_edit_recipe") {
-    const rData = JSON.parse(fs.readFileSync(RECIPES_PATH, "utf8"));
-    const recipe = (rData.recipes || []).find((x) => x.id === args.recipeId);
-    if (!recipe) throw new Error(`Unknown recipeId: ${args.recipeId}`);
-    const capSteps = Math.max(1, Math.min(4, Number(args.maxSteps || 2)));
-    const presetsToRun = [];
-    for (const st of recipe.steps || []) {
-      for (const pid of st.presets || []) {
-        if (presetsToRun.length < capSteps) presetsToRun.push(pid);
-      }
-    }
-    const batchJs = presetsToRun.map((pid) => `if (ITEM_BY_ID[${JSON.stringify(pid)}]) { ITEM_BY_ID[${JSON.stringify(pid)}].apply(); }`).join("\n");
-    const jsx = buildToolJsx(`Director Recipe: ${recipe.name}`, `tryAutoLoadPlugins(); ${batchJs} "Applied recipe ${recipe.name} (${presetsToRun.length} layer step(s)).";`);
-    const res = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: `Director Recipe ${recipe.id}` } }, 30000);
-    if (res && (res.error || res.ok === false)) throw new Error(res.error?.message || res.error);
-    invalidateStatusCache();
-    return { ok: true, message: res?.result || `Applied recipe ${recipe.name}`, mutatedComp: true };
-  }
-
-  if (tool === "run_whisper_captions_and_cut_silences") {
-    const job = enqueueAiJob({ pipeline: "whisper", params: args, dryRun: args.dryRun !== false, capabilities });
-    for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 100));
-      const cur = getJob(job.id);
-      if (cur && (cur.status === "completed" || cur.status === "failed")) break;
-    }
-    const imp = await importAiJobToComp(job.id);
-    return { ok: true, message: imp.message, mutatedComp: true };
-  }
-
-  if (tool === "detect_beats_and_add_markers") {
-    const bpm = Number(args.bpm || 128);
-    const dur = Number(args.durationSec || 8);
-    const beats = [];
-    const stepSec = 60 / bpm;
-    for (let t = 0; t <= dur; t += stepSec) beats.push(Number(t.toFixed(3)));
-    const jsx = buildToolJsx("Director: Add Beat Markers", `STUDIO_TOOLS.applyMarkers(${JSON.stringify(beats)}, ${args.clearExisting !== false ? "true" : "false"}, "", -2);`);
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorBeatMarkers" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    invalidateStatusCache();
-    return { ok: true, message: r?.result || `Added ${beats.length} beat markers.`, mutatedComp: true };
-  }
-
-  if (tool === "snap_cuts_to_beats") {
-    const jsx = buildToolJsx("Director: Snap to Beats", `STUDIO_TOOLS.snapToBeats(${JSON.stringify(args.mode || "align")});`);
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorSnapBeats" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    return { ok: true, message: r?.result || "Snapped layers to beats.", mutatedComp: true };
-  }
-
-  if (tool === "convert_aspect_ratio") {
-    const jsx = buildToolJsx(`Director: Aspect ${args.aspect}`, `STUDIO_TOOLS.convertAspect(${JSON.stringify(args.aspect)});`);
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorAspect" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    invalidateStatusCache();
-    return { ok: true, message: r?.result || `Converted aspect to ${args.aspect}`, mutatedComp: true };
-  }
-
-  if (tool === "toggle_draft_mode") {
-    const valArg = args.enabled === undefined ? "undefined" : (args.enabled ? "true" : "false");
-    const jsx = buildToolJsx("Director: Draft Mode", `JSON.stringify(STUDIO_TOOLS.toggleDraftMode(${valArg}));`);
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorDraftMode" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    invalidateStatusCache();
-    const parsed = JSON.parse(r?.result || "{}");
-    return { ok: true, message: parsed.message || "Toggled Draft Mode.", mutatedComp: true };
-  }
-
-  if (tool === "tidy_timeline") {
-    const jsx = buildToolJsx("Director: Tidy Timeline", `STUDIO_TOOLS.tidyTimeline(${args.trimDeadTails !== false ? "true" : "false"});`);
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorTidy" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    invalidateStatusCache();
-    return { ok: true, message: r?.result || "Tidied timeline.", mutatedComp: true };
-  }
-
-  if (tool === "run_health_check") {
-    const jsx = args.autoFix
-      ? buildToolJsx("Director: Fix Comp Health", "JSON.stringify(STUDIO_TOOLS.fixHealth([]));")
-      : buildToolJsx("Director: Health Scan", "JSON.stringify(STUDIO_TOOLS.healthCheck());");
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorHealth" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    const parsed = JSON.parse(r?.result || "{}");
-    return { ok: true, message: parsed.message || `Scanned comp (${(parsed.issues || []).length} issue(s)).`, data: parsed, mutatedComp: Boolean(args.autoFix) };
-  }
-
-  if (tool === "rig_2d_character") {
-    const jsx = buildToolJsx(
-      "Director: 2D Character Rig",
-      `
-      var c = activeComp();
-      var master = c.layers.addNull();
-      master.name = "Character Master Null";
-      safeSetValue(c, master.transform.position, [c.width * 0.5, c.height * 0.6]);
-      var sl = master.effect.addProperty("ADBE Slider Control");
-      sl.name = "Turn Angle (0-360)";
-      "Built 2D Character Master Rig in active comp.";
-      `
-    );
-    const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "DirectorCharRig" } });
-    if (r && (r.error || r.ok === false)) throw new Error(r.error?.message || r.error);
-    invalidateStatusCache();
-    return { ok: true, message: r?.result || "Rigged 2D character.", mutatedComp: true };
-  }
-
-  throw new Error(`Unhandled tool: ${tool}`);
+  return handler(args, capabilities, deps);
 }

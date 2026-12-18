@@ -20369,13 +20369,13 @@
       },
       {
         title: "2. What Each Category Means (In Simple Words)",
-        body: "* Templates (91): Complete mini scenes! Pop-up news cards, iPhone chats, 3D spinning photo wheels, newspaper highlights, YouTube buttons.\n" +
-          "* Creator Styles: 1-click famous YouTuber & TikTok looks (film glow, fast shakes, mood textures).\n" +
-          "* Typography: Big moving words on screen (popping captions, glowing titles, typing text, rolling number counters).\n" +
-          "* Motion & Rig: Makes boring still pictures bounce, slide, float in 3D, bend cartoon arms, or dance to beats.\n" +
-          "* Cinematography: Real movie color paint & camera lens light (soft dreamy circles behind faces, 35mm film grain, Kodak colors).\n" +
-          "* Trending & VFX: Special effects magic! Fire explosions, electric lightning, burning paper, glass shattering, rain, laser glow outlines, glitch tears.\n" +
-          "* Transitions: Jumps between Clip A and Clip B! Put your blue time stick right at the cut between two clips, select the clip, and apply!"
+        body: "* Templates (96): Complete mini scenes! Pop-up news cards, iPhone chats, 3D spinning photo wheels, Nike/Coca-Cola/Apple/Lay's style brand ads, Sci-Fi helmet HUD, YouTube buttons.\n" +
+          "* Creator Styles (16): 1-click famous YouTuber & TikTok looks (film glow, fast shakes, mood textures).\n" +
+          "* Typography (25): Big moving words on screen (popping captions, glowing titles, typing text, rolling number counters).\n" +
+          "* Motion & Rig (52): Makes boring still pictures bounce, slide, float in 3D, bend cartoon arms, align Match-Cuts, or dance to beats.\n" +
+          "* Cinematography (37): Real movie color paint & camera lens light (soft dreamy circles behind faces, 65mm IMAX grain, ACES Cinema Lab, Studio Condensation).\n" +
+          "* Trending & VFX (47): Special effects magic! Fire explosions, sparkling portals, hex energy shields, ash dissolve, gunfire flash, lightning, burning paper, glass shatter.\n" +
+          "* Transitions (28): Jumps between Clip A and Clip B! Put your blue time stick right at the cut between two clips, select the clip, and apply!"
       },
       {
         title: "3. How Do I Put MY OWN Photos or Videos Inside a Template?",
@@ -20389,10 +20389,10 @@
       },
       {
         title: "4. What Every Button in This Panel Does",
-        body: "* Edit / Sliders: Lets you change text words, colors, speeds, and your photo paths BEFORE dropping onto the video. Left column = Easy sliders, Right column = Optional Pro sliders.\n" +
+        body: "* Edit / Sliders: Lets you change text words, colors, speeds, and your photo paths BEFORE dropping onto the video. Switch Tier above between Simple (<=5 easy sliders) and Creator / Cinema (all controls).\n" +
           "* Easy Fix: Opens fast helper buttons — Turn on 'Stop Video Lag (Draft Mode)' if EffectCraft stutters, clean messy layers, fix clipped loud audio, show Reels/TikTok safe zones so Like buttons don't cover your text, flip horizontal 16:9 to vertical 9:16, or build a 10s sample project.\n" +
-          "* Turn On FX: Loads all 57 ultra-fast custom visual engines (fire, deep glow, glass blur, film LUTs). Click this once if a glow/effect complains about missing .wasm!\n" +
-          "* Auto Sound: Drops a matching free whoosh/click/boom sound automatically whenever you add an effect!\n" +
+          "* Turn On FX: Loads all 68 ultra-fast custom visual engines (fire, deep glow, ACES Lab, IMAX 65mm, portals, shields, film LUTs). Click this once if an effect needs .wasm!\n" +
+          "* Auto Sound: Drops a matching free whoosh/click/fizz/portal sound from 77 CC0 sounds automatically whenever you add an effect!\n" +
           "* Test Look / Put On Video / Oops Undo: 'Test Look' lets you sneak-peek on the timeline; 'Put On Video' saves it; 'Oops Undo' takes it right back."
       },
       {
@@ -20403,18 +20403,17 @@
           "* Keyframe = Animation dot ('Be small here -> be big 1 second later').\n" +
           "* Alpha / Matte = See-through background (like a sticker cut out cleanly).\n" +
           "* LUT = Instant Hollywood movie color paint.\n" +
-          "* Unmult / Screen Blend = Magic switch that hides pure black backgrounds so fire & lightning sit cleanly on top of your video!"
+          "* Unmult / Screen Blend = Magic switch that hides pure black backgrounds so fire, portals & lightning sit cleanly on top of your video!"
       },
       {
-        title: "6. Want Big Visual Thumbnails, Beat-Sync, Magic Cutout & 3D?",
+        title: "6. Want Big Visual Thumbnails, Ctrl+Space Spotlight, SVG & 3D?",
         body: "Double-click 'launch-visual-browser.bat' in your plugin folder!\n\n" +
           "The Big Visual Browser gives you:\n" +
-          "* '? Start Here' Interactive Kid's Guide with Search\n" +
-          "* Live Before/After wiper previews & Hover animations for all 283+ presets\n" +
-          "* Drop any song -> auto-marks every drum beat on your timeline\n" +
-          "* Poke any person with your mouse to cut them out with ZERO green screen\n" +
-          "* Guided Edit Recipes (Documentary, Viral Reels, Anime Velocity, SaaS, Gaming, Desi Comedy)\n" +
-          "* 'Extra Tools' button unlocking 3D Objects, Gravity Physics, AI Captions, Node Mixer, and Prompt-to-Effect Generator!"
+          "* Press Ctrl+Space anywhere for Spotlight quick search across all 305 presets, 72 WASM shaders, 8 LUTs & 77 SFX!\n" +
+          "* Drop any .svg brand logo inside Colors & Font -> Import SVG Logo to build editable Shape Layers\n" +
+          "* Interactive Bezier Curve Editor + Beat Detector inside Beats & Speed\n" +
+          "* 10 Guided Edit Recipes (including Hollywood & Marvel Blockbuster + Global Commercial Brand Packs)\n" +
+          "* 'Extra Tools' button unlocking Light-A-Video AI Relight, ProPainter Object Eraser, SeedVR2 4K Upscaler, 3D Objects, Physics & Node Mixer!"
       }
     ];
 

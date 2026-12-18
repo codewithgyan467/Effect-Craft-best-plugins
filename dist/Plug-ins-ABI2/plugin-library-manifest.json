@@ -6,7 +6,7 @@
   "abiVersion": 2,
   "toolchain": "AssemblyScript 0.28.21 (--optimizeLevel 3 --runtime stub)",
   "zeroImportsVerified": true,
-  "generatedAt": "2026-12-16T22:25:46.144Z",
+  "generatedAt": "2026-12-18T11:27:24.957Z",
   "plugins": [
     {
       "id": "ecfx.echo-trails",

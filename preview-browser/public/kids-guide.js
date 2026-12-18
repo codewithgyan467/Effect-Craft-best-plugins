@@ -1,7 +1,7 @@
 /* EffectCraft Studio — Plain-English ("Teach Like I'm 4") Guide & Preset Translator */
 (function () {
   window.KIDS_CATEGORY_NOTES = {
-    "All": "All 283+ video tricks in one place. Use Search or click a category pill above to narrow down.",
+    "All": "All 301+ video tricks (305 on Canary) in one place. Use Search or Ctrl+Space Spotlight to jump anywhere fast.",
     "Templates": "Ready-made mini scenes! Drops titles, cards, phone pop-ups, newspapers, or 3D photo wheels onto your video in 1 click.",
     "Creator Styles": "Famous YouTuber & TikTok looks in 1 click (glow, colors, shake, texture, vibe).",
     "Typography": "Big moving words for your screen — popping, bouncing, sliding, counting up, or highlighting.",
@@ -44,15 +44,15 @@
     {
       group: "basics",
       badge: "First Click",
-      title: "What Does 'Load 57 Effects' Do? Why Do Some Glows Need It?",
-      likeIm4: "Think of turning on the power switch for your paintbrush box. Without flipping it ON, EffectCraft cannot draw fire, deep glow, lens blur, or film color.",
-      usedFor: "Unlocking all 57 custom visual filters (Deep Glow, Burning Paper, Fire, Lightning, Lens Bokeh, 3D Film Color).",
+      title: "What Does 'Load 68 Effects' Do? Why Do Some Glows Need It?",
+      likeIm4: "Think of turning on the power switch for your paintbrush box. Without flipping it ON, EffectCraft cannot draw fire, deep glow, ACES film color, IMAX 65mm grain, or sci-fi portals.",
+      usedFor: "Unlocking all 68 custom visual filters (Deep Glow, ACES Lab, IMAX 65mm, Portals, Hex Shields, Burning Paper, Fire, Lens Bokeh, 3D Film Color).",
       steps: [
-        "1. Look at the top right button: 'Load 57 Effects' (next to Undo).",
+        "1. Look at the top right button: 'Load 68 Effects' (next to Undo).",
         "2. Click it once after opening EffectCraft (or wait 2 seconds — our Auto-Loader turns them on automatically when EffectCraft boots!).",
         "3. Now every glow, film look, and VFX filter works instantly."
       ],
-      action: { label: "Click Load 57 Effects", clickId: "loadPluginsBtn" }
+      action: { label: "Click Load 68 Effects", clickId: "loadPluginsBtn" }
     },
 
     // === 2. TOP TABS (THE 9 ROOMS) ===
@@ -60,7 +60,7 @@
       group: "tabs",
       badge: "Tab 1",
       title: "Looks & Templates (Main Toy Box)",
-      likeIm4: "The big shelf with 283+ cool filters, animated words, camera shakes, fire, film colors, and viral templates.",
+      likeIm4: "The big shelf with 301+ cool filters, Hollywood VFX, Nike/Apple brand ads, animated words, camera shakes, and viral templates.",
       usedFor: "Every day editing: pick one look, tweak 3 easy sliders on the right, and drop it onto your clip.",
       steps: [
         "1. Click a category tab (like 'Templates' or 'Cinematography') or type a word like 'glow' in Search.",
@@ -85,13 +85,13 @@
     {
       group: "tabs",
       badge: "Tab 3",
-      title: "Beats & Speed (Timing & Rhythm)",
-      likeIm4: "Drops little bookmark pins on every drum BOOM in your music so your clips jump on the beat automatically! Plus squishy/snappy movement buttons.",
-      usedFor: "Beat-synced reels, car/anime edits, making boring slow animations feel like smooth Apple commercials.",
+      title: "Beats & Speed (Timing, Bezier Curves & Rhythm)",
+      likeIm4: "Drops little bookmark pins on every drum BOOM in your music so your clips jump on the beat! Plus squishy/snappy movement buttons AND a visual drag-curve graph.",
+      usedFor: "Beat-synced reels, car/anime edits, Match-Cuts, and shaping custom slow-fast easing curves cleanly.",
       steps: [
         "1. Drop an MP3/WAV song -> click 'Push Beat Markers to Comp' to mark every beat on the timeline.",
         "2. Select video clips -> click 'Snap Cuts Sequentially to Beats' or 'Add Scale Pulse Hit at Beats'.",
-        "3. Want smoother motion without touching math graphs? Just click 'Apple Smooth', 'Snappy Whip', 'Heavy Slam', or 'Rubber Bounce'!"
+        "3. Want instant pro curves? Click 'Apple Smooth' or 'Snappy Whip' — or drag the green/pink dots inside 'Interactive Cubic-Bezier Curve Editor' and click Apply!"
       ],
       action: { label: "Open Beats & Speed", view: "rhythm" }
     },
@@ -111,8 +111,8 @@
     {
       group: "tabs",
       badge: "Tab 5",
-      title: "Sound Effects (71 Free No-Copyright Sounds)",
-      likeIm4: "A giant soundboard full of camera clicks, whooshes, bass booms, paper rips, Windows errors, meme sounds, and Indian/Desi sounds.",
+      title: "Sound Effects (77 Free No-Copyright Sounds)",
+      likeIm4: "A giant soundboard full of camera clicks, whooshes, brand fizz pops, snack crunches, sci-fi portals, bass booms, paper rips, meme sounds, and Indian/Desi sounds.",
       usedFor: "Making boring silent edits sound punchy and professional with zero YouTube copyright trouble.",
       steps: [
         "1. Click a category (Camera, Doc & Paper, VFX, Meme, Hindi/Desi, Whoosh).",
@@ -253,6 +253,45 @@
       ],
       action: { label: "Open Shortcut Wheel", clickId: "orbitBtn" }
     },
+    {
+      group: "buttons",
+      badge: "Ctrl+Space",
+      title: "Spotlight Search Bar (Find Anything in 1 Second)",
+      likeIm4: "A magic search popup (just like pressing Search on an iPhone or Mac) that searches EVERY preset, shader, movie color, sound, and button at once!",
+      usedFor: "Pressing Ctrl+Space -> typing 'imax', 'portal', 'nike', or 'tidy' -> hitting Enter to run it immediately without scrolling!",
+      steps: [
+        "1. Press Ctrl+Space (or click 'Search (Ctrl+Space)' in the top toolbar).",
+        "2. Type a few letters of what you want.",
+        "3. Press Enter to apply right now, or Shift+Enter to open its sliders first!"
+      ],
+      action: { label: "Open Spotlight Search", clickId: "spotlightBtn" }
+    },
+    {
+      group: "buttons",
+      badge: "SVG Logo",
+      title: "Import Any SVG Brand Logo -> Native Shapes (Overlord Lite)",
+      likeIm4: "Turns any crisp vector .svg brand logo (Nike swoosh, app icon, star badge) straight into sharp animated EffectCraft shapes instead of blurry PNGs!",
+      usedFor: "Commercial client ads, SaaS promos, clean vector logo reveals, and crisp scaling at 4K+.",
+      steps: [
+        "1. Click 'Colors & Font' in the top toolbar -> click 'Import SVG Logo'.",
+        "2. Drop an .svg file, click 'Load Demo Badge', or paste <svg> markup.",
+        "3. Click 'Build Native Shape Layers in Comp' — every shape appears parented to a clean master control!"
+      ],
+      action: { label: "Open Colors & Font", clickId: "brandKitToggleBtn" }
+    },
+    {
+      group: "buttons",
+      badge: "Pro Cuts",
+      title: "Match-Cut Aligner, Cinema Lab & Blockbuster VFX",
+      likeIm4: "Hollywood & agency studio tools made simple: ghostly see-through overlay to line up two shots for viral jump cuts, IMAX 65mm film look, green-screen hair keyer, spark portals, and beverage condensation!",
+      usedFor: "Seamless sneaker/car match cuts (Nike style), Nolan/IMAX cinema grading, clean green-screen hair extraction, and sparkling hero portals.",
+      steps: [
+        "1. Search 'Match-Cut', 'IMAX 65mm', 'ACES', 'IBK', or 'Portal' inside Spotlight (Ctrl+Space).",
+        "2. Pick your preset or try the 2 new Starter Kits: 'Hollywood Cinema & Marvel VFX' or 'Global Commercial Brand Pack'!",
+        "3. Adjust the <=5 easy sliders and click 'Put On My Video'."
+      ],
+      action: { label: "Open Starter Kits", view: "recipes" }
+    },
 
     // === 4. EXTRA PRO TOOLS (6 OPT-IN MODULES) ===
     {
@@ -271,9 +310,9 @@
     {
       group: "modules",
       badge: "Module 2",
-      title: "Offline AI Video Helpers (AI Sidecar) — Extra Tools",
-      likeIm4: "5 tiny smart robots that run right on your computer (zero cloud, zero monthly fees): write captions & cut pauses, make blurred 3D depth backgrounds, smooth hair cutouts, pull drums out of music, and make slow-mo!",
-      usedFor: "Removing awkward 'umms/pauses' automatically, putting huge words BEHIND people, and syncing cuts to drums only.",
+      title: "Offline AI Video Helpers (AI Sidecar — 8 Local Models)",
+      likeIm4: "8 tiny smart robots that run right on your computer (zero cloud, zero monthly fees): captions + silence cutter, 3D depth backgrounds, hair cutouts, drum stems, slow-mo, scene relighting, object/wire eraser, and 4K crisp upscaler!",
+      usedFor: "Cleaning mistakes automatically: erasing boom mics/tripods (ProPainter), adding warm rim lights coherently (Light-A-Video), and sharpening blurry clips to 4K (SeedVR2).",
       steps: [
         "1. Click 'Extra Tools' -> Enable 'Offline AI Video Helpers'.",
         "2. Click the new 'AI Studio' tab at the top.",

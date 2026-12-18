@@ -664,15 +664,21 @@ export function createServer() {
 
       if (req.method === "GET" && urlPath === "/api/shaders/list") {
         const caps = getCachedCapabilities();
-        const readDirManifests = (dirPath, abiVer) => {
+        const readWasmManifests = (dirPath, abiVer) => {
           if (!fs.existsSync(dirPath)) return [];
-          const files = fs.readdirSync(dirPath).filter((f) => f.endsWith(".manifest.json")).sort();
+          const files = fs.readdirSync(dirPath).filter((f) => f.endsWith(".wasm")).sort();
           const out = [];
           for (const f of files) {
             try {
-              const raw = JSON.parse(fs.readFileSync(path.join(dirPath, f), "utf8"));
+              const bytes = fs.readFileSync(path.join(dirPath, f));
+              const mod = new WebAssembly.Module(bytes);
+              if (WebAssembly.Module.imports(mod).length !== 0) continue;
+              const inst = new WebAssembly.Instance(mod, {});
+              const ptr = inst.exports.ec_manifest_ptr();
+              const len = inst.exports.ec_manifest_len();
+              const raw = JSON.parse(Buffer.from(inst.exports.memory.buffer, ptr, len).toString("utf8"));
               out.push({
-                id: raw.id || f.replace(".manifest.json", ""),
+                id: raw.id || f.replace(".wasm", ""),
                 name: raw.name || raw.id || f,
                 category: raw.category || "Effect",
                 abi: abiVer,
@@ -683,8 +689,8 @@ export function createServer() {
           return out;
         };
         const shaders = [
-          ...readDirManifests(path.join(ROOT, "dist", "Plug-ins"), 1),
-          ...(caps?.supportsAbi2 ? readDirManifests(path.join(ROOT, "dist", "Plug-ins-ABI2"), 2) : [])
+          ...readWasmManifests(path.join(ROOT, "dist", "Plug-ins"), 1),
+          ...(caps?.supportsAbi2 ? readWasmManifests(path.join(ROOT, "dist", "Plug-ins-ABI2"), 2) : [])
         ];
         return sendJson(res, 200, { ok: true, shaders });
       }

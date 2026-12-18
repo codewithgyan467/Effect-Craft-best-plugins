@@ -5,8 +5,18 @@ Imagine **EffectCraft** is a blank piece of drawing paper, and this **Studio Plu
 You do NOT need to know fancy words to make crazy good videos. Everything works in **3 tiny steps**:
 
 1. **Pick a clip** (click your video or photo inside EffectCraft, OR click **Add Test Video** at the top right to practice!).
-2. **Pick a box** in **Looks & Templates** (hover your mouse over any box to watch what it does!).
+2. **Pick a box** in **Looks & Templates** (hover your mouse over any box to watch what it does — or press **`Ctrl+Space`** anywhere to search fast!).
 3. **Click the big blue button: "Put On My Video"** (made a mistake? Click **Undo (Oops!)**).
+
+---
+
+## The 3-Tier Switcher (`Simple` / `Creator Pro` / `Cinema Studio`)
+
+Pick your comfort level in the top bar anytime (saved automatically):
+
+- **Simple (Beginner / Kid Default):** Shows only **3–5 essential sliders**, replaces scary words with plain English, and hides technical meters.
+- **Creator Pro:** Unlocks every advanced template slider, the **SVG Brand Logo -> Native Shapes Importer**, and the **Interactive Cubic-Bezier Curve Editor**.
+- **Cinema Studio:** Unlocks full Hollywood/Marvel technical breakdowns (ACES linear transform, Hazeltine timing, Nuke EdgeExtend) and **Live Video Scopes** (Luma Waveform, RGB Parade, Skin-Tone Vectorscope).
 
 ---
 
@@ -14,12 +24,12 @@ You do NOT need to know fancy words to make crazy good videos. Everything works 
 
 | Tab Name | What It Does (Like You're 4) | When To Use It / How To Use |
 | :--- | :--- | :--- |
-| **? Start Here** | Your searchable friendly teacher inside the app. | Stuck on a button or scary word? Type any word (`glow`, `camera`, `photo`, `sound`) -> read 1-2-3 steps -> click **Take Me There**. |
-| **Looks & Templates** | The main toy shelf with **283+** effects, text popups, color paints, camera shakes & transitions. | Click a category -> drag the **Before / After** wiper line -> click **Sneak Peek (Safe)** or **Put On My Video**. |
-| **Starter Kits** | Pre-built "Happy Meal" bundles & 1-click 10s practice videos! | Beginners: click any **Starter Sandbox** button to auto-build an entire practice project, or follow an **Edit Recipe** from Step 1 to Step 4. |
-| **Beats & Speed** | Finds every drum BOOM in your music and puts pins on the timeline, plus one-click smooth movement cards! | Drop an MP3/WAV -> click **Push Beat Markers** -> click **Snap Cuts to Beats** -> click **Apple Smooth**, **Snappy Whip**, or **Rubber Bounce** (no math graphs!). |
-| **Camera & Cutout** | Two superpowers: silky-smooth 3D cameras + Magic Scissors to cut people out with **zero** green screen! | Click **2 Screens (Cam + Top)** to watch from above -> click **Create Smooth Camera**. To cut a person out: click **1. Grab Frame** -> tap the person -> click **3. Cut Out Subject**! |
-| **Sound Effects** | **71 free sounds** (camera clicks, whooshes, bass booms, paper rips, meme sounds & Hindi/Desi sounds). | Put the blue timeline needle where you want a sound -> click **Play** to preview -> click **Drop Sound at Playhead**. Zero copyright strikes! |
+| **? Start Here** | Your searchable friendly teacher inside the app. | Stuck on a button or scary word? Type any word (`glow`, `spotlight`, `svg`, `sound`) -> read 1-2-3 steps -> click **Take Me There**. |
+| **Looks & Templates** | The main toy shelf with **301** Core (**305** Canary) effects, Hollywood VFX, global brand ads, typography, camera shakes & transitions. | Click a category -> drag the **Before / After** wiper line -> click **Sneak Peek (Safe)** or **Put On My Video**. |
+| **Starter Kits** | **10** guided "Happy Meal" Edit Recipes (including **Hollywood Cinema & Marvel VFX** and **Global Commercial Brand Packs**) + 1-click 10s Sandboxes! | Beginners: click any **Starter Sandbox** to auto-build a practice project, or follow an **Edit Recipe** from Step 1 to Step 4. |
+| **Beats & Speed** | Finds every drum BOOM in music, offers 1-click smooth motion cards, AND includes a visual **Interactive Cubic-Bezier Curve Editor**! | Drop an MP3/WAV -> click **Push Beat Markers** -> click **Snap Cuts to Beats** -> click **Apple Smooth**, or drag Bezier P1/P2 dots and click **Apply Bezier Curve**. |
+| **Camera & Cutout** | Silky-smooth 3D cameras + Magic Scissors to cut people out with **zero** green screen + **Match-Cut Onion-Skin Aligner** (`Motion & Rig`)! | Click **2 Screens (Cam + Top)** to watch from above -> click **Create Smooth Camera**. To cut a person out: click **1. Grab Frame** -> tap the person -> click **3. Cut Out Subject**! |
+| **Sound Effects** | **77 free sounds** (camera clicks, whooshes, carbonation fizz, crunch pops, portals, booms, paper rips, meme & Hindi/Desi sounds). | Put the blue timeline needle where you want a sound -> click **Play** to preview -> click **Drop Sound at Playhead**. Zero copyright strikes! |
 | **Auto Captions** | Paste what you spoke -> drops big bouncing Hormozi-style words onto your video! | Paste words (or upload `.srt`), choose **2 words per card**, pick highlight color -> click **Build Timed Captions at Playhead**. |
 | **Save Video** | Turns your project into a finished MP4/MOV/GIF without confusing codec numbers! | Click **Clean Up & Prepare** first (turns off Draft lag mode & hides red phone borders), then click **Export Vertical MP4** or **Export YouTube MP4**. |
 | **My Saved** | Your personal backpack for customized templates and shared `.ecpack` files. | Edited text/colors on a look? Click **Save My Copy** above the sliders to reuse it forever in 1 click. |
@@ -27,53 +37,38 @@ You do NOT need to know fancy words to make crazy good videos. Everything works 
 
 ---
 
-## Every Effect Category (Inside Looks & Templates)
+## Every Effect Category (`301` Core / `305` Canary)
 
-1. **Templates (`91`):** Complete mini scenes! Pop-up news bars, Wikipedia callouts, iPhone texts, 3D spinning photo wheels, Reddit cards, Polaroids, bento grids, YouTube subscribe bells.
-2. **Creator Styles:** 1-click famous YouTuber & TikTok looks (warm film glow, punchy contrast, gritty texture, high-energy velocity).
-3. **Typography:** Big animated words — popping, bouncing, sliding, highlighting, counting numbers (`$0` -> `$10,000`).
-4. **Motion & Rig:** Makes still pictures bounce with real gravity, swing like a clock, push back in 3D depth without shrinking, or bend 2D cartoon arms/legs automatically.
-5. **Cinematography:** Real movie color paint (`3D LUTs`) & camera lens magic (warm red glow around lamps, dreamy blurred circle lights behind faces, 16mm dust & scratches).
-6. **Trending & VFX:** Special effects magic! Burning paper edges, fire explosions, branching lightning bolts, cracking Voronoi glass, smoke fog, rain/sparks, optical shockwaves, neon lasers, glitch tears.
-7. **Transitions:** Connects two video clips! Put your blue time needle right at the cut between Clip 1 and Clip 2, select Clip 1, and click **Put On My Video**.
+1. **Templates (`96`):** Complete mini scenes! Documentary cards (`Wikipedia`, `Redacted File`, `Case File`, `Money Odometer`), viral social cards (`Reddit`, `Tier List`, `Creator ID`, `iMessage`), global agency ads (`Nike Kinetic Wall`, `Coca-Cola/Luxury Packshot`, `Lay's Snack Burst`, `Apple Cyclorama Stage`, `Sci-Fi Visor HUD`), bento grids, and 3D photo wheels.
+2. **Creator Styles (`16`):** 1-click famous YouTuber & TikTok looks (warm film glow, punchy contrast, velocity, aesthetic grain).
+3. **Typography (`25`):** Big animated words — popping, bouncing, sliding, highlighting, counting numbers.
+4. **Motion & Rig (`52`):** Makes still pictures bounce with real gravity, align Match-Cuts cleanly with a translucent ghost guide (`Match-Cut Aligner`), pull crisp green-screen edges without halos (`IBK Keyer` + `EdgeExtend`), push 3D Z-depth, or bend 2D limbs.
+5. **Cinematography (`37` Core / `38` Canary):** Movie color science (`ACES 2.0 Linear Lab`, `65mm IMAX Emulsion`, `Tetrahedral 3D LUTs`, `3-Way Wheels`, `AgX Filmic Density`) + optical lens glass (`Anamorphic Optics`, `Studio Condensation` bottle drops, `Lens Bokeh`, `16mm Film Damage`).
+6. **Trending & VFX (`47` Core / `50` Canary):** Blockbuster special effects! Sparkling energy portals, hexagonal force shields, wind ash disintegration, gunfire flash with interactive room light spill, jet exhaust heat haze, fireballs, lightning bolts, Voronoi glass shatter, rain/sparks, smoke fog, and glitch tears.
+7. **Transitions (`28`):** Connects two video clips right at the blue playhead cut (including **Ash & Ember Dissolve**, burning paper, glass shatter, shockwave, and curved arc whip blur).
 
 ---
 
-## Every Top Button Explained
+## Power Tools & Top Buttons Explained
 
-- **Colors & Font (Brand Kit):** Pick your favorite font + 2 main colors **once**. Check **Apply Brand Kit to Presets** and every title/card matches your channel automatically!
-- **Auto Sound: ON (Auto-SFX):** Every time you add a transition, popup card, or fire blast, the app drops a matching whoosh/click/boom sound automatically!
+- **`Ctrl+Space` Spotlight Search:** Press **`Ctrl+Space`** anywhere (or click **Search (`Ctrl+Space`)**) to search across all **305** presets, **72** `.wasm` shaders, **8** LUTs, **77** SFX, and quick commands -> hit **`Enter`** to apply or **`Shift+Enter`** to tweak sliders first.
+- **Colors & Font (Brand Kit) + SVG Logo Drop (`Overlord Lite`):** Pick your font + 2 colors once to auto-style templates, OR click **Import SVG Logo** to drop/paste any vector `.svg` brand icon and turn it into editable native EffectCraft Shape Layers.
+- **Auto Sound: ON (Auto-SFX):** Drops a matching free sound from the **77 CC0 SFX** library automatically whenever you add a transition, card, drink packshot, portal, or explosion.
 - **Speed & Fix (Studio Tools):**
-  - **Draft Mode:** EffectCraft lagging/stuttering? Turn this **ON** to pause heavy glows/blurs while editing. Turn it **OFF** before final export!
-  - **Tidy Timeline:** Color-codes and renames messy layers (`Shape Layer 1`, `Null 1`) automatically.
-  - **Safe Zones:** Draws red warning boxes over the TikTok / Reels / YouTube button areas so you never hide text behind the Like button!
-  - **Flip Aspect (`16:9` / `9:16` / `1:1` / `4:5`):** Converts widescreen YouTube videos into vertical Reels/Shorts in 1 click.
-  - **Fix My Comp (Health Check):** Scans for clipped loud audio (`> 0 dB`), missing edges after camera shake (`black corners`), and draft warnings -> fixes them all in 1 click!
-- **Simple Mode: ON vs Mode: Pro:**
-  - **Simple Mode (Default):** Shows only the 3–5 easiest sliders, translates technical words into kid language, and hides scary TV color meters.
-  - **Pro Mode:** Reveals every advanced slider plus **Pro Color Meters** (Luma Waveform, RGB Parade, Skin-Tone Vectorscope).
-- **Shortcut Wheel (Press `O`):** Pops up a round pie menu of your favorite shortcuts under your mouse.
-- **Load 57 Effects (`Turn On FX`):** Turns on all `57` built-in `.wasm` visual filters (fire, glow, bokeh, film LUTs).
-- **Extra Tools (`Modules`):** Opens 6 optional superpowers that stay **OFF** by default so your workspace stays clean!
-
----
-
-## The 6 Extra Power Tools (`Extra Tools / Modules`)
-
-1. **Time-Magic Effects (`ABI-2`, Canary `v0.26+` only):** Looks at the frame *before* and *after* for real motion blur, video noise cleaning, motion-vector datamoshing, and echo trails.
-2. **Offline AI Video Helpers (`AI Sidecar`):** Cuts dead silences + generates English/Hindi/Hinglish captions (`Whisper`), pulls 3D depth for Rack Focus & Text-Behind-Person (`Video Depth Anything`), refines hair cutouts (`MatAnyone`), isolates drums for beat-syncing (`Demucs`), and builds 2x/4x slow-mo (`RIFE`). Runs offline in temporary workers that free 100% RAM/VRAM on exit.
-3. **3D Objects, Gravity Physics & Cartoon Rigger:** Drop real spinning `.glb` 3D objects, bounce logos/words with real gravity (`Matter.js`), or rig 2D character sprites to blink, bounce hair, and lip-sync to speech.
-4. **Visual Effect Mixer & Fast Scene Builder (`Node Graph`):** Wire effects together like Lego pipes, create big Macro sliders, share `.ecpack` zips, or build huge 200+ caption scenes instantly.
-5. **Plain-English AI Helper (`MCP Co-Director`):** Type an editing goal in normal English and review a step-by-step plan before running.
-6. **Invent New Effects From Words (`Prompt-to-Effect`):** Type a description to build & verify real zero-import `.wasm` effects (`Mode A`), pure-black VFX fire/smoke/ring overlays (`Mode B`), or 32-bit see-through transparent PNG stickers (`Mode C`).
-
----
-
-## How To Put YOUR Own Photos & Videos Into Any Template
-
-1. Open the **Photos & Video** tab (`Media Board`) -> click **My Local / Pinterest Folder** -> paste your folder path -> click **Load Folder**.
-2. Click **Pin** on any picture you want to use (or go back to **Looks & Templates** and click **Fill All Template Slots from Moodboard** right below the sliders!).
-3. If editing inside EffectCraft without the browser: click **Edit / Sliders** (`Customize`) in the small panel -> paste any file path into `Card Media Slot A / B / C` (quotes like `"E:\pic.jpg"` work fine too!).
+  - **Draft Mode:** Pauses heavy glows/blurs while editing; turn OFF before export.
+  - **Tidy Timeline:** Color-codes and sorts messy layers automatically.
+  - **Safe Zones:** Draws red UI danger guides for Reels / TikTok / YouTube / Square.
+  - **Flip Aspect (`16:9` / `9:16` / `1:1` / `4:5`):** Converts landscape <-> vertical comps in 1 click.
+  - **Fix My Comp (Health Check):** Scans for clipped loud audio, black edges, and active draft mode -> fixes them all in 1 click.
+- **Shortcut Wheel (Press `O`):** Radial quick-action pie menu under your cursor.
+- **Load `68` Effects (`Turn On FX`):** Activates all `68` ABI-1 `.wasm` shaders (`72` total with `4` Canary ABI-2 shaders).
+- **Extra Tools (`6` Opt-In Modules — Stay `OFF` Until Needed):**
+  1. **Time-Magic Effects (`ABI-2`, Canary `v0.26+`):** Multi-frame optical-flow motion blur, temporal denoise, real datamosh, and echo trails.
+  2. **Offline AI Video Helpers (`AI Sidecar` — `8` Local Models):** Whisper EN/HI/Hinglish Captions & Silence Cutter, Video Depth Anything, Robust Video Matting, HTDemucs Drums Stem, RIFE Slow-Mo, **Light-A-Video Temporal Relighting**, **ProPainter Wire/Object Clean-Plate Eraser**, and **SeedVR2 Diffusion 4K Upscaler**. Every worker exits immediately after completion (`100%` VRAM freed).
+  3. **3D Objects, Gravity Physics & Cartoon Rigger:** Spinning `.glb` 3D Stage, `Matter.js` 2D gravity physics baker, and 2D character/lip-sync auto-rigger.
+  4. **Visual Effect Mixer & Fast Scene Builder (`Node Graph`):** Wire shaders visually, bundle `.ecpack` zips, or build 200+ layer comps cleanly.
+  5. **Plain-English AI Helper (`MCP Co-Director`):** Converts plain English goals into reviewable edit checklists.
+  6. **Invent New Effects From Words (`Prompt-to-Effect` — `7` Local Models):** Build verified custom `.wasm` filters, black-bg VFX overlays, and transparent 32-bit RGBA PNG stickers offline.
 
 ---
 
@@ -83,10 +78,9 @@ You do NOT need to know fancy words to make crazy good videos. Everything works 
 - **Layer:** A clear plastic sheet stacked on top of other sheets like pancakes (top pancake covers bottom pancakes!).
 - **Playhead / CTI:** The tall blue vertical needle showing what exact second on the timeline you are looking at.
 - **Keyframe:** Animation dot (`At 1s be tiny -> at 2s be huge`).
+- **Cubic-Bezier Curve:** The smooth speed ramp between two animation dots (`fast pop -> soft settle`).
 - **Alpha / Matte:** See-through invisible background (like a cut-out sticker).
-- **Feather:** Soft blurry cotton-ball edge around a cutout.
 - **LUT (3D LUT):** Instant Hollywood movie color paint.
-- **Halation:** Warm red/orange halo glowing softly around bright lamps on real film.
-- **Bokeh:** Soft blurry round background circles behind a face.
-- **Unmult / Screen Blend:** Magic switch that hides pure black backgrounds so ONLY fire, lightning, and glowing sparks stay visible!
+- **ACES Linear:** Cinema color math that keeps explosions, neon lights, and sunny skies from clipping into flat white blobs.
+- **EdgeExtend / Unmult:** Smart edge cleanup that removes dark/green cutout halos or hides pure black backgrounds behind fire & portals.
 - **`.wasm` Plugin:** Ultra-fast built-in visual filter compiled straight to native EffectCraft WebAssembly (`0` internet needed).

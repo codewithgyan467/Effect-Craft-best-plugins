@@ -6,6 +6,7 @@ import { invalidateHostCapabilities } from "../gateway/host-adapter.mjs";
 import { findEffectCraftCli } from "../gateway/host-adapter.mjs";
 import { buildZipBuffer, importEcpackBundle } from "../modules/node-graph/ecpack.mjs";
 import { validatePlan } from "../modules/mcp-director/tools.mjs";
+import { parseSvgToShapes } from "../gateway/svg-parser.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -28,7 +29,7 @@ async function testWasmModules() {
   const allAbi1Files = collectFiles(path.join(ROOT, "dist", "Plug-ins"), ".wasm");
   const coreAbi1Files = allAbi1Files.filter((f) => !path.basename(f).startsWith("ecfx.ai-"));
   const abi2Files = collectFiles(path.join(ROOT, "dist", "Plug-ins-ABI2"), ".wasm");
-  if (coreAbi1Files.length !== 57) throw new Error(`Expected 57 core ABI-1 .wasm, got ${coreAbi1Files.length}`);
+  if (coreAbi1Files.length !== 68) throw new Error(`Expected 68 core ABI-1 .wasm, got ${coreAbi1Files.length}`);
   if (abi2Files.length !== 4) throw new Error(`Expected 4 ABI-2 .wasm, got ${abi2Files.length}`);
 
   const checkAll = [
@@ -109,14 +110,31 @@ function testEs3Files() {
 function testCatalogAndAssets() {
   const coreCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "catalog.json"), "utf8"));
   const abi2Catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "modules", "wasm-abi2", "catalog.module.json"), "utf8"));
-  if (coreCatalog.length !== 283) throw new Error(`Expected 283 core presets, got ${coreCatalog.length}`);
+  if (coreCatalog.length !== 301) throw new Error(`Expected 301 core presets, got ${coreCatalog.length}`);
   if (abi2Catalog.length !== 4) throw new Error(`Expected 4 ABI-2 presets, got ${abi2Catalog.length}`);
 
-  const tplCount = coreCatalog.filter((x) => x.category === "Templates").length;
-  if (tplCount !== 91) throw new Error(`Expected 91 Templates, got ${tplCount}`);
+  const expectedCoreCats = {
+    "Templates": 96,
+    "Motion & Rig": 52,
+    "Trending & VFX": 47,
+    "Cinematography": 37,
+    "Transitions": 28,
+    "Typography": 25,
+    "Creator Styles": 16
+  };
+  for (const [catName, expectedCnt] of Object.entries(expectedCoreCats)) {
+    const gotCnt = coreCatalog.filter((x) => x.category === catName).length;
+    if (gotCnt !== expectedCnt) throw new Error(`Expected ${expectedCnt} ${catName}, got ${gotCnt}`);
+  }
+  const mergedAll = [...coreCatalog, ...abi2Catalog];
+  const canaryVfx = mergedAll.filter((x) => x.category === "Trending & VFX").length;
+  const canaryCine = mergedAll.filter((x) => x.category === "Cinematography").length;
+  if (canaryVfx !== 50 || canaryCine !== 38) {
+    throw new Error(`Expected Canary VFX=50/Cine=38, got VFX=${canaryVfx}, Cine=${canaryCine}`);
+  }
 
   const ids = new Set();
-  for (const item of [...coreCatalog, ...abi2Catalog]) {
+  for (const item of mergedAll) {
     if (!item.id || ids.has(item.id)) throw new Error(`Duplicate or missing preset id: ${item.id}`);
     ids.add(item.id);
     if (!Array.isArray(item.schema)) throw new Error(`Missing schema array for ${item.id}`);
@@ -132,7 +150,13 @@ function testCatalogAndAssets() {
     "cine_portra_400_editorial", "vfx_burning_paper_edge", "vfx_fire_explosion_blast",
     "vfx_lightning_arc_strike", "vfx_smoke_mist_atmosphere", "vfx_particles_weather_pro",
     "vfx_shockwave_beat_drop", "trn_burning_paper_cut", "trn_shatter_glass_cut",
-    "trn_explosion_shockwave_cut"
+    "trn_explosion_shockwave_cut",
+    "roto_ibk_keyer_pro", "roto_edge_extend_pro", "mot_match_cut_align",
+    "cine_aces_linear_master", "cine_imax_65mm_nolan", "cine_lens_optics_match", "cine_condensation_macro",
+    "vfx_sling_portal_ring", "vfx_energy_shield_hex", "vfx_dust_disintegration",
+    "vfx_muzzle_flash_spill", "vfx_heat_haze_shimmer", "trn_dust_ash_dissolve",
+    "tpl_hero_visor_hud", "tpl_nike_kinetic_wall", "tpl_brand_product_hero",
+    "tpl_snack_crunch_burst", "tpl_apple_studio_stage"
   ];
   const byId = new Map(coreCatalog.map((x) => [x.id, x]));
   for (const fid of flagshipNewPresets) {
@@ -147,7 +171,7 @@ function testCatalogAndAssets() {
 
   const sfxDir = path.join(ROOT, "assets", "sfx");
   const sfxManifest = JSON.parse(fs.readFileSync(path.join(sfxDir, "manifest.json"), "utf8"));
-  if (sfxManifest.length !== 71) throw new Error(`Expected 71 SFX assets, got ${sfxManifest.length}`);
+  if (sfxManifest.length !== 77) throw new Error(`Expected 77 SFX assets, got ${sfxManifest.length}`);
   for (const s of sfxManifest) {
     if (!fs.existsSync(path.join(sfxDir, s.file))) throw new Error(`Missing SFX asset: ${s.file}`);
   }
@@ -159,7 +183,10 @@ function testCatalogAndAssets() {
     "tpl_depth_photo_pop", "tpl_physics_word_drop", "tpl_3d_device_hero", "tpl_avatar_commentary",
     "vfx_burning_paper_edge", "vfx_fire_explosion_blast", "vfx_lightning_arc_strike",
     "vfx_particles_weather_pro", "vfx_shockwave_beat_drop", "trn_burning_paper_cut",
-    "trn_shatter_glass_cut", "trn_explosion_shockwave_cut"
+    "trn_shatter_glass_cut", "trn_explosion_shockwave_cut",
+    "vfx_sling_portal_ring", "vfx_energy_shield_hex", "vfx_dust_disintegration",
+    "vfx_muzzle_flash_spill", "trn_dust_ash_dissolve", "cine_condensation_macro",
+    "tpl_brand_product_hero", "tpl_snack_crunch_burst", "tpl_nike_kinetic_wall", "tpl_apple_studio_stage"
   ]) {
     if (!sfxMap.exact?.[fid]) throw new Error(`Missing sfx-map entry for ${fid}`);
   }
@@ -184,6 +211,9 @@ function testCatalogAndAssets() {
   }
 
   const recipes = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "recipes.json"), "utf8"));
+  if ((recipes.recipes || []).length !== 10) {
+    throw new Error(`Expected 10 Edit Recipes, got ${(recipes.recipes || []).length}`);
+  }
   for (const rec of recipes.recipes || []) {
     for (const st of rec.steps || []) {
       for (const pid of st.presets || []) {
@@ -259,7 +289,7 @@ async function testGatewayProfiles() {
     invalidateHostCapabilities();
     srvA = await startServer({ port: 47341 });
     const baseA = "http://127.0.0.1:47341";
-    for (const p of ["/", "/catalog.json", "/api/host/capabilities", "/api/modules", "/api/luts/list"]) {
+    for (const p of ["/", "/catalog.json", "/api/host/capabilities", "/api/modules", "/api/luts/list", "/api/shaders/list"]) {
       const r = await fetch(baseA + p);
       if (r.status !== 200) throw new Error(`v0.10.0 route ${p} returned ${r.status}`);
     }
@@ -267,20 +297,32 @@ async function testGatewayProfiles() {
     const capsA = await fetch(baseA + "/api/host/capabilities").then((r) => r.json());
     const modsA = await fetch(baseA + "/api/modules").then((r) => r.json());
     const lutsA = await fetch(baseA + "/api/luts/list").then((r) => r.json());
+    const shadersA = await fetch(baseA + "/api/shaders/list").then((r) => r.json());
     const htmlA = await fetch(baseA + "/").then((r) => r.text());
     const appJsA = await fetch(baseA + "/app.js").then((r) => r.text());
-    if (catA.length !== 283 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
+    if (catA.length !== 301 || capsA.supportsAbi2 !== false || modsA.modules.some((m) => m.active)) {
       throw new Error(`v0.10.0 baseline mismatch: cat=${catA.length}`);
     }
     if (!lutsA.ok || (lutsA.items || []).length !== 8) {
       throw new Error("Expected 8 .cube LUTs from /api/luts/list");
     }
-    if (!htmlA.includes('id="recentStrip"') || !htmlA.includes('id="scopesBox"') || !appJsA.includes("ec_studio_favorites_v1") || !appJsA.includes("ec_studio_recent_v1") || !appJsA.includes("favFilterChip")) {
-      throw new Error("Favorites / Recently Used / Live Video Scopes UI wiring missing in Visual Browser");
+    if (!shadersA.ok || (shadersA.shaders || []).length !== 68) {
+      throw new Error(`Expected 68 ABI-1 shaders from /api/shaders/list, got ${(shadersA.shaders || []).length}`);
+    }
+    if (!htmlA.includes('id="recentStrip"') || !htmlA.includes('id="scopesBox"') || !htmlA.includes('id="tierSwitcher"') || !htmlA.includes('id="spotlightModal"') || !htmlA.includes('id="bezierCard"') || !htmlA.includes('id="svgImportBar"') || !appJsA.includes("ec_studio_tier_v1") || !appJsA.includes("ec_custom_beziers_v1") || !appJsA.includes("favFilterChip")) {
+      throw new Error("Phase 3 UI wiring (3-Tier Switcher / Spotlight / Bezier / SVG / Favorites / Scopes) missing in Visual Browser");
+    }
+    // Validate SVG parser unit behavior + invalid coordinate/SVG rejection on gateway routes
+    const parsedSvg = parseSvgToShapes('<svg viewBox="0 0 100 100"><g transform="translate(5,5)" fill="#FF0000"><rect x="0" y="0" width="40" height="20"/><circle cx="50" cy="50" r="10"/><path d="M0 0 L20 20 Z"/></g></svg>', { targetSizePx: 400 });
+    if (parsedSvg.shapes.length !== 3) throw new Error("SVG parser failed unit check");
+    const badSvgRes = await fetch(baseA + "/api/tools/import-svg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ svgText: "not-svg" }) });
+    const badBzRes = await fetch(baseA + "/api/rhythm/apply-bezier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ x1: "NaN" }) });
+    if (badSvgRes.status !== 400 || badBzRes.status !== 400) {
+      throw new Error(`Expected 400 validation on invalid SVG/Bezier inputs (${badSvgRes.status}, ${badBzRes.status})`);
     }
     const jsxHub = fs.readFileSync(path.join(ROOT, "dist", "Scripts", "ScriptUI Panels", "EffectCraft Studio Hub.jsx"), "utf8");
-    if (!jsxHub.includes("loadPanelFavorites") || !jsxHub.includes('"Favorites"')) {
-      throw new Error("Favorites UI wiring missing in ScriptUI Hub panel");
+    if (!jsxHub.includes("loadPanelFavorites") || !jsxHub.includes('"Favorites"') || !jsxHub.includes("applyBezier") || !jsxHub.includes("importSvgShapes")) {
+      throw new Error("Favorites / Bezier / SVG helpers missing in ScriptUI Hub panel");
     }
     srvA.close();
     srvA = null;
@@ -306,8 +348,14 @@ async function testGatewayProfiles() {
     }
     const catB = await fetch(baseB + "/catalog.json").then((r) => r.json());
     const modsB = await fetch(baseB + "/api/modules").then((r) => r.json());
-    if (catB.length !== 287 || modsB.modules.filter((m) => m.active).length !== 6) {
-      throw new Error(`v0.26.0 profile mismatch: cat=${catB.length}, active=${modsB.modules.filter((m) => m.active).length}`);
+    const shadersB = await fetch(baseB + "/api/shaders/list").then((r) => r.json());
+    if (catB.length !== 305 || modsB.modules.filter((m) => m.active).length !== 6 || (shadersB.shaders || []).length !== 72) {
+      throw new Error(`v0.26.0 profile mismatch: cat=${catB.length}, active=${modsB.modules.filter((m) => m.active).length}, shaders=${(shadersB.shaders || []).length}`);
+    }
+    const aiSideModels = await fetch(baseB + "/api/modules/ai-sidecar/models").then((r) => r.json());
+    const aiGenStatus = await fetch(baseB + "/api/modules/ai-generator/status").then((r) => r.json());
+    if ((aiSideModels.models || []).length !== 8 || (aiGenStatus.models || []).length !== 7) {
+      throw new Error(`Expected 8 ai-sidecar + 7 ai-generator models, got ${(aiSideModels.models || []).length} + ${(aiGenStatus.models || []).length}`);
     }
 
     // AI Generator Mode A (Compile + Verify) + Mode B/C Dry-Run Worker tests
@@ -341,20 +389,27 @@ async function testGatewayProfiles() {
       if (prevRes.status !== 200) throw new Error(`AI Generator ${modeSpec.mode} preview failed`);
     }
 
-    // AI Worker dry-run test
-    const aiStart = await fetch(baseB + "/api/modules/ai-sidecar/jobs/start", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pipeline: "whisper", dryRun: true, params: { language: "hinglish" } })
-    }).then((r) => r.json());
-    let aiDone = aiStart.job;
-    for (let i = 0; i < 40; i++) {
-      await new Promise((r) => setTimeout(r, 100));
-      aiDone = (await fetch(`${baseB}/api/modules/ai-sidecar/jobs?id=${encodeURIComponent(aiDone.id)}`).then((r) => r.json())).job;
-      if (aiDone.status === "completed" || aiDone.status === "failed") break;
-    }
-    if (aiDone.status !== "completed" || aiDone.exitCode !== 0 || !aiDone.vramReleased) {
-      throw new Error("AI worker dry-run did not complete cleanly");
+    // AI Worker dry-run tests (covering Whisper + new Phase 4 pipelines)
+    for (const sidePipe of [
+      { pipeline: "whisper", params: { language: "hinglish" } },
+      { pipeline: "light_relight", params: { lightDir: "Left Key", intensityPct: 78 } },
+      { pipeline: "clean_plate", params: { targetObject: "Boom Mic" } },
+      { pipeline: "upscale_4k", params: { scaleFactor: 4 } }
+    ]) {
+      const aiStart = await fetch(baseB + "/api/modules/ai-sidecar/jobs/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...sidePipe, dryRun: true })
+      }).then((r) => r.json());
+      let aiDone = aiStart.job;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        aiDone = (await fetch(`${baseB}/api/modules/ai-sidecar/jobs?id=${encodeURIComponent(aiDone.id)}`).then((r) => r.json())).job;
+        if (aiDone.status === "completed" || aiDone.status === "failed") break;
+      }
+      if (aiDone.status !== "completed" || aiDone.exitCode !== 0 || !aiDone.vramReleased) {
+        throw new Error(`AI worker dry-run (${sidePipe.pipeline}) did not complete cleanly`);
+      }
     }
 
     // Node Graph .ecpack + .ecproj test
@@ -410,7 +465,7 @@ async function testGatewayProfiles() {
     }).then((r) => r.json());
     if (!dirPlan.ok || dirPlan.steps.length < 3) throw new Error("Director dry-run planner failed");
 
-    return `v0.10.0 (283 presets / 91 Templates, 0 active) & v0.26.0 (287 presets, 6 active), AI Sidecar + AI Generator Mode A/B/C verified, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
+    return `v0.10.0 (301 presets / 96 Templates, 68 shaders, 0 active) & v0.26.0 (305 presets, 72 shaders, 6 active), 8 AI Sidecar + 7 AI Generator models verified, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
   } finally {
     if (srvA) srvA.close();
     if (srvB) srvB.close();

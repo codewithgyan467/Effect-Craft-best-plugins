@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.greenscreen-matte",
+  "name": "Instant Chroma Isolation & Green Screen Backdrop",
+  "category": "VFX",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Dual-mode utility: place any isolated alpha cutout cleanly onto pure #00FF00 chroma green, or cleanly key out green/blue screens with auto despill.",
+  "params": [
+    {"id": "mode", "name": "Mode", "type": "popup", "options": ["Place on #00FF00 Green", "Key Out Green", "Key Out Blue"], "default": 0},
+    {"id": "choke_px", "name": "Edge Choke px", "type": "slider", "default": 0, "min": -12, "max": 12, "decimals": 1},
+    {"id": "softness", "name": "Edge Softness", "type": "slider", "default": 1.5, "min": 0, "max": 12, "decimals": 1},
+    {"id": "spill_suppress", "name": "Spill Suppress %", "type": "slider", "default": 85, "min": 0, "max": 100, "decimals": 1},
+    {"id": "bg_override", "name": "Bg Color Override", "type": "color", "default": [0.0, 1.0, 0.0, 1.0]},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

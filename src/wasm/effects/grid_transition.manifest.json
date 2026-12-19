@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "ecfx.grid-transition",
+  "name": "Multi-Tile Grid Flip, Zoom & Shuffle Transition",
+  "category": "Transition",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Subdivides the frame into staggered NxM tiles with Flip, Zoom, Slide, or Spiral animation and optional #00FF00 greenscreen backdrop.",
+  "params": [
+    {"id": "progress", "name": "Progress %", "type": "slider", "default": 48, "min": 0, "max": 100, "decimals": 1},
+    {"id": "cols", "name": "Columns", "type": "slider", "default": 4, "min": 2, "max": 8, "decimals": 0},
+    {"id": "rows", "name": "Rows", "type": "slider", "default": 4, "min": 2, "max": 8, "decimals": 0},
+    {"id": "pattern", "name": "Grid Pattern", "type": "popup", "options": ["Flip", "Zoom", "Slide", "Spiral"], "default": 0},
+    {"id": "stagger", "name": "Stagger Pattern", "type": "popup", "options": ["Diagonal", "Center", "Random"], "default": 0},
+    {"id": "gap_px", "name": "Tile Gap px", "type": "slider", "default": 3, "min": 0, "max": 24, "decimals": 1},
+    {"id": "bg_output", "name": "Bg Output", "type": "popup", "options": ["Transparent", "Green Screen #00FF00", "Black"], "default": 0},
+    {"id": "seed", "name": "Random Seed", "type": "slider", "default": 42, "min": 1, "max": 999, "decimals": 0}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "ecfx.liquid-morph",
+  "name": "Gooey Metaball & Liquid Shape Morph",
+  "category": "Distort",
+  "version": "1.0.0",
+  "author": "EffectCraft Studio Suite",
+  "description": "Optical alpha-threshold metaball smoothing and liquid tension warp for gooey logo, badge, and vector shape morphs.",
+  "params": [
+    {"id": "smoothness", "name": "Morph Smoothness", "type": "slider", "default": 12, "min": 0, "max": 48, "decimals": 1},
+    {"id": "threshold", "name": "Alpha Threshold %", "type": "slider", "default": 48, "min": 5, "max": 95, "decimals": 1},
+    {"id": "crispness", "name": "Edge Crispness %", "type": "slider", "default": 82, "min": 0, "max": 100, "decimals": 1},
+    {"id": "wobble", "name": "Liquid Wobble", "type": "slider", "default": 18, "min": 0, "max": 100, "decimals": 1},
+    {"id": "chroma_rim", "name": "Chroma Rim %", "type": "slider", "default": 24, "min": 0, "max": 100, "decimals": 1},
+    {"id": "mix", "name": "Mix", "type": "slider", "default": 100, "min": 0, "max": 100, "decimals": 1}
+  ]
+}

@@ -372,6 +372,19 @@
       ],
       action: { label: "Open Extra Tools List", clickId: "modulesBtn" }
     },
+    {
+      group: "modules",
+      badge: "Module 8",
+      title: "Link-to-Template Studio (Reverse-Engineer Any Edit) — Extra Tools",
+      likeIm4: "Paste a cool video link to copy its timing, colors, and layout into empty slots for YOUR own clips!",
+      usedFor: "Turning viral Reels, Shorts, or local clips into reusable .ecproj/.ecpack templates with zero copyrighted footage kept.",
+      steps: [
+        "1. Click 'Extra Tools' -> Enable 'Link-to-Template Studio'.",
+        "2. Open 'Link -> Template' tab -> paste a YouTube/IG/TikTok/Pinterest link (or local clip) -> click 'Analyze Link -> Blueprint'.",
+        "3. Tweak slot layouts, text, transitions & sounds -> click 'Build Directly in EffectCraft' or 'Export .ecproj Template'!"
+      ],
+      action: { label: "Open Extra Tools List", clickId: "modulesBtn" }
+    },
 
     // === 5. SCARY EDITOR WORDS TRANSLATED LIKE A CAVEMAN ===
     {
@@ -655,6 +668,11 @@
         summary: "Renders a custom speed-graph transition wipe over transparent alpha or pure #00FF00 green screen!",
         usedFor: "Saving reusable custom graph transitions you can drop into any editor (CapCut, Premiere, Resolve).",
         tip: "Open Beats & Speed -> Pro Graph Editor to copy/paste 20+ curves or launch this in 1 click!"
+      },
+      link_to_template_guide: {
+        summary: "Paste a cool video link to copy its timing, colors, and layout into empty slots for your own clips!",
+        usedFor: "Learning pacing from viral Reels/Shorts without stealing copyrighted video or music.",
+        tip: "Turn ON 'Link-to-Template Studio' inside Extra Tools — original reference footage is deleted automatically!"
       }
     };
 

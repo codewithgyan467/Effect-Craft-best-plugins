@@ -66,7 +66,7 @@ Pick your comfort level in the top bar anytime (saved automatically):
   - **Fix My Comp (Health Check):** Scans for clipped loud audio, black edges, and active draft mode -> fixes them all in 1 click.
 - **Shortcut Wheel (Press `O`):** Radial quick-action pie menu under your cursor.
 - **Load `71` Effects (`Turn On FX`):** Activates all `71` ABI-1 `.wasm` shaders (`75` total with `4` Canary ABI-2 shaders).
-- **Extra Tools (`7` Opt-In Modules — Stay `OFF` Until Needed):**
+- **Extra Tools (`8` Opt-In Modules — Stay `OFF` Until Needed):**
   1. **Time-Magic Effects (`ABI-2`, Canary `v0.26+`):** Multi-frame optical-flow motion blur, temporal denoise, real datamosh, and echo trails.
   2. **Offline AI Video Helpers (`AI Sidecar` — `8` Local Models):** Whisper EN/HI/Hinglish Captions & Silence Cutter, Video Depth Anything, Robust Video Matting, HTDemucs Drums Stem, RIFE Slow-Mo, **Light-A-Video Temporal Relighting**, **ProPainter Wire/Object Clean-Plate Eraser**, and **SeedVR2 Diffusion 4K Upscaler**. Every worker exits immediately after completion (`100%` VRAM freed).
   3. **3D Objects, Gravity Physics & Cartoon Rigger:** Spinning `.glb` 3D Stage, `Matter.js` 2D gravity physics baker, and 2D character/lip-sync auto-rigger.
@@ -74,6 +74,7 @@ Pick your comfort level in the top bar anytime (saved automatically):
   5. **Plain-English AI Helper (`MCP Co-Director`):** Converts plain English goals into reviewable edit checklists.
   6. **Invent New Effects From Words (`Prompt-to-Effect` — `7` Local Models):** Build verified custom `.wasm` filters, black-bg VFX overlays, and transparent 32-bit RGBA PNG stickers offline.
   7. **Local Media Downloader (`yt-dlp` / `gallery-dl`):** Opt-in local downloader saving user-requested URLs strictly into gitignored `assets/downloads/` using safe `shell: false` subprocesses with SSRF & metacharacter protection.
+  8. **Link-to-Template Studio (`video-to-template`):** Paste a cool video link to copy its timing, colors, and layout into empty placeholder slots for your own clips — strips original footage/audio automatically, supports `TransNetV2`/`PySceneDetect`/`FFmpeg scdet` + optional local Ollama VLMs (`Qwen3-VL`, `Gemma 4`, `SmolVLM2`), and exports `.ecproj`, `.ecpack`, or builds directly in your active comp!
 
 ---
 

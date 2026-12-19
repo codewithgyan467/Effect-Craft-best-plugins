@@ -2100,5 +2100,53 @@ body {
   clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
 }
 
+.l2t-top-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+}
+.l2t-adv-pad {
+  padding: 10px;
+}
+.l2t-palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.l2t-swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--text);
+}
+.l2t-swatch-chip canvas {
+  border-radius: 4px;
+  display: block;
+}
+.l2t-shots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.l2t-shot-card {
+  padding: 10px;
+}
+.l2t-card-fields {
+  margin-top: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 960px) {
+  .l2t-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 

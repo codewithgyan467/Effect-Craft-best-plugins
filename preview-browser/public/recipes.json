@@ -160,6 +160,19 @@
         { "title": "3. Clean Whip Cut", "presets": ["trn_whip_zoom"] },
         { "title": "4. Matched SFX", "sfxFiles": ["sfx_brand_fizz_pour.wav", "sfx_brand_crunch_hit.wav", "sfx_whoosh_fast.wav", "sfx_chime_success.wav"] }
       ]
+    },
+    {
+      "id": "recipe_infographics_explainer",
+      "name": "Infographics & Data Explainer (MotionVibe Style)",
+      "vibe": "768 Combos · Charts · Maps · Shape Morph · Glass Deck",
+      "description": "Clean-room parametric charts, radial gauges, world map routes, funnels, SWOT boards, vector shape morphs, grid flips & glossy 3D glass card decks.",
+      "brandKit": { "font": "Inter", "primaryColor": "#38BDF8", "accentColor": "#FACC15" },
+      "steps": [
+        { "title": "1. Charts & Data Visuals", "presets": ["tpl_info_pie_donut", "tpl_info_line_area_graph", "tpl_info_stacked_bars", "tpl_info_radial_gauge", "tpl_info_world_map_pins", "tpl_info_mega_counter_grid"] },
+        { "title": "2. Strategy & Flow", "presets": ["tpl_info_funnel_chart", "tpl_info_pyramid_hierarchy", "tpl_info_pictogram_array", "tpl_info_process_flowchart", "tpl_info_swot_matrix", "tpl_info_comparison_scale"] },
+        { "title": "3. Morph, Grid & Deck", "presets": ["mot_shape_morph_vector", "trn_grid_tile_flip", "tpl_carousel_liquid_glass_deck"] },
+        { "title": "4. Matched SFX", "sfxFiles": ["sfx_ui_pop.wav", "sfx_tech_money_counter.wav", "sfx_chime_success.wav", "sfx_vfx_map_flight.wav", "sfx_whoosh_fast.wav"] }
+      ]
     }
   ]
 }

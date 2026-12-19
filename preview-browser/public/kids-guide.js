@@ -1,7 +1,7 @@
 /* EffectCraft Studio — Plain-English ("Teach Like I'm 4") Guide & Preset Translator */
 (function () {
   window.KIDS_CATEGORY_NOTES = {
-    "All": "All 301+ video tricks (305 on Canary) in one place. Use Search or Ctrl+Space Spotlight to jump anywhere fast.",
+    "All": "All 339+ video tricks (343 on Canary) in one place. Use Search or Ctrl+Space Spotlight to jump anywhere fast.",
     "Templates": "Ready-made mini scenes! Drops titles, cards, phone pop-ups, newspapers, or 3D photo wheels onto your video in 1 click.",
     "Creator Styles": "Famous YouTuber & TikTok looks in 1 click (glow, colors, shake, texture, vibe).",
     "Typography": "Big moving words for your screen — popping, bouncing, sliding, counting up, or highlighting.",
@@ -635,6 +635,26 @@
         summary: "Stacks glossy 3D tilted glass cards sliding smoothly across the screen with optional clear background!",
         usedFor: "Luxury product decks, app screens, portfolio reels, and transparent overlay intros.",
         tip: "Turn ON Transparent Background to save it with see-through alpha!"
+      },
+      tpl_info_pie_donut: {
+        summary: "Builds an animated Pie or Donut chart with legend and center KPI straight from simple Label:Value text!",
+        usedFor: "Revenue splits, traffic sources, audience surveys, and business explainers.",
+        tip: "Open the Infographics tab to mix 12 charts x 8 themes x 8 animations = 768 combos!"
+      },
+      tpl_info_line_area_graph: {
+        summary: "Draws a smooth rising growth curve with glowing milestone dots and soft area fill!",
+        usedFor: "Subscriber milestones, stock growth, retention charts, and YouTube finance videos.",
+        tip: "Pair 'Warm Paper' theme with 'Draw Trim' animation for a clean Vox editorial look!"
+      },
+      tpl_info_world_map_pins: {
+        summary: "Drops pulsing pins and flying curved arcs across a minimalist world map!",
+        usedFor: "Travel vlogs, global company expansion, flight routes, and documentary geopolitics.",
+        tip: "Type cities like NYC|LONDON|DUBAI|TOKYO separated by | bars!"
+      },
+      trn_graph_greenscreen_wipe: {
+        summary: "Renders a custom speed-graph transition wipe over transparent alpha or pure #00FF00 green screen!",
+        usedFor: "Saving reusable custom graph transitions you can drop into any editor (CapCut, Premiere, Resolve).",
+        tip: "Open Beats & Speed -> Pro Graph Editor to copy/paste 20+ curves or launch this in 1 click!"
       }
     };
 

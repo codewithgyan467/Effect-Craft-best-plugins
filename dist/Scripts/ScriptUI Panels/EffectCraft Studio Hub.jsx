@@ -924,9 +924,9 @@
       fHint(fSel("theme", "Color Theme", "Editorial Dark", INFO_THEME_LIST, "Colors"), true, "Switch between 8 calibrated editorial color themes."),
       fHint(fSel("animStyle", "Animation Style", "Smooth Ease", INFO_ANIM_LIST, "Layout & Motion"), true, "Pick how bars, slices, pins, and text animate in."),
       fHint(fColor("accentColor", "Accent Color", "#FACC15"), true, "Highlight color for peak values and key markers."),
-      fText("subtitle", "Subtitle / Source", "2026 Verified Data"),
-      fColor("primaryColor", "Primary Color", "#38BDF8"),
-      fNum("animSpeed", "Animation Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion")
+      fHint(fText("subtitle", "Subtitle / Source", "2026 Verified Data"), false, "Small caption or source note below the main title."),
+      fHint(fColor("primaryColor", "Primary Color", "#38BDF8"), false, "Main chart stroke, fill, or card border color."),
+      fHint(fNum("animSpeed", "Animation Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Controls how fast the chart animates into view.")
     ];
     if (extra) {
       for (var i = 0; i < extra.length; i++) arr.push(extra[i]);
@@ -19315,8 +19315,8 @@
         proTip: "Mix 12 Infographic engines x 8 Themes x 8 Animations in the Infographics tab for 768 instant combinations!"
       },
       schema: makeInfoSchema("TRAFFIC BREAKDOWN", "Slices (Name:Value|...)", "YouTube:44|Reels:32|TikTok:16|Other:8", [
-        fSel("chartMode", "Chart Shape", "Donut", ["Donut", "Solid Pie"], "Layout & Motion"),
-        fText("centerKpi", "Center KPI Label", "100%")
+        fHint(fSel("chartMode", "Chart Shape", "Donut", ["Donut", "Solid Pie"], "Layout & Motion"), false, "Switch between hollow Donut ring or full Pie circle."),
+        fHint(fText("centerKpi", "Center KPI Label", "100%"), false, "Short stat displayed inside the center of a Donut chart.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
@@ -19369,7 +19369,7 @@
         proTip: "Use 'Snappy Whip' or 'Draw Trim' animation with Forest Finance theme for crisp business explainers."
       },
       schema: makeInfoSchema("REVENUE GROWTH", "Points (Label:Value|...)", "Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95", [
-        fBool("showArea", "Show Area Fill", true, "Effects & Polish")
+        fHint(fBool("showArea", "Show Area Fill", true, "Effects & Polish"), false, "Toggles the translucent shaded fill under the line curve.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
@@ -19429,7 +19429,7 @@
         proTip: "Switch Theme to 'Warm Paper' for Vox/Johnny Harris editorial charts."
       },
       schema: makeInfoSchema("QUARTERLY PERFORMANCE", "Bars (Label:Value|...)", "Q1:38|Q2:54|Q3:68|Q4:92", [
-        fSel("orientation", "Orientation", "Vertical", ["Vertical", "Horizontal"], "Layout & Motion")
+        fHint(fSel("orientation", "Orientation", "Vertical", ["Vertical", "Horizontal"], "Layout & Motion"), false, "Display bars standing vertically or extending horizontally.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
@@ -19496,7 +19496,7 @@
         proTip: "Pair with 'Apple Keynote' or 'Neon Cyber' themes for slick tech review scorecards!"
       },
       schema: makeInfoSchema("PERFORMANCE SCORE", "Value (Label:Percent)", "Score:84", [
-        fSel("dialSpan", "Dial Arc", "270 Dial", ["Semi-Circle", "270 Dial"], "Layout & Motion")
+        fHint(fSel("dialSpan", "Dial Arc", "270 Dial", ["Semi-Circle", "270 Dial"], "Layout & Motion"), false, "Pick a 180-degree semi-circle or wider 270-degree gauge arc.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
@@ -19671,7 +19671,7 @@
         proTip: "Pictograms hold retention way better than raw tables when quoting survey statistics!"
       },
       schema: makeInfoSchema("SURVEY RESULT", "Ratio (Label:Count)", "Active:7", [
-        fSel("gridTotal", "Total Icons", "10 Icons", ["10 Icons", "20 Icons"], "Layout & Motion")
+        fHint(fSel("gridTotal", "Total Icons", "10 Icons", ["10 Icons", "20 Icons"], "Layout & Motion"), false, "Choose between a 10-icon or 20-icon ratio grid.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
@@ -19798,8 +19798,8 @@
         proTip: "Flip to 'Neon Cyber' for tech versus comparisons and PC hardware benchmarks!"
       },
       schema: makeInfoSchema("HEAD-TO-HEAD", "Metrics (Label:LeftVal|...)", "Speed:86|Battery:74|Camera:92|Price:64", [
-        fText("sideALabel", "Left Side Name", "MODEL A"),
-        fText("sideBLabel", "Right Side Name", "MODEL B")
+        fHint(fText("sideALabel", "Left Side Name", "MODEL A"), false, "Label for the left side of the head-to-head comparison."),
+        fHint(fText("sideBLabel", "Right Side Name", "MODEL B"), false, "Label for the right side of the head-to-head comparison.")
       ]),
       apply: function () {
         var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;

@@ -20,15 +20,17 @@ Pick your comfort level in the top bar anytime (saved automatically):
 
 ---
 
-## Every Top Tab ("The 10 Rooms") Explained Simply
+## Every Top Tab ("The 12 Rooms") Explained Simply
 
 | Tab Name | What It Does (Like You're 4) | When To Use It / How To Use |
 | :--- | :--- | :--- |
 | **? Start Here** | Your searchable friendly teacher inside the app. | Stuck on a button or scary word? Type any word (`glow`, `spotlight`, `svg`, `sound`) -> read 1-2-3 steps -> click **Take Me There**. |
-| **Looks & Templates** | The main toy shelf with **301** Core (**305** Canary) effects, Hollywood VFX, global brand ads, typography, camera shakes & transitions. | Click a category -> drag the **Before / After** wiper line -> click **Sneak Peek (Safe)** or **Put On My Video**. |
-| **Starter Kits** | **10** guided "Happy Meal" Edit Recipes (including **Hollywood Cinema & Marvel VFX** and **Global Commercial Brand Packs**) + 1-click 10s Sandboxes! | Beginners: click any **Starter Sandbox** to auto-build a practice project, or follow an **Edit Recipe** from Step 1 to Step 4. |
-| **Beats & Speed** | Finds every drum BOOM in music, offers 1-click smooth motion cards, AND includes a visual **Interactive Cubic-Bezier Curve Editor**! | Drop an MP3/WAV -> click **Push Beat Markers** -> click **Snap Cuts to Beats** -> click **Apple Smooth**, or drag Bezier P1/P2 dots and click **Apply Bezier Curve**. |
-| **Camera & Cutout** | Silky-smooth 3D cameras + Magic Scissors to cut people out with **zero** green screen + **Match-Cut Onion-Skin Aligner** (`Motion & Rig`)! | Click **2 Screens (Cam + Top)** to watch from above -> click **Create Smooth Camera**. To cut a person out: click **1. Grab Frame** -> tap the person -> click **3. Cut Out Subject**! |
+| **Looks & Templates** | The main toy shelf with **339** Core (**343** Canary) effects, Hollywood VFX, global brand ads, typography, camera shakes & transitions. | Click a category -> drag the **Before / After** wiper line -> click **Sneak Peek (Safe)** or **Put On My Video**. |
+| **Infographics** | **768** instant chart combos (`12` chart engines x `8` color themes x `8` animations)! | Pick a chart (Pie, Line, Bars, Gauge, Map, Funnel, SWOT, KPI Grid), paste `Label:Value` pairs, preview live SVG -> click **Build Infographic in EffectCraft**. |
+| **Grid Studio** | Interactive `2x2` to `6x6` grid walls & `2/3/4`/diagonal split screens! | Choose layout + columns/rows + gap px, auto-fill from Moodboard or pinned clips -> click **Build Grid / Split Screen**. |
+| **Starter Kits** | **11** guided "Happy Meal" Edit Recipes (including **Infographics & Data Explainer**, **Hollywood Cinema & Marvel VFX**, and **Global Commercial Brand Packs**) + 1-click 10s Sandboxes! | Beginners: click any **Starter Sandbox** to auto-build a practice project, or follow an **Edit Recipe** from Step 1 to Step 4. |
+| **Beats & Speed** | Finds every drum BOOM in music, offers 1-click smooth motion cards, **Pro Graph Editor (`20+` curves, Speed/Value, Copy/Paste, Greenscreen Transition)**, AND **Offline Silence Remover**! | Drop an MP3/WAV -> push beat markers, edit curves, OR scan dead pauses in red and click **Cut & Close Gaps**. |
+| **Camera & Cutout** | Silky-smooth 3D cameras + Magic Scissors + **Quick Background Remover** (`AI Cutout`, `Green/Blue Key`, `Put Subject on #00FF00 Green`)! | Click **2 Screens (Cam + Top)** to inspect depth, or grab a frame and click **Cut Out Subject** / **Put Subject on #00FF00 Green**. |
 | **Sound Effects** | **77 free sounds** (camera clicks, whooshes, carbonation fizz, crunch pops, portals, booms, paper rips, meme & Hindi/Desi sounds). | Put the blue timeline needle where you want a sound -> click **Play** to preview -> click **Drop Sound at Playhead**. Zero copyright strikes! |
 | **Auto Captions** | Paste what you spoke -> drops big bouncing Hormozi-style words onto your video! | Paste words (or upload `.srt`), choose **2 words per card**, pick highlight color -> click **Build Timed Captions at Playhead**. |
 | **Save Video** | Turns your project into a finished MP4/MOV/GIF without confusing codec numbers! | Click **Clean Up & Prepare** first (turns off Draft lag mode & hides red phone borders), then click **Export Vertical MP4** or **Export YouTube MP4**. |
@@ -37,15 +39,15 @@ Pick your comfort level in the top bar anytime (saved automatically):
 
 ---
 
-## Every Effect Category (`301` Core / `305` Canary)
+## Every Effect Category (`339` Core / `343` Canary)
 
-1. **Templates (`96`):** Complete mini scenes! Documentary cards (`Wikipedia`, `Redacted File`, `Case File`, `Money Odometer`), viral social cards (`Reddit`, `Tier List`, `Creator ID`, `iMessage`), global agency ads (`Nike Kinetic Wall`, `Coca-Cola/Luxury Packshot`, `Lay's Snack Burst`, `Apple Cyclorama Stage`, `Sci-Fi Visor HUD`), bento grids, and 3D photo wheels.
+1. **Templates (`116`):** Complete mini scenes! **12 Parametric Infographics (`768` combos)**, **Grid Walls & 2/3/4/Diagonal Split Screens**, **3 Upgraded 3D Carousels (`Curved Wall`, `Liquid Glass Deck`, `3D Cube`)**, documentary cards (`Wikipedia`, `Redacted File`, `Case File`, `Money Odometer`), viral social cards, global agency ads (`Nike`, `Coca-Cola`, `Lay's`, `Apple`, `Visor HUD`), bento grids, and 3D photo wheels.
 2. **Creator Styles (`16`):** 1-click famous YouTuber & TikTok looks (warm film glow, punchy contrast, velocity, aesthetic grain).
 3. **Typography (`25`):** Big animated words — popping, bouncing, sliding, highlighting, counting numbers.
-4. **Motion & Rig (`52`):** Makes still pictures bounce with real gravity, align Match-Cuts cleanly with a translucent ghost guide (`Match-Cut Aligner`), pull crisp green-screen edges without halos (`IBK Keyer` + `EdgeExtend`), push 3D Z-depth, or bend 2D limbs.
+4. **Motion & Rig (`64`):** Includes **Vector Shape Morphing**, **Grid Motion Camera**, **6 Reusable 2D/3D Motion Presets**, **Offline Silence Remover Cut**, **Background Remover / `#00FF00` Greenscreen Isolator**, Match-Cut Onion-Skin Aligner, IBK Keyer, EdgeExtend, 3D Z-depth, and 2-bone IK limbs.
 5. **Cinematography (`37` Core / `38` Canary):** Movie color science (`ACES 2.0 Linear Lab`, `65mm IMAX Emulsion`, `Tetrahedral 3D LUTs`, `3-Way Wheels`, `AgX Filmic Density`) + optical lens glass (`Anamorphic Optics`, `Studio Condensation` bottle drops, `Lens Bokeh`, `16mm Film Damage`).
 6. **Trending & VFX (`47` Core / `50` Canary):** Blockbuster special effects! Sparkling energy portals, hexagonal force shields, wind ash disintegration, gunfire flash with interactive room light spill, jet exhaust heat haze, fireballs, lightning bolts, Voronoi glass shatter, rain/sparks, smoke fog, and glitch tears.
-7. **Transitions (`28`):** Connects two video clips right at the blue playhead cut (including **Ash & Ember Dissolve**, burning paper, glass shatter, shockwave, and curved arc whip blur).
+7. **Transitions (`34`):** Connects two video clips right at the blue playhead cut — including **Grid Tile Flip**, **Grid Mosaic Zoom**, **Custom Graph Zoom/Pan/Spin**, **Greenscreen Graph Wipe (`#00FF00`)**, **Ash & Ember Dissolve**, burning paper, glass shatter, shockwave, and curved arc whip blur.
 
 ---
 
@@ -57,18 +59,21 @@ Pick your comfort level in the top bar anytime (saved automatically):
 - **Speed & Fix (Studio Tools):**
   - **Draft Mode:** Pauses heavy glows/blurs while editing; turn OFF before export.
   - **Tidy Timeline:** Color-codes and sorts messy layers automatically.
+  - **Comp Text Editor:** Lists and edits every text layer in the active comp from one panel.
+  - **Cleanup Unused Media:** Removes unused footage items and empty folders cleanly in 1 click.
   - **Safe Zones:** Draws red UI danger guides for Reels / TikTok / YouTube / Square.
   - **Flip Aspect (`16:9` / `9:16` / `1:1` / `4:5`):** Converts landscape <-> vertical comps in 1 click.
   - **Fix My Comp (Health Check):** Scans for clipped loud audio, black edges, and active draft mode -> fixes them all in 1 click.
 - **Shortcut Wheel (Press `O`):** Radial quick-action pie menu under your cursor.
-- **Load `68` Effects (`Turn On FX`):** Activates all `68` ABI-1 `.wasm` shaders (`72` total with `4` Canary ABI-2 shaders).
-- **Extra Tools (`6` Opt-In Modules — Stay `OFF` Until Needed):**
+- **Load `71` Effects (`Turn On FX`):** Activates all `71` ABI-1 `.wasm` shaders (`75` total with `4` Canary ABI-2 shaders).
+- **Extra Tools (`7` Opt-In Modules — Stay `OFF` Until Needed):**
   1. **Time-Magic Effects (`ABI-2`, Canary `v0.26+`):** Multi-frame optical-flow motion blur, temporal denoise, real datamosh, and echo trails.
   2. **Offline AI Video Helpers (`AI Sidecar` — `8` Local Models):** Whisper EN/HI/Hinglish Captions & Silence Cutter, Video Depth Anything, Robust Video Matting, HTDemucs Drums Stem, RIFE Slow-Mo, **Light-A-Video Temporal Relighting**, **ProPainter Wire/Object Clean-Plate Eraser**, and **SeedVR2 Diffusion 4K Upscaler**. Every worker exits immediately after completion (`100%` VRAM freed).
   3. **3D Objects, Gravity Physics & Cartoon Rigger:** Spinning `.glb` 3D Stage, `Matter.js` 2D gravity physics baker, and 2D character/lip-sync auto-rigger.
   4. **Visual Effect Mixer & Fast Scene Builder (`Node Graph`):** Wire shaders visually, bundle `.ecpack` zips, or build 200+ layer comps cleanly.
   5. **Plain-English AI Helper (`MCP Co-Director`):** Converts plain English goals into reviewable edit checklists.
   6. **Invent New Effects From Words (`Prompt-to-Effect` — `7` Local Models):** Build verified custom `.wasm` filters, black-bg VFX overlays, and transparent 32-bit RGBA PNG stickers offline.
+  7. **Local Media Downloader (`yt-dlp` / `gallery-dl`):** Opt-in local downloader saving user-requested URLs strictly into gitignored `assets/downloads/` using safe `shell: false` subprocesses with SSRF & metacharacter protection.
 
 ---
 

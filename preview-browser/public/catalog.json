@@ -33625,14 +33625,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -33642,7 +33648,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "chartMode",
@@ -33653,14 +33662,20 @@
           "Donut",
           "Solid Pie"
         ],
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Switch between hollow Donut ring or full Pie circle.",
+        "simpleLabel": "Chart Shape"
       },
       {
         "key": "centerKpi",
         "label": "Center KPI Label",
         "type": "text",
         "def": "100%",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Short stat displayed inside the center of a Donut chart.",
+        "simpleLabel": "Center KPI Label"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -33761,14 +33776,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -33778,14 +33799,20 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "showArea",
         "label": "Show Area Fill",
         "type": "toggle",
         "def": true,
-        "group": "Effects & Polish"
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Toggles the translucent shaded fill under the line curve.",
+        "simpleLabel": "Show Area Fill"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -33886,14 +33913,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -33903,7 +33936,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "orientation",
@@ -33914,7 +33950,10 @@
           "Vertical",
           "Horizontal"
         ],
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Display bars standing vertically or extending horizontally.",
+        "simpleLabel": "Orientation"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34015,14 +34054,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34032,7 +34077,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "dialSpan",
@@ -34043,7 +34091,10 @@
           "Semi-Circle",
           "270 Dial"
         ],
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Pick a 180-degree semi-circle or wider 270-degree gauge arc.",
+        "simpleLabel": "Dial Arc"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34144,14 +34195,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34161,7 +34218,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34262,14 +34322,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34279,7 +34345,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34380,14 +34449,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34397,7 +34472,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34498,14 +34576,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34515,7 +34599,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "gridTotal",
@@ -34526,7 +34613,10 @@
           "10 Icons",
           "20 Icons"
         ],
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Choose between a 10-icon or 20-icon ratio grid.",
+        "simpleLabel": "Total Icons"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34627,14 +34717,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34644,7 +34740,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34745,14 +34844,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34762,7 +34867,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34863,14 +34971,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -34880,21 +34994,30 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       },
       {
         "key": "sideALabel",
         "label": "Left Side Name",
         "type": "text",
         "def": "MODEL A",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Label for the left side of the head-to-head comparison.",
+        "simpleLabel": "Left Side Name"
       },
       {
         "key": "sideBLabel",
         "label": "Right Side Name",
         "type": "text",
         "def": "MODEL B",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Label for the right side of the head-to-head comparison.",
+        "simpleLabel": "Right Side Name"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",
@@ -34995,14 +35118,20 @@
         "label": "Subtitle / Source",
         "type": "text",
         "def": "2026 Verified Data",
-        "group": "Text & Copy"
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Small caption or source note below the main title.",
+        "simpleLabel": "Subtitle / Source"
       },
       {
         "key": "primaryColor",
         "label": "Primary Color",
         "type": "color",
         "def": "#38BDF8",
-        "group": "Colors"
+        "group": "Colors",
+        "simple": false,
+        "hint": "Main chart stroke, fill, or card border color.",
+        "simpleLabel": "Primary Color"
       },
       {
         "key": "animSpeed",
@@ -35012,7 +35141,10 @@
         "min": 0.4,
         "max": 2.5,
         "step": 0.1,
-        "group": "Layout & Motion"
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Controls how fast the chart animates into view.",
+        "simpleLabel": "Animation Speed"
       }
     ],
     "beforeFrame": "/previews/_baseline.png",

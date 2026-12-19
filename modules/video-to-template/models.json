@@ -1,0 +1,35 @@
+[
+  {
+    "id": "qwen3_vl_8b",
+    "name": "Qwen3-VL (8B / 2B)",
+    "ollamaTag": "qwen3-vl:8b",
+    "altTag": "qwen3-vl:2b",
+    "pullCmd": "ollama pull qwen3-vl:8b",
+    "altPullCmd": "ollama pull qwen3-vl:2b",
+    "vram": "8-12 GB (2B: 4 GB)",
+    "license": "Apache-2.0",
+    "strength": "Best spatial OCR, caption/headline bounding boxes, and typography style detection."
+  },
+  {
+    "id": "gemma4_e4b",
+    "name": "Gemma 4 E4B",
+    "ollamaTag": "gemma4:e4b",
+    "altTag": "gemma4:e2b",
+    "pullCmd": "ollama pull gemma4:e4b",
+    "altPullCmd": "ollama pull gemma4:e2b",
+    "vram": "8 GB",
+    "license": "Apache-2.0",
+    "strength": "Strong multimodal video frame, pacing, and editorial style comprehension."
+  },
+  {
+    "id": "smolvlm2_2b",
+    "name": "SmolVLM2 (2.2B / 500M)",
+    "ollamaTag": "smolvlm2:2.2b",
+    "altTag": "smolvlm2:500m",
+    "pullCmd": "ollama pull smolvlm2:2.2b",
+    "altPullCmd": "ollama pull smolvlm2:500m",
+    "vram": "2-5 GB (Laptop-Friendly)",
+    "license": "Apache-2.0",
+    "strength": "Lightweight fast vision tagging on laptops and modest GPUs."
+  }
+]

@@ -4,9 +4,10 @@ import { execFileSync } from "node:child_process";
 import { startServer } from "../preview-browser/server.mjs";
 import { invalidateHostCapabilities } from "../gateway/host-adapter.mjs";
 import { findEffectCraftCli } from "../gateway/host-adapter.mjs";
-import { buildZipBuffer, importEcpackBundle } from "../modules/node-graph/ecpack.mjs";
+import { buildZipBuffer, importEcpackBundle, readZipBuffer } from "../modules/node-graph/ecpack.mjs";
 import { validatePlan } from "../modules/mcp-director/tools.mjs";
 import { parseSvgToShapes } from "../gateway/svg-parser.mjs";
+import { buildActiveCompJsx } from "../modules/video-to-template/template-compiler.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -102,6 +103,14 @@ function testEs3Files() {
         throw new Error(`Found non-ES3 token inside buildToolJsx template in ${path.basename(modRouter)}`);
       }
     }
+  }
+
+  const l2tJsx = buildActiveCompJsx({
+    meta: { title: "ES3 Smoke", width: 1080, height: 1920, fps: 30, durationSec: 4, bpm: 120, mode: "heuristic" },
+    shots: [{ index: 1, startSec: 0, endSec: 4, motionStyle: "static", layout: "single", sfxInFile: "sfx_whoosh_fast.wav", textOverlays: [{ text: "HI", xPct: 50, yPct: 50, role: "headline" }] }]
+  }, true);
+  if (/\b(const|let)\s+[a-zA-Z_$]|=>/.test(l2tJsx.replace(/"[^"]*"/g, ""))) {
+    throw new Error("Found non-ES3 token in video-to-template buildActiveCompJsx output");
   }
 
   return `${jsxFiles.length} JSX deliverables + embedded module ExtendScript builders strict ES3 verified`;
@@ -268,6 +277,9 @@ function testSingleQueueMonopoly() {
       if (/net\.createConnection|new\s+net\.Socket/.test(src)) {
         bad.push(path.relative(ROOT, target));
       }
+      if (target.includes(`${path.sep}video-to-template${path.sep}`) && (/shell\s*:\s*true/.test(src) || /\bexec(?:Sync)?\s*\(/.test(src))) {
+        bad.push(`${path.relative(ROOT, target)} (unsafe shell subprocess)`);
+      }
     }
   }
   for (const d of scanDirs) walk(d);
@@ -286,12 +298,12 @@ async function testGatewayProfiles() {
   fs.writeFileSync(tmpOff, JSON.stringify({
     controlPort: 9877,
     canaryPort: 9878,
-    modules: { "wasm-abi2": { enabled: false }, "ai-sidecar": { enabled: false }, "studio-3d-physics": { enabled: false }, "node-graph": { enabled: false }, "mcp-director": { enabled: false }, "ai-generator": { enabled: false }, "media-downloader": { enabled: false } }
+    modules: { "wasm-abi2": { enabled: false }, "ai-sidecar": { enabled: false }, "studio-3d-physics": { enabled: false }, "node-graph": { enabled: false }, "mcp-director": { enabled: false }, "ai-generator": { enabled: false }, "media-downloader": { enabled: false }, "video-to-template": { enabled: false } }
   }));
   fs.writeFileSync(tmpOn, JSON.stringify({
     controlPort: 9878,
     canaryPort: 9878,
-    modules: { "wasm-abi2": { enabled: true }, "ai-sidecar": { enabled: true }, "studio-3d-physics": { enabled: true }, "node-graph": { enabled: true }, "mcp-director": { enabled: true }, "ai-generator": { enabled: true }, "media-downloader": { enabled: true } }
+    modules: { "wasm-abi2": { enabled: true }, "ai-sidecar": { enabled: true }, "studio-3d-physics": { enabled: true }, "node-graph": { enabled: true }, "mcp-director": { enabled: true }, "ai-generator": { enabled: true }, "media-downloader": { enabled: true }, "video-to-template": { enabled: true } }
   }));
 
   let srvA = null;
@@ -313,9 +325,11 @@ async function testGatewayProfiles() {
     const shadersA = await fetch(baseA + "/api/shaders/list").then((r) => r.json());
     const htmlA = await fetch(baseA + "/").then((r) => r.text());
     const appJsA = await fetch(baseA + "/app.js").then((r) => r.text());
-    if (catA.length !== 339 || capsA.supportsAbi2 !== false || modsA.modules.length !== 7 || modsA.modules.some((m) => m.active)) {
+    if (catA.length !== 339 || capsA.supportsAbi2 !== false || modsA.modules.length !== 8 || modsA.modules.some((m) => m.active)) {
       throw new Error(`v0.10.0 baseline mismatch: cat=${catA.length}, mods=${modsA.modules.length}`);
     }
+    const l2tLocked = await fetch(baseA + "/api/video-to-template/capabilities");
+    if (l2tLocked.status !== 403) throw new Error(`Expected 403 when video-to-template disabled, got ${l2tLocked.status}`);
     if (!lutsA.ok || (lutsA.items || []).length !== 8) {
       throw new Error("Expected 8 .cube LUTs from /api/luts/list");
     }
@@ -362,9 +376,75 @@ async function testGatewayProfiles() {
     const catB = await fetch(baseB + "/catalog.json").then((r) => r.json());
     const modsB = await fetch(baseB + "/api/modules").then((r) => r.json());
     const shadersB = await fetch(baseB + "/api/shaders/list").then((r) => r.json());
-    if (catB.length !== 343 || modsB.modules.filter((m) => m.active).length !== 7 || (shadersB.shaders || []).length !== 75) {
+    if (catB.length !== 343 || modsB.modules.filter((m) => m.active).length !== 8 || (shadersB.shaders || []).length !== 75) {
       throw new Error(`v0.26.0 profile mismatch: cat=${catB.length}, active=${modsB.modules.filter((m) => m.active).length}, shaders=${(shadersB.shaders || []).length}`);
     }
+    for (const p of ["/api/video-to-template/capabilities", "/api/video-to-template/vlm/status", "/modules/video-to-template/ui.js"]) {
+      const lr = await fetch(baseB + p);
+      if (lr.status !== 200) throw new Error(`video-to-template route ${p} returned ${lr.status}`);
+    }
+    for (const badUrl of ["file:///etc/passwd", "https://example.com; whoami", "javascript:alert(1)"]) {
+      const badRes = await fetch(baseB + "/api/video-to-template/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: badUrl, mode: "heuristic" })
+      });
+      if (badRes.status !== 400) throw new Error(`Expected 400 for unsafe URL ${badUrl}, got ${badRes.status}`);
+    }
+    let lastL2tBp = null;
+    for (const modeSpec of [
+      { mode: "heuristic" },
+      {
+        mode: "vlm",
+        vlmModel: "qwen3_vl_8b",
+        mockVlmResponse: {
+          matchedGradePresetId: "fake_hallucinated_grade",
+          shots: [
+            { index: 1, layout: "split_2way", matchedTemplateId: "tpl_hormozi_captions", textOverlays: [{ text: "SMOKE HOOK", xPct: 50, yPct: 22, role: "headline" }] },
+            { index: 2, transitionInPresetId: "fake_transition_999", matchedTemplateId: "fake_tpl_999" }
+          ]
+        }
+      }
+    ]) {
+      const st = await fetch(baseB + "/api/video-to-template/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...modeSpec, dryRun: true })
+      }).then((r) => r.json());
+      if (!st.ok || !st.job?.id) throw new Error(`video-to-template analyze (${modeSpec.mode}) failed to launch`);
+      let done = st.job;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        done = (await fetch(`${baseB}/api/video-to-template/jobs/${encodeURIComponent(done.id)}`).then((r) => r.json())).job;
+        if (done.status === "completed" || done.status === "failed") break;
+      }
+      if (done.status !== "completed" || done.exitCode !== 0 || !done.vramReleased || !done.blueprint?.colorProfile?.matchedGradePresetId) {
+        throw new Error(`video-to-template dry-run (${modeSpec.mode}) failed: ${JSON.stringify(done)}`);
+      }
+      if (modeSpec.mode === "vlm") {
+        if (done.blueprint.shots[1].transitionInPresetId !== "trn_graph_zoom_curve" || done.blueprint.shots[1].matchedTemplateId !== "" || !(done.sanitizedNotes?.length >= 2)) {
+          throw new Error(`VLM hallucinated-ID sanitization failed in smoke test: ${JSON.stringify(done.blueprint.shots[1])} notes=${JSON.stringify(done.sanitizedNotes)}`);
+        }
+      }
+      lastL2tBp = done.blueprint;
+    }
+    const compiled = await fetch(baseB + "/api/video-to-template/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ blueprint: lastL2tBp, saveToMogrt: false })
+    }).then((r) => r.json());
+    if (!compiled.ok || !fs.existsSync(compiled.ecprojPath) || !fs.existsSync(compiled.ecpackPath)) {
+      throw new Error("video-to-template compile failed");
+    }
+    if (/ref\.mp4|youtube\.com|instagram\.com/i.test(fs.readFileSync(compiled.ecprojPath, "utf8"))) {
+      throw new Error("Compiled .ecproj leaked reference video path or URL");
+    }
+    const zEnt = readZipBuffer(fs.readFileSync(compiled.ecpackPath));
+    if (!zEnt.has("pack.manifest.json") || !zEnt.has("blueprint.json") || !zEnt.has("scene.ecproj")) {
+      throw new Error("Compiled .ecpack missing required manifest/blueprint/scene");
+    }
+    fs.rmSync(compiled.ecprojPath, { force: true });
+    fs.rmSync(compiled.ecpackPath, { force: true });
     const mdBad = await fetch(baseB + "/api/modules/media-downloader/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -492,7 +572,7 @@ async function testGatewayProfiles() {
     }).then((r) => r.json());
     if (!dirPlan.ok || dirPlan.steps.length < 3) throw new Error("Director dry-run planner failed");
 
-    return `v0.10.0 (339 presets / 116 Templates, 71 shaders, 0/7 active) & v0.26.0 (343 presets, 75 shaders, 7/7 active), media-downloader SSRF/dry-run verified, 8 AI Sidecar + 7 AI Generator models verified, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
+    return `v0.10.0 (339 presets / 116 Templates, 71 shaders, 0/8 active) & v0.26.0 (343 presets, 75 shaders, 8/8 active), video-to-template (heuristic + VLM + sanitization + .ecproj/.ecpack verified), media-downloader SSRF/dry-run verified, 8 AI Sidecar + 7 AI Generator models verified, .ecpack + .ecproj (206 layers CLI verified), MCP Director (${dirPlan.steps.length} planned steps)`;
   } finally {
     if (srvA) srvA.close();
     if (srvB) srvB.close();

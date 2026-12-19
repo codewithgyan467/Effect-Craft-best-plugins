@@ -1,0 +1,13 @@
+{
+  "id": "video-to-template",
+  "name": "Link-to-Template Studio",
+  "description": "Reverse-engineer any public social link or local reference clip into an editable, copyright-safe placeholder EffectCraft template (.ecproj, .ecpack, or active comp) with matched colors, beats, transitions, and CC0 SFX.",
+  "minHostVersion": "0.10.0",
+  "requires": [],
+  "apiPrefix": "/api/video-to-template",
+  "uiEntry": "/modules/video-to-template/ui.js",
+  "viewId": "linkToTplView",
+  "tabLabel": "Link -> Template",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

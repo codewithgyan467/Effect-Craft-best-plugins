@@ -13,7 +13,7 @@ import { compareSemver } from "./host-adapter.mjs";
 
 const MODULES_DIR = path.join(ROOT, "modules");
 const AI_MODELS_DIR = path.join(ROOT, "assets", "ai-models");
-const MODULE_ORDER = ["wasm-abi2", "ai-sidecar", "studio-3d-physics", "node-graph", "mcp-director", "ai-generator", "media-downloader"];
+const MODULE_ORDER = ["wasm-abi2", "ai-sidecar", "studio-3d-physics", "node-graph", "mcp-director", "ai-generator", "media-downloader", "video-to-template"];
 
 const MIME = {
   ".js": "application/javascript; charset=utf-8",
@@ -241,12 +241,20 @@ export function tryServeModuleStatic(req, res, urlPath) {
 
 export async function handleModuleApi(req, res, fullUrl, capabilities, ctx) {
   const urlPath = fullUrl.pathname;
-  if (!urlPath.startsWith("/api/modules/")) return false;
+  let modId = "";
+  let subPath = "/";
 
-  const rest = urlPath.slice("/api/modules/".length);
-  const slashIdx = rest.indexOf("/");
-  const modId = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
-  const subPath = slashIdx >= 0 ? rest.slice(slashIdx) : "/";
+  if (urlPath.startsWith("/api/modules/")) {
+    const rest = urlPath.slice("/api/modules/".length);
+    const slashIdx = rest.indexOf("/");
+    modId = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
+    subPath = slashIdx >= 0 ? rest.slice(slashIdx) : "/";
+  } else if (urlPath === "/api/video-to-template" || urlPath.startsWith("/api/video-to-template/")) {
+    modId = "video-to-template";
+    subPath = urlPath.slice("/api/video-to-template".length) || "/";
+  } else {
+    return false;
+  }
 
   const mods = evaluateModules(capabilities);
   const mod = mods.find((x) => x.id === modId);

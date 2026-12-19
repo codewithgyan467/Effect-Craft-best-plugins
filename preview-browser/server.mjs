@@ -1647,7 +1647,7 @@ JSON.stringify({ ok: true, path: exp.path, bytes: exp.bytes, warnings: exp.warni
       }
 
       // Opt-in Pro Module APIs & Lazy Static Assets
-      if (urlPath.startsWith("/api/modules/")) {
+      if (urlPath.startsWith("/api/modules/") || urlPath === "/api/video-to-template" || urlPath.startsWith("/api/video-to-template/")) {
         const caps = getCachedCapabilities();
         const handled = await handleModuleApi(req, res, fullUrl, caps, {
           httpPort: HTTP_PORT,

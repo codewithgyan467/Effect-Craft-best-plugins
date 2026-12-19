@@ -22,6 +22,9 @@
     },
     "media-downloader": {
       "enabled": false
+    },
+    "video-to-template": {
+      "enabled": false
     }
   }
 }

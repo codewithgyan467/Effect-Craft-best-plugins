@@ -1,0 +1,13 @@
+{
+  "id": "media-downloader",
+  "name": "Local Media Downloader (YouTube / IG / Pinterest)",
+  "description": "Save public clips, audio & high-res Pinterest/IG pins locally via yt-dlp & gallery-dl with clip trimming and 1-click timeline import.",
+  "minHostVersion": "0.10.0",
+  "requires": [],
+  "apiPrefix": "/api/modules/media-downloader",
+  "uiEntry": "/modules/media-downloader/ui.js",
+  "viewId": "downloaderView",
+  "tabLabel": "Media Downloader",
+  "catalogFile": "catalog.module.json",
+  "defaultEnabled": false
+}

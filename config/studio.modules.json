@@ -19,6 +19,9 @@
     },
     "ai-generator": {
       "enabled": false
+    },
+    "media-downloader": {
+      "enabled": false
     }
   }
 }

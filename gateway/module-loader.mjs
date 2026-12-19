@@ -13,7 +13,7 @@ import { compareSemver } from "./host-adapter.mjs";
 
 const MODULES_DIR = path.join(ROOT, "modules");
 const AI_MODELS_DIR = path.join(ROOT, "assets", "ai-models");
-const MODULE_ORDER = ["wasm-abi2", "ai-sidecar", "studio-3d-physics", "node-graph", "mcp-director", "ai-generator"];
+const MODULE_ORDER = ["wasm-abi2", "ai-sidecar", "studio-3d-physics", "node-graph", "mcp-director", "ai-generator", "media-downloader"];
 
 const MIME = {
   ".js": "application/javascript; charset=utf-8",

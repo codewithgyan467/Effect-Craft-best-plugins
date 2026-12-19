@@ -5,6 +5,8 @@ exports/
 backups/
 temp/
 assets/ai-models/
+assets/bin/
+assets/downloads/
 assets/generated/*
 !assets/generated/.gitkeep
 assets/media/saved/

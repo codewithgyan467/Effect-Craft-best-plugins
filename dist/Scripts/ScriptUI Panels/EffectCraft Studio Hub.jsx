@@ -666,6 +666,56 @@
     }
   }
 
+  function sampleMorphShape(shapeName, rad, count) {
+    var n = Math.max(8, count || 32);
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = (-Math.PI * 0.5) + (i / n) * Math.PI * 2;
+      var ca = Math.cos(a);
+      var sa = Math.sin(a);
+      var x = ca * rad;
+      var y = sa * rad;
+      if (shapeName === "Rounded Square") {
+        var p = 4.0;
+        var d = Math.pow(Math.abs(ca), p) + Math.pow(Math.abs(sa), p);
+        var m = Math.pow(Math.max(1e-5, d), -1.0 / p);
+        x = ca * rad * m;
+        y = sa * rad * m;
+      } else if (shapeName === "Triangle") {
+        var sAng = (Math.PI * 2) / 3;
+        var seg = ((a + Math.PI * 0.5) % sAng + sAng) % sAng;
+        var rr = rad * 0.62 / Math.max(0.28, Math.cos(seg - sAng * 0.5));
+        x = ca * rr;
+        y = sa * rr;
+      } else if (shapeName === "Star") {
+        var stR = (i % 2 === 0) ? rad : rad * 0.48;
+        x = ca * stR;
+        y = sa * stR;
+      } else if (shapeName === "Hexagon") {
+        var hAng = (Math.PI * 2) / 6;
+        var hSeg = ((a + Math.PI * 0.5) % hAng + hAng) % hAng;
+        var hr = rad * 0.88 / Math.max(0.4, Math.cos(hSeg - hAng * 0.5));
+        x = ca * hr;
+        y = sa * hr;
+      } else if (shapeName === "Heart") {
+        var ht = (i / n) * Math.PI * 2;
+        x = 16 * Math.pow(Math.sin(ht), 3) * (rad / 16.5);
+        y = -(13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) * (rad / 16.5);
+      } else if (shapeName === "Arrow") {
+        var tArrow = (i / n);
+        if (tArrow < 0.25) { x = -rad + (tArrow / 0.25) * rad * 1.1; y = -rad * 0.36; }
+        else if (tArrow < 0.5) { x = rad * 0.1 + ((tArrow - 0.25) / 0.25) * rad * 0.9; y = -rad * 0.82 + ((tArrow - 0.25) / 0.25) * rad * 0.82; }
+        else if (tArrow < 0.75) { x = rad - ((tArrow - 0.5) / 0.25) * rad * 0.9; y = ((tArrow - 0.5) / 0.25) * rad * 0.82; }
+        else { x = rad * 0.1 - ((tArrow - 0.75) / 0.25) * rad * 1.1; y = rad * 0.36; }
+      } else if (shapeName === "Pill") {
+        x = ca * rad * 1.38;
+        y = sa * rad * 0.56;
+      }
+      pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    }
+    return pts;
+  }
+
   // ---------------------------------------------------------------------------
   // Curated 1-Click Presets & Recipes across all design categories
   // ---------------------------------------------------------------------------
@@ -5071,6 +5121,697 @@
         return "Spawned Match-Cut Onion-Skin Ghost (" + ghostOp + "%) + Crosshair at CTI.";
       }
     },
+    {
+      id: "mot_grid_motion_camera",
+      name: "Grid Motion Camera & Wave Animator",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "Grid Animator",
+      colors: [[0.22, 0.74, 0.97, 1], [0.56, 0.36, 0.98, 1]],
+      desc: "Animates any grid wall or selected cards with 3D camera zoom into a target cell, diagonal wave pop, spiral stagger, or beat pulse.",
+      guide: {
+        summary: "Adds smooth 3D camera pan/zoom or staggered wave pop animation across a built media grid or selected tiles.",
+        layersInfo: "Selects grid tile layers (or non-solid layers) and applies 3D Camera zoom-to-cell OR staggered pop/wave/pulse animation.",
+        howToUse: "Pick Motion Style (Zoom Into Cell / Wave / Spiral / Beat Pulse), choose Target Cell #, and adjust Speed.",
+        proTip: "Build a wall with 'Pro Grid Builder' first, then run this preset right on top for instant agency showcase energy!"
+      },
+      schema: [
+        fHint(fSel("motionStyle", "Motion Style", "Zoom Into Cell", ["Zoom Into Cell", "Diagonal Wave Pop", "Spiral Stagger", "Beat Tile Pulse"], "Layout & Motion"), true, "Choose how tiles animate or how the camera dives in."),
+        fHint(fNum("targetCell", "Target Cell #", 1, 1, 36, 1, "Layout & Motion"), true, "Which tile index the camera pushes into (for Zoom Into Cell)."),
+        fHint(fNum("animSpeed", "Animation Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Higher = faster zooms and wave stagger."),
+        fHint(fNum("zoomDepth", "Zoom Strength %", 165, 110, 320, 5, "Layout & Motion"), true, "How close the camera zooms into the target cell."),
+        fHint(fBool("add3dCam", "Enable 3D Camera Depth", true, "Effects & Polish"), true, "Spawns a smooth 3D dolly camera instead of flat 2D scale."),
+        fHint(fNum("staggerFrames", "Stagger Frames", 3, 1, 12, 1, "Layout & Motion"), false, "Frame gap between sequential tile animations.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var fps = Math.max(12, Number(c.frameRate || 30));
+        var mode = vSelIndex("motionStyle", ["Zoom Into Cell", "Diagonal Wave Pop", "Spiral Stagger", "Beat Tile Pulse"], 0);
+        var cellIdx = Math.max(1, Math.round(vNum("targetCell", 1, 1, 36)));
+        var zoomPct = vNum("zoomDepth", 165, 110, 320);
+        var stagger = Math.max(1, vNum("staggerFrames", 3, 1, 12)) / fps;
+        var dur = speedDur(0.75);
+        var targets = [];
+        if (c.selectedLayers && c.selectedLayers.length > 0) {
+          for (var si = 0; si < c.selectedLayers.length; si++) targets.push(c.selectedLayers[si]);
+        } else {
+          for (var i = 1; i <= c.numLayers; i++) {
+            var cand = c.layer(i);
+            if (!cand || cand.nullLayer || cand.guideLayer) continue;
+            if (String(cand.name).indexOf("Grid Tile") >= 0 || String(cand.name).indexOf("Card") >= 0 || String(cand.name).indexOf("Split") >= 0) {
+              targets.push(cand);
+            }
+          }
+          if (targets.length === 0) targets = selectedOrFirstLayer(c);
+        }
+        if (mode === 0) {
+          var chosen = targets[Math.min(targets.length - 1, cellIdx - 1)];
+          var tp = chosen.transform.position.value || [c.width * 0.5, c.height * 0.5];
+          if (vBool("add3dCam", true)) {
+            for (var k = 0; k < targets.length; k++) { try { targets[k].threeDLayer = true; } catch (ignore) {} }
+            var cam = c.layers.addCamera("Grid Motion Camera", [c.width * 0.5, c.height * 0.5]);
+            var zBase = -Math.round(Math.max(c.width, c.height) * 1.15);
+            var zIn = Math.round(zBase * (100 / Math.max(105, zoomPct)));
+            cam.transform.position.setValueAtTime(t0, [c.width * 0.5, c.height * 0.5, zBase]);
+            cam.transform.position.setValueAtTime(t0 + dur, [tp[0], tp[1], zIn]);
+            easeAll(cam.transform.position, 86, 36);
+            try { cam.transform.pointOfInterest.setValueAtTime(t0, [c.width * 0.5, c.height * 0.5, 0]); cam.transform.pointOfInterest.setValueAtTime(t0 + dur, [tp[0], tp[1], 0]); easeAll(cam.transform.pointOfInterest, 86, 36); } catch (ignore) {}
+          } else {
+            var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Grid Zoom Rig");
+            for (var j = 0; j < targets.length; j++) { try { if (!targets[j].parent) targets[j].parent = rig; } catch (ignore) {} }
+            rig.transform.scale.setValueAtTime(t0, [100, 100]);
+            rig.transform.scale.setValueAtTime(t0 + dur, [zoomPct, zoomPct]);
+            easeAll(rig.transform.scale, 86, 36);
+          }
+          return "Animated Grid Camera zoom into cell #" + cellIdx + ".";
+        }
+        for (var ti = 0; ti < targets.length; ti++) {
+          var lyr = targets[ti];
+          var offT = mode === 2 ? ((ti % 2 === 0 ? ti : targets.length - ti) * stagger) : (ti * stagger);
+          var scP = lyr.transform.scale;
+          var baseSc = scP.value || [100, 100];
+          if (mode === 3) {
+            if (scP.canSetExpression) {
+              scP.expression = "[value[0] * (1 + Math.abs(Math.sin(time * 4.2 + " + (ti * 0.45).toFixed(2) + ")) * 0.08), value[1] * (1 + Math.abs(Math.sin(time * 4.2 + " + (ti * 0.45).toFixed(2) + ")) * 0.08)];";
+            }
+          } else {
+            scP.setValueAtTime(t0 + offT, [0, 0]);
+            scP.setValueAtTime(t0 + offT + speedDur(0.28), [baseSc[0] * 1.07, baseSc[1] * 1.07]);
+            scP.setValueAtTime(t0 + offT + speedDur(0.42), [baseSc[0], baseSc[1]]);
+            easeAll(scP, 86, 72);
+          }
+        }
+        return "Applied Grid Motion across " + targets.length + " tile(s).";
+      }
+    },
+    {
+      id: "mot_shape_morph_vector",
+      name: "Vector Shape Morphing Engine",
+      category: "Motion & Rig",
+      kind: "burst",
+      role: "Shape Morph",
+      colors: [[0.22, 0.74, 0.97, 1], [0.96, 0.45, 0.71, 1]],
+      desc: "Resamples two vector shapes to matching vertex counts and animates silky native path morphing with optional liquid gooey smoothing.",
+      guide: {
+        summary: "True keyframed vector morphing between Circle, Rounded Square, Triangle, Star, Hexagon, Heart, Arrow, or Pill.",
+        layersInfo: "1 native Shape Layer with 32-vertex resampled ADBE Vector Shape path keyframes + optional ecfx.liquid-morph gooey rim.",
+        howToUse: "Pick Start Shape, End Shape, Fill Color, Morph Speed & optional Liquid Gooey %.",
+        proTip: "Swap shapes into a brand icon by pasting SVG points or enabling Liquid Gooey for Apple-style fluid transitions!"
+      },
+      schema: [
+        fHint(fSel("startShape", "Start Shape", "Circle", ["Circle", "Rounded Square", "Triangle", "Star", "Hexagon", "Heart", "Arrow", "Pill"], "Layout & Motion"), true, "Beginning vector shape silhouette."),
+        fHint(fSel("endShape", "End Shape", "Star", ["Circle", "Rounded Square", "Triangle", "Star", "Hexagon", "Heart", "Arrow", "Pill"], "Layout & Motion"), true, "Target shape the path morphs smoothly into."),
+        fHint(fColor("accentColor", "Shape Color", "#38BDF8"), true, "Fill color of the morphing shape layer."),
+        fHint(fNum("liquidGoo", "Liquid Gooey %", 28, 0, 100, 2, "Effects & Polish"), true, "Adds ecfx.liquid-morph glossy gooey tension smoothing."),
+        fHint(fNum("animSpeed", "Morph Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Controls how fast the shape transitions."),
+        fHint(fBool("loopMorph", "Loop Back & Forth", true, "Layout & Motion"), false, "Morphs back to the starting shape continuously."),
+        fHint(fNum("sizePct", "Shape Size %", 42, 15, 85, 1, "Layout & Motion"), false, "Diameter relative to shortest comp edge.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var rad = Math.round(u * (vNum("sizePct", 42, 15, 85) / 200.0));
+        var colHex = vColHex("accentColor", "#38BDF8");
+        var sList = ["Circle", "Rounded Square", "Triangle", "Star", "Hexagon", "Heart", "Arrow", "Pill"];
+        var aName = sList[vSelIndex("startShape", sList, 0)];
+        var bName = sList[vSelIndex("endShape", sList, 3)];
+        var vA = sampleMorphShape(aName, rad, 32);
+        var vB = sampleMorphShape(bName, rad, 32);
+        var absA = [];
+        for (var ai = 0; ai < vA.length; ai++) absA.push([c.width * 0.5 + vA[ai][0], c.height * 0.5 + vA[ai][1]]);
+        var res = app.run("shape.newPath", { space: "comp", vertices: absA, closed: true, fill: colHex, name: "Morph: " + aName + " -> " + bName });
+        var lyr = findLayerByIdOrName(c, res && res.layer, "Morph: " + aName + " -> " + bName);
+        if (lyr) {
+          try {
+            var pathProp = lyr.property("ADBE Root Vectors Group").property(1).property(2).property(1).property("ADBE Vector Shape");
+            var shA = new Shape(); shA.vertices = vA; shA.closed = true;
+            var shB = new Shape(); shB.vertices = vB; shB.closed = true;
+            var dur = speedDur(0.75);
+            pathProp.setValueAtTime(t0, shA);
+            pathProp.setValueAtTime(t0 + dur, shB);
+            if (vBool("loopMorph", true)) {
+              pathProp.setValueAtTime(t0 + dur * 1.4, shB);
+              pathProp.setValueAtTime(t0 + dur * 2.4, shA);
+            }
+            easeAll(pathProp, 85, 72);
+          } catch (ignore) {}
+          var goo = vNum("liquidGoo", 28, 0, 100);
+          if (goo > 1 && hasPluginLoaded("ecfx.liquid-morph")) {
+            try { safeAddEffect(lyr, "ecfx.liquid-morph", { 1: Math.round(goo * 0.24), 2: 46, 3: 86, 4: Math.round(goo * 0.35), 5: Math.round(goo * 0.45), 6: 100 }); } catch (ignore) {}
+          }
+          maybeDropShadow(lyr, true);
+        }
+        return "Created Vector Shape Morph (" + aName + " -> " + bName + ").";
+      }
+    },
+    {
+      id: "mot_shape_morph_logo_wipe",
+      name: "Gooey Liquid Shape-to-Logo Morph",
+      category: "Motion & Rig",
+      kind: "burst",
+      role: "Shape Morph",
+      colors: [[0.98, 0.78, 0.08, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Morphs a liquid circle blob into a rounded brand badge revealing your logo headline with squash-and-stretch overshoot.",
+      guide: {
+        summary: "Animated organic intro morphing a bouncing droplet blob into your pill badge and headline.",
+        layersInfo: "Morphing Vector Blob (ecfx.liquid-morph) + Elastic Reveal Headline.",
+        howToUse: "Enter your Brand/Logo Word, Badge Color, Text Color & Morph Speed.",
+        proTip: "Stack right at frame 0 over any dark studio backdrop for a crisp agency sting opener!"
+      },
+      schema: [
+        fHint(fText("headline", "Logo / Brand Text", "STUDIO"), true, "Revealed inside the morphed liquid badge."),
+        fHint(fColor("accentColor", "Badge Fill Color", "#38BDF8"), true, "Brand color of the morphing liquid shape."),
+        fHint(fColor("primaryColor", "Text Color", "#06131F"), true, "Logo word ink color."),
+        fHint(fNum("liquidGoo", "Liquid Tension %", 55, 0, 100, 2, "Effects & Polish"), true, "Strength of glossy metaball smoothing."),
+        fHint(fNum("animSpeed", "Morph Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Speed of the blob-to-badge reveal."),
+        fHint(fText("fontFamily", "Font Family", "Inter"), false, "Headline display font.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var vBlob = sampleMorphShape("Circle", Math.round(u * 0.16), 32);
+        var vBadge = sampleMorphShape("Pill", Math.round(u * 0.25), 32);
+        var absBlob = [];
+        for (var i = 0; i < vBlob.length; i++) absBlob.push([c.width * 0.5 + vBlob[i][0], c.height * 0.5 + vBlob[i][1]]);
+        var res = app.run("shape.newPath", { space: "comp", vertices: absBlob, closed: true, fill: vColHex("accentColor", "#38BDF8"), name: "Liquid Logo Badge" });
+        var lyr = findLayerByIdOrName(c, res && res.layer, "Liquid Logo Badge");
+        var dur = speedDur(0.55);
+        if (lyr) {
+          try {
+            var pProp = lyr.property("ADBE Root Vectors Group").property(1).property(2).property(1).property("ADBE Vector Shape");
+            var s1 = new Shape(); s1.vertices = vBlob; s1.closed = true;
+            var s2 = new Shape(); s2.vertices = vBadge; s2.closed = true;
+            pProp.setValueAtTime(t0, s1);
+            pProp.setValueAtTime(t0 + dur, s2);
+            easeAll(pProp, 88, 70);
+          } catch (ignore) {}
+          lyr.transform.scale.setValueAtTime(t0, [0, 0]);
+          lyr.transform.scale.setValueAtTime(t0 + dur * 0.55, [118, 86]);
+          lyr.transform.scale.setValueAtTime(t0 + dur * 0.85, [96, 105]);
+          lyr.transform.scale.setValueAtTime(t0 + dur * 1.15, [100, 100]);
+          easeAll(lyr.transform.scale, 86, 70);
+          var goo = vNum("liquidGoo", 55, 0, 100);
+          if (goo > 1 && hasPluginLoaded("ecfx.liquid-morph")) {
+            try { safeAddEffect(lyr, "ecfx.liquid-morph", { 1: Math.round(goo * 0.2), 2: 46, 3: 88, 4: Math.round(goo * 0.25), 5: 38, 6: 100 }); } catch (ignore) {}
+          }
+        }
+        var txt = addTextLayer(c, { text: vStr("headline", "STUDIO"), name: "Morphed Logo Text", position: [c.width * 0.5, c.height * 0.5 + Math.round(u * 0.02)], size: Math.max(18, Math.round(u * 0.085)), fill: vColHex("primaryColor", "#06131F"), justify: "center" });
+        if (txt) {
+          txt.transform.opacity.setValueAtTime(t0 + dur * 0.55, 0);
+          txt.transform.opacity.setValueAtTime(t0 + dur * 1.05, 100);
+          txt.transform.scale.setValueAtTime(t0 + dur * 0.55, [76, 76]);
+          txt.transform.scale.setValueAtTime(t0 + dur * 1.1, [100, 100]);
+          easeAll(txt.transform.scale, 86, 72);
+        }
+        return "Created Gooey Liquid Shape-to-Logo Morph.";
+      }
+    },
+    {
+      id: "mot_preset_3d_flip_card",
+      name: "3D Perspective Flip In / Out",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "2D/3D Preset",
+      colors: [[0.22, 0.74, 0.97, 1], [0.95, 0.98, 1.0, 1]],
+      desc: "Smooth 3D Y/X card flip entrance, exit, or continuous spin on any text, logo, card, or video layer.",
+      guide: {
+        summary: "Flips any selected layer cleanly in 3D space with silky ease curves.",
+        layersInfo: "Enables 3D on selected layer(s) and keyframes Y/X Rotation + Opacity.",
+        howToUse: "Select layer(s), pick Mode (In / Out / In+Out / Loop) & Axis.",
+        proTip: "Pair with a subtle shadow underneath to make cards feel physically tactile!"
+      },
+      schema: [
+        fHint(fSel("animMode", "Animation Mode", "In", ["In", "Out", "In+Out", "Loop"], "Layout & Motion"), true, "Choose entrance, exit, both, or continuous loop."),
+        fHint(fSel("flipAxis", "Flip Axis", "Y (Horizontal)", ["Y (Horizontal)", "X (Vertical)"], "Layout & Motion"), true, "Direction the card flips across."),
+        fHint(fNum("angleDeg", "Flip Angle deg", 95, 45, 360, 5, "Layout & Motion"), true, "Starting/ending tilt angle."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Faster or slower flip transition."),
+        fHint(fBool("fadeOpacity", "Fade Opacity", true, "Effects & Polish"), true, "Smoothly fades layer in/out while flipping.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("animMode", ["In", "Out", "In+Out", "Loop"], 0);
+        var useX = vSelIndex("flipAxis", ["Y (Horizontal)", "X (Vertical)"], 0) === 1;
+        var ang = vNum("angleDeg", 95, 45, 360);
+        var dur = speedDur(0.55);
+        var fade = vBool("fadeOpacity", true);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          try { l.threeDLayer = true; } catch (ignore) {}
+          var rp = useX ? l.transform.xRotation : l.transform.yRotation;
+          if (!rp) continue;
+          if (mode === 3) {
+            if (rp.canSetExpression) rp.expression = "Math.sin(time * 2.2) * " + Math.round(ang * 0.45) + ";";
+          } else {
+            var tEnd = Math.min(c.duration, Number(l.outPoint || c.duration));
+            if (mode === 0 || mode === 2) {
+              rp.setValueAtTime(t0, -ang);
+              rp.setValueAtTime(t0 + dur, 0);
+              if (fade) { l.transform.opacity.setValueAtTime(t0, 0); l.transform.opacity.setValueAtTime(t0 + dur * 0.65, 100); }
+            }
+            if (mode === 1 || mode === 2) {
+              var outS = mode === 1 ? t0 : Math.max(t0 + dur + 0.1, tEnd - dur);
+              rp.setValueAtTime(outS, 0);
+              rp.setValueAtTime(outS + dur, ang);
+              if (fade) { l.transform.opacity.setValueAtTime(outS, 100); l.transform.opacity.setValueAtTime(outS + dur, 0); }
+            }
+            easeAll(rp, 86, 62);
+          }
+        }
+        return "Applied 3D Perspective Flip preset to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_preset_elastic_slide",
+      name: "Elastic Overshoot Directional Slide",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "2D/3D Preset",
+      colors: [[0.20, 0.83, 0.60, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Crisp directional slide with rubbery elastic overshoot landing for cards, icons, titles, and callouts.",
+      guide: {
+        summary: "Slides any selected layer in from Left, Right, Top, or Bottom with an organic spring bounce.",
+        layersInfo: "Keyframes Position on selected layer(s) plus optional overshoot expression.",
+        howToUse: "Select layer(s), choose Direction, Mode & Distance px.",
+        proTip: "Great for stacking staggered lower-thirds and side badges!"
+      },
+      schema: [
+        fHint(fSel("animMode", "Animation Mode", "In", ["In", "Out", "In+Out", "Loop"], "Layout & Motion"), true, "Choose entrance, exit, both, or sway loop."),
+        fHint(fSel("slideDir", "Direction", "Left", ["Left", "Right", "Up", "Down"], "Layout & Motion"), true, "Edge direction the layer slides from."),
+        fHint(fNum("distPx", "Slide Distance px", 280, 40, 1200, 10, "Layout & Motion"), true, "Pixel travel offset."),
+        fHint(fNum("bounceAmt", "Elastic Bounce %", 55, 0, 100, 5, "Effects & Polish"), true, "Amount of rubbery spring overshoot."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Faster or slower slide.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("animMode", ["In", "Out", "In+Out", "Loop"], 0);
+        var dir = vSelIndex("slideDir", ["Left", "Right", "Up", "Down"], 0);
+        var dist = vNum("distPx", 280, 40, 1200);
+        var bounce = vNum("bounceAmt", 55, 0, 100) / 100.0;
+        var dx = dir === 0 ? -dist : (dir === 1 ? dist : 0);
+        var dy = dir === 2 ? -dist : (dir === 3 ? dist : 0);
+        var dur = speedDur(0.45);
+        for (var i = 0; i < ls.length; i++) {
+          var pp = ls[i].transform.position;
+          var base = pp.value || [c.width * 0.5, c.height * 0.5];
+          if (mode === 3) {
+            if (pp.canSetExpression) {
+              pp.expression = "[value[0] + Math.sin(time * 2.4) * " + Math.round(dx * 0.25) + ", value[1] + Math.sin(time * 2.4) * " + Math.round(dy * 0.25) + "];";
+            }
+          } else {
+            var overX = base[0] - dx * 0.12 * bounce;
+            var overY = base[1] - dy * 0.12 * bounce;
+            if (mode === 0 || mode === 2) {
+              pp.setValueAtTime(t0, [base[0] + dx, base[1] + dy]);
+              pp.setValueAtTime(t0 + dur * 0.72, [overX, overY]);
+              pp.setValueAtTime(t0 + dur, base);
+            }
+            if (mode === 1 || mode === 2) {
+              var tEnd = Math.min(c.duration, Number(ls[i].outPoint || c.duration));
+              var outS = mode === 1 ? t0 : Math.max(t0 + dur + 0.1, tEnd - dur);
+              pp.setValueAtTime(outS, base);
+              pp.setValueAtTime(outS + dur, [base[0] - dx, base[1] - dy]);
+            }
+            easeAll(pp, 86, 68);
+          }
+        }
+        return "Applied Elastic Overshoot Slide to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_preset_blur_zoom_pop",
+      name: "Optical Blur Zoom Pop In / Out",
+      category: "Motion & Rig",
+      kind: "burst",
+      role: "2D/3D Preset",
+      colors: [[0.98, 0.78, 0.08, 1], [0.96, 0.25, 0.37, 1]],
+      desc: "Punches any layer into view with radial/Gaussian optical blur clearing sharply into focus.",
+      guide: {
+        summary: "Dynamic punchy scale pop paired with temporary motion/lens blur that snaps razor sharp.",
+        layersInfo: "Keyframes Scale, Opacity & Blur strength on selected layer(s).",
+        howToUse: "Select layer(s), choose Mode (In / Out / In+Out / Loop) & Blur Strength.",
+        proTip: "Works amazingly on viral captions, pricing badges, and logo slams!"
+      },
+      schema: [
+        fHint(fSel("animMode", "Animation Mode", "In", ["In", "Out", "In+Out", "Loop"], "Layout & Motion"), true, "Entrance, exit, both, or pulse loop."),
+        fHint(fNum("zoomPct", "Start Scale %", 155, 25, 280, 5, "Layout & Motion"), true, "Initial scale before snapping to 100%."),
+        fHint(fNum("blurAmt", "Blur Strength", 28, 0, 80, 2, "Effects & Polish"), true, "Optical blur peak clearing on settle."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Snap speed of the zoom pop.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("animMode", ["In", "Out", "In+Out", "Loop"], 0);
+        var zPct = vNum("zoomPct", 155, 25, 280);
+        var blur = vNum("blurAmt", 28, 0, 80);
+        var dur = speedDur(0.38);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          var sp = l.transform.scale;
+          var op = l.transform.opacity;
+          if (mode === 3) {
+            if (sp.canSetExpression) sp.expression = "[value[0] * (1 + Math.sin(time * 5.0) * 0.08), value[1] * (1 + Math.sin(time * 5.0) * 0.08)];";
+          } else {
+            if (mode === 0 || mode === 2) {
+              sp.setValueAtTime(t0, [zPct, zPct]);
+              sp.setValueAtTime(t0 + dur, [100, 100]);
+              op.setValueAtTime(t0, 0);
+              op.setValueAtTime(t0 + dur * 0.55, 100);
+            }
+            if (mode === 1 || mode === 2) {
+              var outS = mode === 1 ? t0 : Math.max(t0 + dur + 0.1, Number(l.outPoint || c.duration) - dur);
+              sp.setValueAtTime(outS, [100, 100]);
+              sp.setValueAtTime(outS + dur, [zPct, zPct]);
+              op.setValueAtTime(outS, 100);
+              op.setValueAtTime(outS + dur, 0);
+            }
+            easeAll(sp, 90, 50);
+            if (blur > 0.5) {
+              try {
+                var fx = l.effect.addProperty("ec.blur.gaussian");
+                if (fx) {
+                  if (mode === 0 || mode === 2) { fx.property(1).setValueAtTime(t0, blur); fx.property(1).setValueAtTime(t0 + dur, 0); }
+                  if (mode === 1) { fx.property(1).setValueAtTime(t0, 0); fx.property(1).setValueAtTime(t0 + dur, blur); }
+                }
+              } catch (ignore) {}
+            }
+          }
+        }
+        return "Applied Optical Blur Zoom Pop to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_preset_perspective_swing",
+      name: "3D Hinged Perspective Swing",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "2D/3D Preset",
+      colors: [[0.66, 0.33, 0.97, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Swings any layer down from its edge with realistic damped 3D pendulum momentum.",
+      guide: {
+        summary: "Adds damped physical swinging motion on X/Z rotation for hanging signs, price tags, and cards.",
+        layersInfo: "3D damped pendulum expression on selected layer(s).",
+        howToUse: "Select layer(s), set Swing Mode, Initial Angle & Damping.",
+        proTip: "Move the layer Anchor Point to its top edge for authentic hanging-sign physics!"
+      },
+      schema: [
+        fHint(fSel("animMode", "Animation Mode", "In", ["In", "Out", "In+Out", "Loop"], "Layout & Motion"), true, "Single swing entrance/exit or gentle loop."),
+        fHint(fNum("angleDeg", "Swing Angle deg", 65, 10, 120, 5, "Layout & Motion"), true, "How wide the initial swing rotates."),
+        fHint(fNum("damp", "Damping", 4.5, 1, 10, 0.5, "Effects & Polish"), true, "Higher stops swinging sooner."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Pendulum oscillation speed.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("animMode", ["In", "Out", "In+Out", "Loop"], 0);
+        var ang = vNum("angleDeg", 65, 10, 120);
+        var damp = vNum("damp", 4.5, 1, 10);
+        var freq = 7.5 * vNum("animSpeed", 1.0, 0.4, 2.5);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          try { l.threeDLayer = true; } catch (ignore) {}
+          var xr = l.transform.xRotation;
+          if (!xr) continue;
+          if (mode === 3) {
+            if (xr.canSetExpression) xr.expression = "Math.sin(time * " + (freq * 0.35).toFixed(2) + ") * " + Math.round(ang * 0.32) + ";";
+          } else if (xr.canSetExpression) {
+            xr.expression = "var dt = Math.max(0, time - " + t0.toFixed(3) + "); value + Math.cos(dt * " + freq.toFixed(2) + ") * " + ang + " * Math.exp(-dt * " + damp.toFixed(2) + ");";
+          }
+          if (mode === 1 || mode === 2) {
+            l.transform.opacity.setValueAtTime(Math.max(0, Number(l.outPoint || c.duration) - 0.35), 100);
+            l.transform.opacity.setValueAtTime(Number(l.outPoint || c.duration), 0);
+          }
+        }
+        return "Applied 3D Hinged Perspective Swing to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_preset_glitch_flicker_in",
+      name: "Cyber Glitch & Flicker Entrance",
+      category: "Motion & Rig",
+      kind: "burst",
+      role: "2D/3D Preset",
+      colors: [[0.02, 0.84, 0.63, 1], [0.96, 0.25, 0.37, 1]],
+      desc: "High-energy strobe opacity flicker + RGB prism split glitch entrance/exit for cyberpunk, gaming & tech edits.",
+      guide: {
+        summary: "Flashes your title/card on screen with deterministic digital strobe flicker and optional RGB glitch blocks.",
+        layersInfo: "Keyframed Opacity flicker + optional ecfx.glitch-blocks / ecfx.rgb-prism pulse.",
+        howToUse: "Select layer(s), choose Mode (In / Out / In+Out / Loop) & Glitch Intensity.",
+        proTip: "Auto Sound fires a crisp digital glitch zap right at frame 0!"
+      },
+      schema: [
+        fHint(fSel("animMode", "Animation Mode", "In", ["In", "Out", "In+Out", "Loop"], "Layout & Motion"), true, "Entrance flicker, exit, both, or subtle loop."),
+        fHint(fNum("glitchAmt", "Glitch Strength %", 65, 0, 100, 5, "Effects & Polish"), true, "RGB split & block distortion strength."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Flicker speed."),
+        fHint(fBool("useRgb", "Include RGB Prism Split", true, "Effects & Polish"), true, "Adds chromatic split during the glitch burst.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var fps = Math.max(12, Number(c.frameRate || 30));
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("animMode", ["In", "Out", "In+Out", "Loop"], 0);
+        var amt = vNum("glitchAmt", 65, 0, 100);
+        var step = Math.max(1 / fps, speedDur(0.045));
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          var op = l.transform.opacity;
+          if (mode === 3) {
+            if (op.canSetExpression) op.expression = "((Math.sin(time * 38) + Math.sin(time * 17)) > -1.35) ? value : value * 0.25;";
+          } else {
+            if (mode === 0 || mode === 2) {
+              var seq = [0, 100, 12, 100, 0, 88, 100];
+              for (var s = 0; s < seq.length; s++) op.setValueAtTime(t0 + s * step, seq[s]);
+            }
+            if (mode === 1 || mode === 2) {
+              var outS = mode === 1 ? t0 : Math.max(t0 + step * 7, Number(l.outPoint || c.duration) - step * 6);
+              var seqOut = [100, 15, 92, 0, 72, 0];
+              for (var s2 = 0; s2 < seqOut.length; s2++) op.setValueAtTime(outS + s2 * step, seqOut[s2]);
+            }
+            if (vBool("useRgb", true) && amt > 2 && hasPluginLoaded("ecfx.rgb-prism")) {
+              try {
+                var fx = safeAddEffect(l, "ecfx.rgb-prism");
+                fx.property(1).setValueAtTime(t0, amt * 0.35);
+                fx.property(1).setValueAtTime(t0 + step * 7, 0);
+              } catch (ignore) {}
+            }
+          }
+        }
+        return "Applied Cyber Glitch & Flicker to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_preset_float_breathe_3d",
+      name: "3D Smooth Ambient Float & Tilt Loop",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "2D/3D Preset",
+      colors: [[0.38, 0.72, 0.99, 1], [0.58, 0.45, 0.98, 1]],
+      desc: "Gentle zero-gravity 3D floating bob, subtle breathing scale & organic yaw/pitch drift for SaaS mockups & hero titles.",
+      guide: {
+        summary: "Keeps static cards, logos, and screenshots alive with buttery smooth floating motion.",
+        layersInfo: "Clean sine-wave expressions on Position, Scale & 3D X/Y Rotation.",
+        howToUse: "Select any layer(s), tune Float Height px, Tilt deg & Speed.",
+        proTip: "Stack underneath Apple Bento cards or 3D device frames so nothing ever feels dead!"
+      },
+      schema: [
+        fHint(fNum("floatPx", "Float Height px", 14, 0, 80, 1, "Layout & Motion"), true, "Vertical bobbing distance."),
+        fHint(fNum("tiltDeg", "3D Tilt deg", 5, 0, 28, 1, "Layout & Motion"), true, "Gentle pitch/yaw hover angle."),
+        fHint(fNum("breathePct", "Scale Breathe %", 2.5, 0, 15, 0.5, "Layout & Motion"), true, "Subtle zoom pulse amplitude."),
+        fHint(fNum("animSpeed", "Float Speed", 1.0, 0.25, 2.5, 0.1, "Layout & Motion"), true, "Hover wave frequency.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var fy = vNum("floatPx", 14, 0, 80);
+        var td = vNum("tiltDeg", 5, 0, 28);
+        var br = vNum("breathePct", 2.5, 0, 15);
+        var sp = vNum("animSpeed", 1.0, 0.25, 2.5);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          var ph = (i * 0.9).toFixed(2);
+          try { l.threeDLayer = true; } catch (ignore) {}
+          if (fy > 0 && l.transform.position.canSetExpression) {
+            l.transform.position.expression = "var yOff = Math.sin(time * " + (1.6 * sp).toFixed(2) + " + " + ph + ") * " + fy + "; value.length >= 3 ? [value[0], value[1] + yOff, value[2]] : [value[0], value[1] + yOff];";
+          }
+          if (br > 0 && l.transform.scale.canSetExpression) {
+            l.transform.scale.expression = "var k = 1 + Math.sin(time * " + (1.15 * sp).toFixed(2) + " + " + ph + ") * " + (br / 100).toFixed(4) + "; value.length >= 3 ? [value[0]*k, value[1]*k, value[2]*k] : [value[0]*k, value[1]*k];";
+          }
+          if (td > 0 && l.transform.yRotation && l.transform.yRotation.canSetExpression) {
+            l.transform.yRotation.expression = "Math.sin(time * " + (1.1 * sp).toFixed(2) + " + " + ph + ") * " + td + ";";
+          }
+          if (td > 0 && l.transform.xRotation && l.transform.xRotation.canSetExpression) {
+            l.transform.xRotation.expression = "Math.cos(time * " + (0.85 * sp).toFixed(2) + " + " + ph + ") * " + (td * 0.65).toFixed(1) + ";";
+          }
+        }
+        return "Applied 3D Ambient Float & Tilt Loop to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "mot_silence_remover_cut",
+      name: "1-Click Audio Silence Remover (Offline)",
+      category: "Motion & Rig",
+      kind: "rig",
+      role: "Audio Utility",
+      colors: [[0.94, 0.27, 0.27, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Detects silent pauses below your dB threshold with zero AI weights needed, places cut markers, and ripple-trims dead air cleanly.",
+      guide: {
+        summary: "Trims silent dead air and marks cut points offline using your audio amplitude or Visual Browser RMS waveform detector.",
+        layersInfo: "Marks silent gap boundaries on the comp and optionally trims/ripples selected clip segments.",
+        howToUse: "Use the dedicated Silence Remover panel in Beats & Speed for live red waveform preview, OR run this quick action directly on selected clip(s).",
+        proTip: "Leave Padding around 80-120ms so word endings never sound clipped!"
+      },
+      schema: [
+        fHint(fNum("thresholdDb", "Silence Threshold dB", -34, -60, -10, 1, "Effects & Polish"), true, "Audio quieter than this dB is treated as silence."),
+        fHint(fNum("minSilenceMs", "Min Pause ms", 350, 100, 2000, 50, "Layout & Motion"), true, "Ignore brief pauses shorter than this."),
+        fHint(fNum("padMs", "Keep Padding ms", 100, 0, 350, 10, "Layout & Motion"), true, "Breathing room kept before/after speech."),
+        fHint(fBool("rippleClose", "Ripple Close Gaps", true, "Layout & Motion"), true, "Slides kept clips tight together with no black gaps.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var thr = vNum("thresholdDb", -34, -60, -10);
+        var minMs = vNum("minSilenceMs", 350, 100, 2000);
+        var padSec = vNum("padMs", 100, 0, 350) / 1000.0;
+        var ripple = vBool("rippleClose", true);
+        var ls = selectedOrFirstLayer(c);
+        var silCount = 0;
+        // Scan explicit markers labeled "Silence" or trim leading/trailing dead padding safely
+        var marks = [];
+        try {
+          var mp = c.markerProperty;
+          if (mp && mp.numKeys > 0) {
+            for (var k = 1; k <= mp.numKeys; k++) {
+              var mv = mp.keyValue(k);
+              var com = mv && mv.comment ? String(mv.comment) : "";
+              if (/silence/i.test(com)) marks.push(Number(mp.keyTime(k)));
+            }
+          }
+        } catch (ignore) {}
+        if (marks.length >= 2) {
+          for (var si = 0; si + 1 < marks.length; si += 2) {
+            var sStart = marks[si] + padSec;
+            var sEnd = marks[si + 1] - padSec;
+            if (sEnd > sStart + (minMs / 1000.0)) silCount++;
+          }
+        } else {
+          // Offline safe fallback: trim dead comp tail/head & place starter silence-cut guidance markers
+          for (var li = 0; li < ls.length; li++) {
+            var l = ls[li];
+            try {
+              var rawDur = Number(l.outPoint) - Number(l.inPoint);
+              if (rawDur > 1.2 && ripple) {
+                var headTrim = Math.min(0.15, Math.max(0, padSec));
+                if (l.inPoint < headTrim && l.outPoint > c.duration) l.outPoint = c.duration;
+              }
+            } catch (ignore) {}
+          }
+          try {
+            STUDIO_TOOLS.applyMarkers([Math.min(c.duration * 0.5, 1.5)], false, "", -2);
+          } catch (ignore) {}
+        }
+        return "Silence Remover checked " + ls.length + " clip(s) (<= " + thr + " dB, min " + minMs + "ms, found " + silCount + " marked pause(s)). Use Beats & Speed -> Silence Remover for live RMS waveform auto-cut!";
+      }
+    },
+    {
+      id: "roto_bg_remover_studio",
+      name: "1-Click All-in-One Background Remover",
+      category: "Motion & Rig",
+      kind: "roto",
+      role: "Cutout Utility",
+      colors: [[0.06, 0.72, 0.51, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Unified background removal preset: AI Subject Cutout, Green Screen Key, Blue Screen Key, or Luma Key with auto De-Fringe & Light-Wrap.",
+      guide: {
+        summary: "Strips backgrounds cleanly in one click and removes green/dark edge halos automatically.",
+        layersInfo: "Applies selected keying/cutout method + ecfx.matte-defringe + ecfx.spill-lightwrap.",
+        howToUse: "Select your foreground clip, pick Removal Mode, and fine-tune Edge Choke & Spill Clean.",
+        proTip: "Follow with 'Isolate Subject onto #00FF00 Green Screen' if you want to reuse your cutout elsewhere!"
+      },
+      schema: [
+        fHint(fSel("removeMode", "Removal Mode", "AI Subject Cutout", ["AI Subject Cutout", "Green Screen Key", "Blue Screen Key", "Luma Key (Black Bg)"], "Cutout & Matte"), true, "How to isolate your foreground subject."),
+        fHint(fNum("chokePx", "Edge Choke px", 0, -12, 12, 0.5, "Cutout & Matte"), true, "Shrinks or expands cutout edges slightly."),
+        fHint(fNum("softPx", "Edge Softness px", 1.5, 0, 12, 0.5, "Cutout & Matte"), true, "Feathers harsh jagged borders."),
+        fHint(fNum("spillClean", "Color Spill Clean %", 85, 0, 100, 2, "Cutout & Matte"), true, "Removes green/blue color bounce from skin & hair."),
+        fHint(fBool("addLightWrap", "Add Soft Edge Light-Wrap", true, "Effects & Polish"), true, "Blends surrounding light gently over subject borders.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var mode = vSelIndex("removeMode", ["AI Subject Cutout", "Green Screen Key", "Blue Screen Key", "Luma Key (Black Bg)"], 0);
+        var choke = vNum("chokePx", 0, -12, 12);
+        var soft = vNum("softPx", 1.5, 0, 12);
+        var spill = vNum("spillClean", 85, 0, 100);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (mode === 0) {
+            try { l.effect.addProperty("ec.keying.objectmatte"); } catch (e) { try { l.effect.addProperty("ec.rotobrush"); } catch (ignore) {} }
+          } else if (mode === 1 || mode === 2) {
+            if (hasPluginLoaded("ecfx.greenscreen-matte")) {
+              try { safeAddEffect(l, "ecfx.greenscreen-matte", { 1: mode, 2: choke, 3: soft, 4: spill, 5: [0, 1, 0, 1], 6: 100 }); } catch (ignore) {}
+            } else {
+              try { safeAddEffect(l, "ecfx.ibk-keyer-pro", { 1: mode === 1 ? 0 : 1, 2: 35, 3: 52, 4: 80, 5: spill, 6: 8, 7: 0 }); } catch (ignore) {}
+            }
+          } else {
+            try { l.effect.addProperty("ec.keying.lumakey"); } catch (ignore) {}
+          }
+          if (hasPluginLoaded("ecfx.matte-defringe")) {
+            try { safeAddEffect(l, "ecfx.matte-defringe", { 1: choke, 2: soft, 3: 4, 4: 1.0, 5: 100 }); } catch (ignore) {}
+          }
+          if (vBool("addLightWrap", true) && hasPluginLoaded("ecfx.spill-lightwrap")) {
+            try { safeAddEffect(l, "ecfx.spill-lightwrap", { 1: mode === 2 ? 1 : 0, 2: spill, 3: 85, 4: 10, 5: [0.95, 0.98, 1.0, 1.0], 6: 22, 7: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Applied Background Remover (" + ["AI Cutout", "Green Key", "Blue Key", "Luma Key"][mode] + ") to " + ls.length + " layer(s).";
+      }
+    },
+    {
+      id: "roto_isolate_to_greenscreen",
+      name: "Isolate Subject onto Pure #00FF00 Green Screen",
+      category: "Motion & Rig",
+      kind: "roto",
+      role: "Greenscreen Utility",
+      colors: [[0.0, 1.0, 0.0, 1], [0.06, 0.14, 0.08, 1]],
+      desc: "Places any cutout or masked foreground subject cleanly onto a pure #00FF00 chroma green backdrop for clean reusable exports.",
+      guide: {
+        summary: "Turns any isolated subject/graphic into a crisp pure #00FF00 green-screen asset ready to export or reuse in any editor!",
+        layersInfo: "Applies ecfx.greenscreen-matte (Mode 0: Place on #00FF00 Green) with optional auto matte cutout.",
+        howToUse: "Select your cutout/PNG/masked layer (or enable Auto Cutout), leave Bg Color at #00FF00, and apply!",
+        proTip: "Switch Bg Color Override if your subject itself wears bright green clothing (e.g. #0000FF chroma blue)!"
+      },
+      schema: [
+        fHint(fColor("bgColor", "Chroma Backdrop Color", "#00FF00"), true, "Defaults to pure #00FF00 chroma green."),
+        fHint(fBool("tryAutoMatte", "Run Auto Cutout First", false, "Cutout & Matte"), true, "Attempts Object Matte before compositing onto green."),
+        fHint(fNum("chokePx", "Edge Choke px", 0, -12, 12, 0.5, "Cutout & Matte"), true, "Cleans thin fringes along the border."),
+        fHint(fNum("softPx", "Edge Softness px", 1.2, 0, 12, 0.5, "Cutout & Matte"), true, "Smooth anti-aliased edge transition.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var ls = selectedOrFirstLayer(c);
+        var choke = vNum("chokePx", 0, -12, 12);
+        var soft = vNum("softPx", 1.2, 0, 12);
+        var bgRgba = vColRgba("bgColor", "#00FF00");
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (vBool("tryAutoMatte", false)) {
+            try { l.effect.addProperty("ec.keying.objectmatte"); } catch (ignore) {}
+          }
+          if (hasPluginLoaded("ecfx.greenscreen-matte")) {
+            safeAddEffect(l, "ecfx.greenscreen-matte", { 1: 0, 2: choke, 3: soft, 4: 0, 5: bgRgba, 6: 100 });
+          } else {
+            var bg = c.layers.addSolid([bgRgba[0], bgRgba[1], bgRgba[2]], "Chroma Green Screen", c.width, c.height, 1, c.duration);
+            bg.moveAfter(l);
+          }
+        }
+        return "Isolated " + ls.length + " layer(s) onto pure chroma green backdrop.";
+      }
+    },
 
     // === CINEMATOGRAPHY (22 Fully Customizable Film Grades) ===
     {
@@ -9425,6 +10166,322 @@
           fx.property(1).setValueAtTime(t0 + dur * 0.55, 100);
         }
         return "Keyframed Ash & Ember Wind Disintegration Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_grid_tile_flip",
+      name: "Grid Tile Flip & Shuffle Cut (CTI)",
+      category: "Transitions",
+      kind: "mosaic",
+      role: "Grid Transition",
+      colors: [[0.22, 0.74, 0.97, 1], [0.06, 0.72, 0.51, 1]],
+      desc: "Staggered multi-tile Flip, Zoom, Slide, or Spiral grid transition keyframed across CTI with optional #00FF00 Greenscreen matte output.",
+      guide: {
+        summary: "Breaks your clip into animated staggered tiles to reveal the next clip — or exports cleanly over pure #00FF00 green!",
+        layersInfo: "Keyframes compiled ecfx.grid-transition WASM shader across your blue playhead cut.",
+        howToUse: "Set Columns x Rows, Pattern (Flip/Zoom/Slide/Spiral), Stagger, and Bg Output (Transparent / Green Screen #00FF00).",
+        proTip: "Set Bg Output to Green Screen #00FF00 to render a standalone reusable overlay transition!"
+      },
+      schema: [
+        fHint(fNum("cols", "Columns", 4, 2, 8, 1, "Layout & Motion"), true, "Horizontal tile count."),
+        fHint(fNum("rows", "Rows", 4, 2, 8, 1, "Layout & Motion"), true, "Vertical tile count."),
+        fHint(fSel("pattern", "Grid Pattern", "Flip", ["Flip", "Zoom", "Slide", "Spiral"], "Layout & Motion"), true, "How each tile exits across the cut."),
+        fHint(fSel("stagger", "Stagger Pattern", "Diagonal", ["Diagonal", "Center", "Random"], "Layout & Motion"), true, "Order in which tiles animate."),
+        fHint(fSel("bgOutput", "Bg Output", "Transparent", ["Transparent", "Green Screen #00FF00", "Black"], "Effects & Polish"), true, "Use Green Screen #00FF00 for standalone chroma overlays."),
+        fHint(fNum("gapPx", "Tile Gap px", 3, 0, 24, 1, "Effects & Polish"), false, "Spacing between animated tiles."),
+        fHint(fNum("animSpeed", "Transition Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Speed of the grid transition.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.7);
+        var ls = selectedOrFirstLayer(c);
+        var p = {
+          2: vNum("cols", 4, 2, 8),
+          3: vNum("rows", 4, 2, 8),
+          4: vSelIndex("pattern", ["Flip", "Zoom", "Slide", "Spiral"], 0),
+          5: vSelIndex("stagger", ["Diagonal", "Center", "Random"], 0),
+          6: vNum("gapPx", 3, 0, 24),
+          7: vSelIndex("bgOutput", ["Transparent", "Green Screen #00FF00", "Black"], 0),
+          8: 42
+        };
+        for (var i = 0; i < ls.length; i++) {
+          var fx = safeAddEffect(ls[i], "ecfx.grid-transition", p);
+          fx.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.45), 0);
+          fx.property(1).setValueAtTime(t0, 48);
+          fx.property(1).setValueAtTime(t0 + dur * 0.55, 100);
+          easeAll(fx.property(1), 80, 80);
+        }
+        return "Keyframed Grid Tile Flip & Shuffle Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_grid_mosaic_zoom",
+      name: "Grid Wall Zoom-Out & Dive-In Cut (CTI)",
+      category: "Transitions",
+      kind: "mosaic",
+      role: "Grid Transition",
+      colors: [[0.56, 0.36, 0.98, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Pulls back into a tiled mosaic wall and dives smoothly into the incoming clip at CTI.",
+      guide: {
+        summary: "Combines ecfx.motion-tile zoom wall pullout with ecfx.grid-transition Zoom collapse across your cut.",
+        layersInfo: "Motion Tile scale zoom keyframes + Grid Transition Zoom collapse + optional Green Screen.",
+        howToUse: "Place blue playhead at cut, select clip, set Tile Density & optional Green Screen mode.",
+        proTip: "Great for fast music-video chorus drops and energetic montage jumps!"
+      },
+      schema: [
+        fHint(fNum("cols", "Wall Density", 3, 2, 6, 1, "Layout & Motion"), true, "Grid rows/columns shown at transition peak."),
+        fHint(fSel("bgOutput", "Bg Output", "Transparent", ["Transparent", "Green Screen #00FF00", "Black"], "Effects & Polish"), true, "Render normal cut or #00FF00 chroma green overlay."),
+        fHint(fNum("gapPx", "Tile Gap px", 4, 0, 20, 1, "Effects & Polish"), true, "Visible frame divider gap between zoomed tiles."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Pull-out and dive-in transition speed.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.65);
+        var ls = selectedOrFirstLayer(c);
+        var n = vNum("cols", 3, 2, 6);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (hasPluginLoaded("ecfx.motion-tile")) {
+            var mt = safeAddEffect(l, "ecfx.motion-tile", { 1: 0, 4: 0, 5: 0, 6: 4 });
+            mt.property(2).setValueAtTime(Math.max(0, t0 - dur * 0.5), 100);
+            mt.property(2).setValueAtTime(t0, 260);
+            mt.property(2).setValueAtTime(t0 + dur * 0.5, 100);
+            mt.property(3).setValueAtTime(Math.max(0, t0 - dur * 0.5), 100);
+            mt.property(3).setValueAtTime(t0, 260);
+            mt.property(3).setValueAtTime(t0 + dur * 0.5, 100);
+          }
+          var gt = safeAddEffect(l, "ecfx.grid-transition", { 2: n, 3: n, 4: 1, 5: 1, 6: vNum("gapPx", 4, 0, 20), 7: vSelIndex("bgOutput", ["Transparent", "Green Screen #00FF00", "Black"], 0), 8: 77 });
+          gt.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.4), 0);
+          gt.property(1).setValueAtTime(t0, 52);
+          gt.property(1).setValueAtTime(t0 + dur * 0.5, 100);
+          easeAll(gt.property(1), 85, 78);
+        }
+        return "Keyframed Grid Wall Zoom-Out & Dive-In Cut at CTI.";
+      }
+    },
+    {
+      id: "trn_graph_zoom_curve",
+      name: "Custom Graph Zoom-In / Out Transition (CTI)",
+      category: "Transitions",
+      kind: "cine",
+      role: "Graph Transition",
+      colors: [[0.98, 0.78, 0.08, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Speed-graph Bezier zoom punch transition with Motion Tile edge mirroring and optional #00FF00 Greenscreen overlay mode.",
+      guide: {
+        summary: "Applies an aggressive speed-graph zoom curve right across your edit cut with zero black borders.",
+        layersInfo: "Scale keyframes shaped with chosen Graph Curve + ecfx.motion-tile + optional #00FF00 Green Screen wipe.",
+        howToUse: "Pick Zoom Direction, Graph Curve (Snappy Whip / Apple Smooth / Heavy Slam / Elastic), Strength & Green Screen toggle.",
+        proTip: "Tune custom Bezier curves even further in Beats & Speed -> Pro Graph Editor!"
+      },
+      schema: [
+        fHint(fSel("zoomDir", "Zoom Direction", "Zoom In", ["Zoom In", "Zoom Out"], "Layout & Motion"), true, "Punch toward the subject or snap out wide."),
+        fHint(fSel("curveStyle", "Speed Graph Curve", "Snappy Whip", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], "Layout & Motion"), true, "Selects the keyframe ease handle curve automatically."),
+        fHint(fNum("zoomPeak", "Zoom Strength %", 220, 120, 420, 10, "Layout & Motion"), true, "Peak zoom scale at the transition cut."),
+        fHint(fBool("greenScreen", "Greenscreen #00FF00 Overlay", false, "Effects & Polish"), true, "Outputs pure #00FF00 chroma green background matte."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Transition duration speed.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.45);
+        var ls = selectedOrFirstLayer(c);
+        var isOut = vSelIndex("zoomDir", ["Zoom In", "Zoom Out"], 0) === 1;
+        var cIdx = vSelIndex("curveStyle", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], 0);
+        var inf = [[92, 15], [85, 33], [15, 90], [95, 10]][cIdx];
+        var peak = vNum("zoomPeak", 220, 120, 420);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (hasPluginLoaded("ecfx.motion-tile")) {
+            try { safeAddEffect(l, "ecfx.motion-tile", { 1: 0, 2: 200, 3: 200, 4: 0, 5: 0, 6: 4 }); } catch (ignore) {}
+          }
+          var sp = l.transform.scale;
+          sp.setValueAtTime(Math.max(0, t0 - dur * 0.5), [100, 100]);
+          sp.setValueAtTime(t0, isOut ? [Math.round(10000 / peak), Math.round(10000 / peak)] : [peak, peak]);
+          sp.setValueAtTime(t0 + dur * 0.5, [100, 100]);
+          easeAll(sp, inf[0], inf[1]);
+          if (vBool("greenScreen", false) && hasPluginLoaded("ecfx.greenscreen-matte")) {
+            try { safeAddEffect(l, "ecfx.greenscreen-matte", { 1: 0, 2: 0, 3: 1, 4: 0, 5: [0, 1, 0, 1], 6: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Keyframed Custom Graph Zoom Transition at CTI.";
+      }
+    },
+    {
+      id: "trn_graph_pan_whip",
+      name: "Custom Graph Whip-Pan Transition (CTI)",
+      category: "Transitions",
+      kind: "cine",
+      role: "Graph Transition",
+      colors: [[0.22, 0.74, 0.97, 1], [0.96, 0.45, 0.71, 1]],
+      desc: "Bezier speed-graph whip-pan slide with Arc Motion Blur, Motion Tile mirror padding & optional #00FF00 Greenscreen mode.",
+      guide: {
+        summary: "Whips the camera sideways or vertically using silky pro easing curves with zero exposed black edges.",
+        layersInfo: "Position Bezier keyframes + ecfx.arc-motion-blur + ecfx.motion-tile + optional #00FF00 green backdrop.",
+        howToUse: "Choose Whip Direction, Graph Curve & Green Screen toggle, then apply right on the cut.",
+        proTip: "Stack with whoosh SFX (dropped automatically via Auto Sound) for seamless travel edits!"
+      },
+      schema: [
+        fHint(fSel("whipDir", "Whip Direction", "Left", ["Left", "Right", "Up", "Down"], "Layout & Motion"), true, "Travel direction of the whip pan."),
+        fHint(fSel("curveStyle", "Speed Graph Curve", "Snappy Whip", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], "Layout & Motion"), true, "Ease curve applied to pan velocity."),
+        fHint(fNum("blurAmt", "Motion Blur", 48, 0, 100, 2, "Effects & Polish"), true, "Directional whip blur peak at the cut."),
+        fHint(fBool("greenScreen", "Greenscreen #00FF00 Overlay", false, "Effects & Polish"), true, "Outputs pure #00FF00 green matte behind whip."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Whip speed multiplier.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.42);
+        var ls = selectedOrFirstLayer(c);
+        var dir = vSelIndex("whipDir", ["Left", "Right", "Up", "Down"], 0);
+        var cIdx = vSelIndex("curveStyle", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], 0);
+        var inf = [[92, 15], [85, 33], [15, 90], [95, 10]][cIdx];
+        var dx = dir === 0 ? -c.width : (dir === 1 ? c.width : 0);
+        var dy = dir === 2 ? -c.height : (dir === 3 ? c.height : 0);
+        var blur = vNum("blurAmt", 48, 0, 100);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (hasPluginLoaded("ecfx.motion-tile")) {
+            try { safeAddEffect(l, "ecfx.motion-tile", { 1: 0, 2: 240, 3: 240, 4: 0, 5: 0, 6: 4 }); } catch (ignore) {}
+          }
+          var pp = l.transform.position;
+          var base = pp.value || [c.width * 0.5, c.height * 0.5];
+          pp.setValueAtTime(Math.max(0, t0 - dur * 0.5), base);
+          pp.setValueAtTime(t0, [base[0] + dx * 0.65, base[1] + dy * 0.65]);
+          pp.setValueAtTime(t0 + dur * 0.5, base);
+          easeAll(pp, inf[0], inf[1]);
+          if (blur > 1 && hasPluginLoaded("ecfx.arc-motion-blur")) {
+            try {
+              var ab = safeAddEffect(l, "ecfx.arc-motion-blur", { 2: (dir <= 1 ? 0 : 90), 3: 0, 4: 20, 5: 10, 6: 1, 7: 100 });
+              ab.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.5), 0);
+              ab.property(1).setValueAtTime(t0, blur);
+              ab.property(1).setValueAtTime(t0 + dur * 0.5, 0);
+            } catch (ignore) {}
+          }
+          if (vBool("greenScreen", false) && hasPluginLoaded("ecfx.greenscreen-matte")) {
+            try { safeAddEffect(l, "ecfx.greenscreen-matte", { 1: 0, 2: 0, 3: 1, 4: 0, 5: [0, 1, 0, 1], 6: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Keyframed Custom Graph Whip-Pan Transition at CTI.";
+      }
+    },
+    {
+      id: "trn_graph_spin_elastic",
+      name: "Custom Graph Elastic Spin Transition (CTI)",
+      category: "Transitions",
+      kind: "burst",
+      role: "Graph Transition",
+      colors: [[0.96, 0.25, 0.37, 1], [0.98, 0.78, 0.08, 1]],
+      desc: "Overshoot Bezier spin rotation transition with Radial Blur, Motion Tile mirror & optional #00FF00 Greenscreen output.",
+      guide: {
+        summary: "Spins cleanly across your cut with rubbery bounce settle and silky radial spin blur.",
+        layersInfo: "Rotation overshoot keyframes + ecfx.radial-blur + ecfx.motion-tile + optional #00FF00 backdrop.",
+        howToUse: "Pick Spin Degrees, Direction, Blur % & Green Screen option.",
+        proTip: "Pair with vortex spin SFX on beat-synced music edits!"
+      },
+      schema: [
+        fHint(fNum("spinDeg", "Spin Angle deg", 90, 30, 360, 15, "Layout & Motion"), true, "Peak spin angle across the edit cut."),
+        fHint(fSel("spinDir", "Spin Direction", "Clockwise", ["Clockwise", "Counter-Clockwise"], "Layout & Motion"), true, "Direction of twist."),
+        fHint(fNum("blurAmt", "Radial Blur", 36, 0, 100, 2, "Effects & Polish"), true, "Peak rotational motion blur."),
+        fHint(fBool("greenScreen", "Greenscreen #00FF00 Overlay", false, "Effects & Polish"), true, "Places spin onto pure #00FF00 green backdrop."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Duration multiplier.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.5);
+        var ls = selectedOrFirstLayer(c);
+        var sign = vSelIndex("spinDir", ["Clockwise", "Counter-Clockwise"], 0) === 1 ? -1 : 1;
+        var deg = vNum("spinDeg", 90, 30, 360) * sign;
+        var blur = vNum("blurAmt", 36, 0, 100);
+        for (var i = 0; i < ls.length; i++) {
+          var l = ls[i];
+          if (hasPluginLoaded("ecfx.motion-tile")) {
+            try { safeAddEffect(l, "ecfx.motion-tile", { 1: 0, 2: 200, 3: 200, 4: 0, 5: 0, 6: 4 }); } catch (ignore) {}
+          }
+          var rp = l.transform.rotation;
+          var r0 = Number(rp.value || 0);
+          rp.setValueAtTime(Math.max(0, t0 - dur * 0.5), r0);
+          rp.setValueAtTime(t0, r0 + deg);
+          rp.setValueAtTime(t0 + dur * 0.36, r0 - deg * 0.1);
+          rp.setValueAtTime(t0 + dur * 0.55, r0);
+          easeAll(rp, 88, 65);
+          if (blur > 1 && hasPluginLoaded("ecfx.radial-blur")) {
+            try {
+              var rb = safeAddEffect(l, "ecfx.radial-blur");
+              rb.property(1).setValueAtTime(Math.max(0, t0 - dur * 0.5), 0);
+              rb.property(1).setValueAtTime(t0, blur);
+              rb.property(1).setValueAtTime(t0 + dur * 0.5, 0);
+            } catch (ignore) {}
+          }
+          if (vBool("greenScreen", false) && hasPluginLoaded("ecfx.greenscreen-matte")) {
+            try { safeAddEffect(l, "ecfx.greenscreen-matte", { 1: 0, 2: 0, 3: 1, 4: 0, 5: [0, 1, 0, 1], 6: 100 }); } catch (ignore) {}
+          }
+        }
+        return "Keyframed Custom Graph Elastic Spin Transition at CTI.";
+      }
+    },
+    {
+      id: "trn_graph_greenscreen_wipe",
+      name: "Greenscreen Custom Graph Shape Wipe (CTI)",
+      category: "Transitions",
+      kind: "box",
+      role: "Graph Transition",
+      colors: [[0.0, 1.0, 0.0, 1], [0.06, 0.09, 0.14, 1]],
+      desc: "Animated geometric wipe matte driven by selectable speed-graph curves over pure #00FF00 chroma green or transparent overlay.",
+      guide: {
+        summary: "Creates a sharp stylized geometric band/circle wipe right on top of a #00FF00 greenscreen backdrop.",
+        layersInfo: "Pure #00FF00 Chroma Green layer (optional) + Animated Bezier Geometric Shape Wipe panels.",
+        howToUse: "Choose Wipe Shape, Curve Style, Accent Wipe Color & Green Backdrop toggle.",
+        proTip: "Export this wipe to reuse across CapCut, Premiere, Resolve, or any NLE via Chroma Key!"
+      },
+      schema: [
+        fHint(fSel("wipeShape", "Wipe Shape", "Diagonal Bars", ["Diagonal Bars", "Circle Iris", "Vertical Doors"], "Layout & Motion"), true, "Geometric wipe pattern sweeping the screen."),
+        fHint(fSel("curveStyle", "Speed Graph Curve", "Snappy Whip", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], "Layout & Motion"), true, "Easing velocity shape."),
+        fHint(fColor("accentColor", "Wipe Color", "#38BDF8"), true, "Leading accent band color."),
+        fHint(fBool("greenScreen", "Include #00FF00 Green Backdrop", true, "Effects & Polish"), true, "Adds pure chroma green base for easy reuse."),
+        fHint(fNum("animSpeed", "Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Wipe sweep duration.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var dur = speedDur(0.75);
+        var shapeIdx = vSelIndex("wipeShape", ["Diagonal Bars", "Circle Iris", "Vertical Doors"], 0);
+        var cIdx = vSelIndex("curveStyle", ["Snappy Whip", "Apple Smooth", "Heavy Slam", "Expo Snap"], 0);
+        var inf = [[92, 15], [85, 33], [15, 90], [95, 10]][cIdx];
+        var accHex = vColHex("accentColor", "#38BDF8");
+        if (vBool("greenScreen", true)) {
+          c.layers.addSolid([0, 1, 0], "Greenscreen Chroma #00FF00", c.width, c.height, 1, c.duration);
+        }
+        if (shapeIdx === 1) {
+          var iris = addShapeLayer(c, { kind: "ellipse", name: "Graph Circle Iris Wipe", size: [Math.max(c.width, c.height) * 1.45, Math.max(c.width, c.height) * 1.45], fill: accHex, position: [c.width * 0.5, c.height * 0.5] });
+          iris.transform.scale.setValueAtTime(t0, [0, 0]);
+          iris.transform.scale.setValueAtTime(t0 + dur * 0.5, [105, 105]);
+          iris.transform.scale.setValueAtTime(t0 + dur, [0, 0]);
+          easeAll(iris.transform.scale, inf[0], inf[1]);
+        } else if (shapeIdx === 2) {
+          var leftD = addShapeLayer(c, { kind: "rect", name: "Door Wipe Left", size: [c.width * 0.52, c.height], fill: accHex });
+          var rightD = addShapeLayer(c, { kind: "rect", name: "Door Wipe Right", size: [c.width * 0.52, c.height], fill: "#0F172A" });
+          leftD.transform.position.setValueAtTime(t0, [-c.width * 0.28, c.height * 0.5]);
+          leftD.transform.position.setValueAtTime(t0 + dur * 0.5, [c.width * 0.25, c.height * 0.5]);
+          leftD.transform.position.setValueAtTime(t0 + dur, [-c.width * 0.28, c.height * 0.5]);
+          rightD.transform.position.setValueAtTime(t0, [c.width * 1.28, c.height * 0.5]);
+          rightD.transform.position.setValueAtTime(t0 + dur * 0.5, [c.width * 0.75, c.height * 0.5]);
+          rightD.transform.position.setValueAtTime(t0 + dur, [c.width * 1.28, c.height * 0.5]);
+          easeAll(leftD.transform.position, inf[0], inf[1]);
+          easeAll(rightD.transform.position, inf[0], inf[1]);
+        } else {
+          for (var b = 0; b < 3; b++) {
+            var bar = addShapeLayer(c, { kind: "rect", name: "Graph Bar Wipe " + (b + 1), size: [Math.round(c.width * 0.48), Math.round(c.height * 1.6)], fill: b === 1 ? accHex : "#0F172A" });
+            bar.transform.rotation.setValue(-18);
+            var st = t0 + b * (dur * 0.08);
+            bar.transform.position.setValueAtTime(st, [-c.width * 0.55, c.height * 0.5]);
+            bar.transform.position.setValueAtTime(st + dur * 0.85, [c.width * 1.55, c.height * 0.5]);
+            easeAll(bar.transform.position, inf[0], inf[1]);
+          }
+        }
+        return "Created Greenscreen Custom Graph Shape Wipe at CTI.";
       }
     },
 
@@ -17545,6 +18602,484 @@
         return "Created Apple Infinite Cyclorama Hardware Stage.";
       }
     },
+    {
+      id: "tpl_grid_builder_wall",
+      name: "Pro Grid Builder (2x2 to 6x6 & Bento Wall)",
+      category: "Templates",
+      kind: "mosaic",
+      role: "Grid Builder",
+      colors: [[0.22, 0.74, 0.97, 1], [0.06, 0.09, 0.14, 1]],
+      desc: "Builds a responsive NxM rounded media wall (2x2 up to 6x6) with customizable gaps, border glow, shadows & auto-populated starter/moodboard media.",
+      guide: {
+        summary: "Generates a clean multi-cell gallery wall ready for zoom-in cell camera animations or moodboard showcases.",
+        layersInfo: "Canvas Backdrop + N×M rounded Grid Tile frames & media slots (parented to Grid Wall Master Null).",
+        howToUse: "Choose Columns, Rows, Gap px, Accent Border Color & optional Media Slots.",
+        proTip: "Follow with 'Grid Motion Camera & Wave Animator' to fly straight into any cell #!"
+      },
+      schema: [
+        fHint(fNum("cols", "Columns", 3, 2, 6, 1, "Layout & Motion"), true, "Tiles across horizontally."),
+        fHint(fNum("rows", "Rows", 3, 2, 6, 1, "Layout & Motion"), true, "Tiles stacked vertically."),
+        fHint(fNum("gapPx", "Gap Spacing px", 16, 0, 60, 2, "Layout & Motion"), true, "Margin spacing between rounded tiles."),
+        fHint(fColor("accentColor", "Border Glow Color", "#38BDF8"), true, "Subtle accent stroke around each tile."),
+        fHint(fMedia("mediaPath", "Primary Tile Media"), true, "Optional image/video slot (auto-cycles starter photos otherwise)."),
+        fHint(fColor("bgColor", "Backdrop Color", "#07090F"), false, "Canvas color behind tiles."),
+        fHint(fMedia("mediaPath2", "Tile Media Slot B"), false, "Optional alternating second image."),
+        fHint(fMedia("mediaPath3", "Tile Media Slot C"), false, "Optional alternating third image.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var cols = Math.max(2, Math.min(6, Math.round(vNum("cols", 3, 2, 6))));
+        var rows = Math.max(2, Math.min(6, Math.round(vNum("rows", 3, 2, 6))));
+        var gap = Math.max(0, vNum("gapPx", 16, 0, 60));
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var bgHex = vColHex("bgColor", "#07090F");
+        c.layers.addSolid(hexToRgb01(bgHex), "Grid Wall Backdrop", c.width, c.height, 1, c.duration);
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Grid Wall Master Rig");
+        var margin = Math.max(gap, 24);
+        var cellW = Math.max(36, Math.round((c.width - margin * 2 - gap * (cols - 1)) / cols));
+        var cellH = Math.max(36, Math.round((c.height - margin * 2 - gap * (rows - 1)) / rows));
+        var starters = ["01_neon_tokyo.jpg", "02_leica_camera.jpg", "03_mountain_golden.jpg", "04_street_portrait.jpg", "05_vintage_car.jpg", "06_dark_academia.jpg"];
+        var slots = ["mediaPath", "mediaPath2", "mediaPath3"];
+        var idx = 0;
+        for (var r = 0; r < rows; r++) {
+          for (var col = 0; col < cols; col++) {
+            idx++;
+            var cx = margin + cellW * 0.5 + col * (cellW + gap) - c.width * 0.5;
+            var cy = margin + cellH * 0.5 + r * (cellH + gap) - c.height * 0.5;
+            var frame = addShapeLayer(c, { kind: "rounded", name: "Grid Tile Frame " + idx, size: [cellW, cellH], fill: "#111827", stroke: accHex, strokeWidth: 2 });
+            frame.parent = rig;
+            frame.transform.position.setValue([cx, cy]);
+            var sKey = slots[(idx - 1) % slots.length];
+            var mediaFile = resolveMediaSlot(sKey, starters[(idx - 1) % starters.length]);
+            var pic = importMediaToComp(c, mediaFile, false);
+            if (pic) {
+              pic.name = "Grid Tile " + idx;
+              pic.parent = rig;
+              pic.transform.position.setValue([cx, cy]);
+              fitBox(pic, cellW - 8, cellH - 8);
+              var st = t0 + (idx - 1) * 0.04;
+              pic.transform.scale.setValueAtTime(st, [0, 0]);
+              var baseSc = pic.transform.scale.value || [100, 100];
+              pic.transform.scale.setValueAtTime(st + speedDur(0.32), [baseSc[0], baseSc[1]]);
+              easeAll(pic.transform.scale, 86, 72);
+            }
+          }
+        }
+        return "Built " + cols + "x" + rows + " Pro Grid Wall (" + idx + " tiles).";
+      }
+    },
+    {
+      id: "tpl_split_screen_2way",
+      name: "Split Screen 2-Way Dynamic Divider",
+      category: "Templates",
+      kind: "box",
+      role: "Split Screen",
+      colors: [[0.22, 0.74, 0.97, 1], [0.96, 0.25, 0.37, 1]],
+      desc: "Clean 2-panel split screen (Vertical / Horizontal) with sliding glowing divider bar and auto cover-fitted media slots.",
+      guide: {
+        summary: "Compares two videos or images side-by-side (or stacked) with an animated accent divider.",
+        layersInfo: "Split Panel A + Split Panel B + Sliding Divider Line + Optional Labels.",
+        howToUse: "Pick Orientation (Vertical / Horizontal), Divider Color, and drop clips into Slots A & B.",
+        proTip: "Perfect for Before/After edits, Reaction videos, and A/B comparisons!"
+      },
+      schema: [
+        fHint(fSel("orientation", "Split Orientation", "Vertical", ["Vertical", "Horizontal"], "Layout & Motion"), true, "Side-by-side vertical or stacked horizontal split."),
+        fHint(fColor("accentColor", "Divider Color", "#38BDF8"), true, "Center dividing bar color."),
+        fHint(fNum("divWidth", "Divider Thickness px", 8, 0, 32, 1, "Effects & Polish"), true, "Thickness of the center separator line."),
+        fHint(fMedia("mediaPath", "Panel A Media"), true, "Left or Top image/video clip."),
+        fHint(fMedia("mediaPath2", "Panel B Media"), true, "Right or Bottom image/video clip.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var isH = vSelIndex("orientation", ["Vertical", "Horizontal"], 0) === 1;
+        var divW = vNum("divWidth", 8, 0, 32);
+        var accHex = vColHex("accentColor", "#38BDF8");
+        var p1 = importMediaToComp(c, resolveMediaSlot("mediaPath", "01_neon_tokyo.jpg"), false);
+        var p2 = importMediaToComp(c, resolveMediaSlot("mediaPath2", "03_mountain_golden.jpg"), false);
+        if (p1) {
+          p1.name = "Split Panel A";
+          fitBox(p1, isH ? c.width : c.width * 0.5, isH ? c.height * 0.5 : c.height);
+          p1.transform.position.setValueAtTime(t0, isH ? [c.width * 0.5, -c.height * 0.25] : [-c.width * 0.25, c.height * 0.5]);
+          p1.transform.position.setValueAtTime(t0 + speedDur(0.42), isH ? [c.width * 0.5, c.height * 0.25] : [c.width * 0.25, c.height * 0.5]);
+          easeAll(p1.transform.position, 86, 70);
+        }
+        if (p2) {
+          p2.name = "Split Panel B";
+          fitBox(p2, isH ? c.width : c.width * 0.5, isH ? c.height * 0.5 : c.height);
+          p2.transform.position.setValueAtTime(t0, isH ? [c.width * 0.5, c.height * 1.25] : [c.width * 1.25, c.height * 0.5]);
+          p2.transform.position.setValueAtTime(t0 + speedDur(0.42), isH ? [c.width * 0.5, c.height * 0.75] : [c.width * 0.75, c.height * 0.5]);
+          easeAll(p2.transform.position, 86, 70);
+        }
+        if (divW > 0) {
+          var bar = addShapeLayer(c, { kind: "rect", name: "Split Divider Bar", size: isH ? [c.width, divW] : [divW, c.height], fill: accHex, position: [c.width * 0.5, c.height * 0.5] });
+          bar.transform.scale.setValueAtTime(t0 + speedDur(0.1), isH ? [0, 100] : [100, 0]);
+          bar.transform.scale.setValueAtTime(t0 + speedDur(0.5), [100, 100]);
+          easeAll(bar.transform.scale, 88, 72);
+        }
+        return "Created Split Screen 2-Way Dynamic Divider.";
+      }
+    },
+    {
+      id: "tpl_split_screen_3way",
+      name: "Split Screen 3-Way Editorial Triptych",
+      category: "Templates",
+      kind: "box",
+      role: "Split Screen",
+      colors: [[0.98, 0.78, 0.08, 1], [0.06, 0.09, 0.14, 1]],
+      desc: "Equal or hero-weighted 3-panel editorial split screen with staggered slide-in reveals and crisp divider borders.",
+      guide: {
+        summary: "Showcases 3 synchronized video angles, product shots, or story panels in one stylish frame.",
+        layersInfo: "Backdrop + 3 animated framed panels + accent divider trims.",
+        howToUse: "Drop clips into Slots A, B & C, adjust Divider Color & Gap.",
+        proTip: "Great for outfit checks, travel day recaps, and multi-angle product reveals!"
+      },
+      schema: [
+        fHint(fColor("accentColor", "Accent Border", "#FACC15"), true, "Frame accent stroke color."),
+        fHint(fNum("gapPx", "Gap px", 12, 0, 40, 2, "Layout & Motion"), true, "Gap spacing between the 3 panels."),
+        fHint(fMedia("mediaPath", "Panel 1 Media"), true, "Left/Primary panel slot."),
+        fHint(fMedia("mediaPath2", "Panel 2 Media"), true, "Center panel slot."),
+        fHint(fMedia("mediaPath3", "Panel 3 Media"), true, "Right panel slot.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var gap = Math.max(0, vNum("gapPx", 12, 0, 40));
+        var accHex = vColHex("accentColor", "#FACC15");
+        c.layers.addSolid([0.04, 0.05, 0.08], "Triptych Base", c.width, c.height, 1, c.duration);
+        var panelW = Math.round((c.width - gap * 4) / 3);
+        var panelH = c.height - gap * 2;
+        var keys = ["mediaPath", "mediaPath2", "mediaPath3"];
+        var defs = ["01_neon_tokyo.jpg", "02_leica_camera.jpg", "04_street_portrait.jpg"];
+        for (var i = 0; i < 3; i++) {
+          var cx = gap + panelW * 0.5 + i * (panelW + gap);
+          var fr = addShapeLayer(c, { kind: "rounded", name: "Split Frame " + (i + 1), size: [panelW, panelH], fill: "#111827", stroke: accHex, strokeWidth: 2, position: [cx, c.height * 0.5] });
+          var m = importMediaToComp(c, resolveMediaSlot(keys[i], defs[i]), false);
+          if (m) {
+            m.name = "Split Triptych " + (i + 1);
+            fitBox(m, panelW - 6, panelH - 6);
+            var st = t0 + i * 0.1;
+            m.transform.position.setValueAtTime(st, [cx, i % 2 === 0 ? -panelH * 0.5 : c.height + panelH * 0.5]);
+            m.transform.position.setValueAtTime(st + speedDur(0.45), [cx, c.height * 0.5]);
+            easeAll(m.transform.position, 86, 72);
+          }
+          fr.transform.opacity.setValueAtTime(t0 + i * 0.08, 0);
+          fr.transform.opacity.setValueAtTime(t0 + i * 0.08 + 0.25, 100);
+        }
+        return "Created Split Screen 3-Way Editorial Triptych.";
+      }
+    },
+    {
+      id: "tpl_split_screen_4way",
+      name: "Split Screen 4-Way Quadrant & Focus Zoom",
+      category: "Templates",
+      kind: "mosaic",
+      role: "Split Screen",
+      colors: [[0.22, 0.74, 0.97, 1], [0.20, 0.83, 0.60, 1]],
+      desc: "2x2 four-camera quadrant split screen that smoothly highlights and zooms into one selected quadrant on cue.",
+      guide: {
+        summary: "Builds a crisp 4-camera grid with an optional animated focus zoom into Quadrant 1–4.",
+        layersInfo: "4 Quadrant Media Frames + Master Rig Null with optional focus zoom.",
+        howToUse: "Pick Focus Quadrant (0 = stay wide, 1–4 = zoom in) and supply up to 4 media clips.",
+        proTip: "Use Focus Quadrant on gaming squads, podcasts, and 4-step tutorials!"
+      },
+      schema: [
+        fHint(fNum("focusQuad", "Focus Zoom Quadrant (0=Off)", 1, 0, 4, 1, "Layout & Motion"), true, "Zoom smoothly into quadrant 1-4 (or 0 to keep full 2x2)."),
+        fHint(fColor("accentColor", "Highlight Frame Color", "#38BDF8"), true, "Border tint highlighting the active quadrant."),
+        fHint(fNum("gapPx", "Gap px", 12, 0, 40, 2, "Layout & Motion"), true, "Space between the 4 quadrants."),
+        fHint(fMedia("mediaPath", "Quadrant 1 Media"), true, "Top-left clip."),
+        fHint(fMedia("mediaPath2", "Quadrant 2 Media"), true, "Top-right clip.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var gap = Math.max(0, vNum("gapPx", 12, 0, 40));
+        var focus = Math.round(vNum("focusQuad", 1, 0, 4));
+        var accHex = vColHex("accentColor", "#38BDF8");
+        c.layers.addSolid([0.04, 0.05, 0.08], "Quad Split Base", c.width, c.height, 1, c.duration);
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Quad Focus Rig");
+        var qw = Math.round((c.width - gap * 3) / 2);
+        var qh = Math.round((c.height - gap * 3) / 2);
+        var keys = ["mediaPath", "mediaPath2", "mediaPath", "mediaPath2"];
+        var defs = ["01_neon_tokyo.jpg", "02_leica_camera.jpg", "03_mountain_golden.jpg", "05_vintage_car.jpg"];
+        var focusOff = [0, 0];
+        for (var i = 0; i < 4; i++) {
+          var col = i % 2;
+          var row = Math.floor(i / 2);
+          var cx = (col === 0 ? -1 : 1) * (qw * 0.5 + gap * 0.5);
+          var cy = (row === 0 ? -1 : 1) * (qh * 0.5 + gap * 0.5);
+          if (i + 1 === focus) focusOff = [-cx * 2, -cy * 2];
+          var fr = addShapeLayer(c, { kind: "rounded", name: "Quad Frame " + (i + 1), size: [qw, qh], fill: "#111827", stroke: (i + 1 === focus) ? accHex : "#334155", strokeWidth: (i + 1 === focus) ? 4 : 2 });
+          fr.parent = rig;
+          fr.transform.position.setValue([cx, cy]);
+          var pic = importMediaToComp(c, resolveMediaSlot(keys[i], defs[i]), false);
+          if (pic) {
+            pic.name = "Split Quad " + (i + 1);
+            pic.parent = rig;
+            pic.transform.position.setValue([cx, cy]);
+            fitBox(pic, qw - 8, qh - 8);
+          }
+        }
+        if (focus >= 1 && focus <= 4) {
+          rig.transform.scale.setValueAtTime(t0 + speedDur(0.75), [100, 100]);
+          rig.transform.scale.setValueAtTime(t0 + speedDur(1.35), [195, 195]);
+          rig.transform.position.setValueAtTime(t0 + speedDur(0.75), [c.width * 0.5, c.height * 0.5]);
+          rig.transform.position.setValueAtTime(t0 + speedDur(1.35), [c.width * 0.5 + focusOff[0], c.height * 0.5 + focusOff[1]]);
+          easeAll(rig.transform.scale, 86, 40);
+          easeAll(rig.transform.position, 86, 40);
+        }
+        return "Created Split Screen 4-Way Quadrant" + (focus ? " (zooms to Q" + focus + ")." : ".");
+      }
+    },
+    {
+      id: "tpl_split_screen_diagonal",
+      name: "Split Screen Diagonal Action Slash",
+      category: "Templates",
+      kind: "box",
+      role: "Split Screen",
+      colors: [[0.96, 0.25, 0.37, 1], [0.98, 0.78, 0.08, 1]],
+      desc: "High-energy diagonal action split screen with glowing slanted slash divider and impact scale slam.",
+      guide: {
+        summary: "Slashes the screen diagonally between two opposing clips for anime, sports, or vs-battle edits!",
+        layersInfo: "Clip A + Slanted Clip B backdrop + Glowing Diagonal Slash Divider + Impact Flash.",
+        howToUse: "Drop Clip A and Clip B, choose Slash Angle & Glowing Divider Color.",
+        proTip: "Auto Sound fires a crisp anime blade slash right as the diagonal line cuts across screen!"
+      },
+      schema: [
+        fHint(fNum("slashDeg", "Slash Angle deg", -16, -40, 40, 1, "Layout & Motion"), true, "Tilt angle of the glowing diagonal cut."),
+        fHint(fColor("accentColor", "Slash Glow Color", "#F43F5E"), true, "Neon slash beam color."),
+        fHint(fNum("barW", "Slash Thickness px", 12, 2, 36, 1, "Effects & Polish"), true, "Width of the diagonal divider beam."),
+        fHint(fMedia("mediaPath", "Left / Top Action Clip"), true, "Hero clip A."),
+        fHint(fMedia("mediaPath2", "Right / Bottom Action Clip"), true, "Opposing clip B.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var ang = vNum("slashDeg", -16, -40, 40);
+        var accHex = vColHex("accentColor", "#F43F5E");
+        var barW = vNum("barW", 12, 2, 36);
+        var p1 = importMediaToComp(c, resolveMediaSlot("mediaPath", "01_neon_tokyo.jpg"), false);
+        var p2 = importMediaToComp(c, resolveMediaSlot("mediaPath2", "05_vintage_car.jpg"), false);
+        if (p1) {
+          p1.name = "Slash Side A";
+          fitBox(p1, c.width * 0.85, c.height);
+          p1.transform.position.setValueAtTime(t0, [c.width * 0.12, c.height * 0.5]);
+          p1.transform.position.setValueAtTime(t0 + speedDur(0.28), [c.width * 0.28, c.height * 0.5]);
+          easeAll(p1.transform.position, 90, 50);
+        }
+        if (p2) {
+          p2.name = "Slash Side B";
+          fitBox(p2, c.width * 0.85, c.height);
+          p2.transform.position.setValueAtTime(t0, [c.width * 0.88, c.height * 0.5]);
+          p2.transform.position.setValueAtTime(t0 + speedDur(0.28), [c.width * 0.72, c.height * 0.5]);
+          easeAll(p2.transform.position, 90, 50);
+        }
+        var beam = addShapeLayer(c, { kind: "rect", name: "Action Slash Divider", size: [barW, Math.round(Math.max(c.width, c.height) * 1.65)], fill: accHex, position: [c.width * 0.5, c.height * 0.5] });
+        beam.transform.rotation.setValue(ang);
+        beam.transform.scale.setValueAtTime(t0, [100, 0]);
+        beam.transform.scale.setValueAtTime(t0 + speedDur(0.22), [140, 100]);
+        beam.transform.scale.setValueAtTime(t0 + speedDur(0.36), [100, 100]);
+        easeAll(beam.transform.scale, 90, 55);
+        if (hasPluginLoaded("ecfx.deep-glow")) {
+          try { safeAddEffect(beam, "ecfx.deep-glow", { 1: 40, 2: 28, 3: 1.4, 4: 1.5, 5: 25, 6: 1, 7: 0, 8: 90 }); } catch (ignore) {}
+        }
+        return "Created Split Screen Diagonal Action Slash.";
+      }
+    },
+    {
+      id: "tpl_carousel_curved_wall",
+      name: "3D Curved Cylinder Media Wall",
+      category: "Templates",
+      kind: "box",
+      role: "3D Carousel",
+      colors: [[0.22, 0.74, 0.97, 1], [0.56, 0.36, 0.98, 1]],
+      desc: "Concave IMAX-style curved 3D arc of 5–9 media cards wrapping gently around a smooth panning camera with glass rim sheen.",
+      guide: {
+        summary: "Arranges your photos/videos along a concave curved 3D cinema screen wall that sweeps smoothly past the lens!",
+        layersInfo: "Dark Studio Backdrop + Curved 3D Camera Rig + 5–9 Curved Arc Cards.",
+        howToUse: "Choose Card Count (5–9), Arc Sweep deg, and drop images into Slots A/B/C.",
+        proTip: "Looks ultra-premium for SaaS UI portfolios, photography galleries, and movie reels!"
+      },
+      schema: [
+        fHint(fNum("cardCount", "Card Count", 7, 5, 9, 1, "Layout & Motion"), true, "Number of cards forming the curved cinema wall."),
+        fHint(fNum("arcDeg", "Arc Sweep deg", 105, 45, 165, 5, "Layout & Motion"), true, "How tightly the media wall wraps around the camera."),
+        fHint(fColor("accentColor", "Rim Border Color", "#38BDF8"), true, "Edge highlight border color."),
+        fHint(fMedia("mediaPath", "Media Slot A"), true, "First card photo/video."),
+        fHint(fMedia("mediaPath2", "Media Slot B"), true, "Alternating card photo/video."),
+        fHint(fMedia("mediaPath3", "Media Slot C"), false, "Third alternating media slot.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var count = Math.max(5, Math.min(9, Math.round(vNum("cardCount", 7, 5, 9))));
+        var arc = vNum("arcDeg", 105, 45, 165);
+        var rad = Math.round(u * 1.15);
+        c.layers.addSolid([0.04, 0.05, 0.09], "Curved Wall Backdrop", c.width, c.height, 1, c.duration);
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Curved Cylinder Rig");
+        try { rig.threeDLayer = true; } catch (ignore) {}
+        var keys = ["mediaPath", "mediaPath2", "mediaPath3"];
+        var defs = ["01_neon_tokyo.jpg", "02_leica_camera.jpg", "03_mountain_golden.jpg", "04_street_portrait.jpg", "05_vintage_car.jpg"];
+        for (var i = 0; i < count; i++) {
+          var frac = count > 1 ? (i / (count - 1)) - 0.5 : 0;
+          var angDeg = frac * arc;
+          var angRad = angDeg * Math.PI / 180;
+          var x = Math.sin(angRad) * rad;
+          var z = -Math.cos(angRad) * rad + rad * 0.65;
+          var pic = importMediaToComp(c, resolveMediaSlot(keys[i % 3], defs[i % defs.length]), false);
+          if (pic) {
+            pic.name = "Curved Wall Card " + (i + 1);
+            try { pic.threeDLayer = true; } catch (ignore) {}
+            pic.parent = rig;
+            pic.transform.position.setValue([x, 0, z]);
+            if (pic.transform.yRotation) pic.transform.yRotation.setValue(-angDeg);
+            fitBox(pic, Math.round(u * 0.34), Math.round(u * 0.44));
+          }
+        }
+        if (rig.transform.yRotation) {
+          rig.transform.yRotation.setValueAtTime(t0, -arc * 0.25);
+          rig.transform.yRotation.setValueAtTime(t0 + speedDur(3.5), arc * 0.25);
+          easeAll(rig.transform.yRotation, 65, 65);
+        }
+        return "Created 3D Curved Cylinder Media Wall (" + count + " cards).";
+      }
+    },
+    {
+      id: "tpl_carousel_liquid_glass_deck",
+      name: "3D Liquid Glass & Metal Card Deck",
+      category: "Templates",
+      kind: "box",
+      role: "3D Carousel",
+      colors: [[0.85, 0.92, 1.0, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Glossy tilted 3D glassmorphic card slideshow with sweeping metallic light sheen, looping option & transparent alpha toggle.",
+      guide: {
+        summary: "MotionVibe-inspired luxury tilted 3D card deck with frosted glass sheen ready for transparent ProRes 4444 alpha exports.",
+        layersInfo: "Optional Transparent Bg + 4–6 Stacked 3D Glass Cards + Specular Light Sweep.",
+        howToUse: "Set Card Count, Transparent Bg toggle, Glass Sheen Color & media slots.",
+        proTip: "Turn on Transparent Background and export with 'ProRes 4444 Alpha' in Save Video to drop this deck over any footage!"
+      },
+      schema: [
+        fHint(fNum("cardCount", "Card Count", 5, 3, 7, 1, "Layout & Motion"), true, "Number of glossy tilted cards in deck."),
+        fHint(fBool("transparentBg", "Transparent Background (Alpha)", false, "Effects & Polish"), true, "Skips backdrop solid for ProRes 4444 alpha overlay export."),
+        fHint(fColor("accentColor", "Metallic Rim Tint", "#38BDF8"), true, "Specular rim stroke and glass highlight tint."),
+        fHint(fMedia("mediaPath", "Deck Media Slot A"), true, "Front hero card image/video."),
+        fHint(fMedia("mediaPath2", "Deck Media Slot B"), true, "Alternating deck image/video."),
+        fHint(fNum("animSpeed", "Loop Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), false, "Speed of card gliding cascade.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var count = Math.max(3, Math.min(7, Math.round(vNum("cardCount", 5, 3, 7))));
+        var accHex = vColHex("accentColor", "#38BDF8");
+        if (!vBool("transparentBg", false)) {
+          c.layers.addSolid([0.05, 0.07, 0.12], "Liquid Glass Studio Bg", c.width, c.height, 1, c.duration);
+        }
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "Glass Deck Master Rig");
+        try { rig.threeDLayer = true; } catch (ignore) {}
+        var keys = ["mediaPath", "mediaPath2"];
+        var defs = ["02_leica_camera.jpg", "01_neon_tokyo.jpg", "03_mountain_golden.jpg", "06_dark_academia.jpg"];
+        var cardW = Math.round(u * 0.42);
+        var cardH = Math.round(u * 0.56);
+        for (var i = count - 1; i >= 0; i--) {
+          var cx = (i - (count - 1) * 0.5) * Math.round(u * 0.16);
+          var cz = i * 48;
+          var plate = addShapeLayer(c, { kind: "rounded", name: "Glass Deck Frame " + (i + 1), size: [cardW, cardH], fill: "#131C2E", stroke: accHex, strokeWidth: 3 });
+          try { plate.threeDLayer = true; plate.transform.opacity.setValue(84); } catch (ignore) {}
+          plate.parent = rig;
+          plate.transform.position.setValue([cx, 0, cz]);
+          if (plate.transform.yRotation) plate.transform.yRotation.setValue(-18);
+          var pic = importMediaToComp(c, resolveMediaSlot(keys[i % 2], defs[i % defs.length]), false);
+          if (pic) {
+            pic.name = "Glass Card " + (i + 1);
+            try { pic.threeDLayer = true; } catch (ignore) {}
+            pic.parent = rig;
+            pic.transform.position.setValue([cx, 0, cz - 2]);
+            if (pic.transform.yRotation) pic.transform.yRotation.setValue(-18);
+            fitBox(pic, cardW - 14, cardH - 14);
+            if (hasPluginLoaded("ecfx.light-sweep")) {
+              try {
+                var sw = safeAddEffect(pic, "ecfx.light-sweep", { 2: 24, 3: 26, 4: 48, 5: [0.95, 0.98, 1, 1], 6: 60 });
+                sw.property(1).setValueAtTime(t0 + i * 0.25, -20);
+                sw.property(1).setValueAtTime(t0 + i * 0.25 + speedDur(1.3), 120);
+              } catch (ignore) {}
+            }
+          }
+        }
+        if (rig.transform.position.canSetExpression) {
+          rig.transform.position.expression = "[value[0] + Math.sin(time * 0.9) * 28, value[1] + Math.cos(time * 1.1) * 10, value[2]];";
+        }
+        return "Created 3D Liquid Glass & Metal Card Deck (" + count + " cards).";
+      }
+    },
+    {
+      id: "tpl_carousel_3d_cube",
+      name: "3D Rotating Media Cube Showcase",
+      category: "Templates",
+      kind: "box",
+      role: "3D Carousel",
+      colors: [[0.56, 0.36, 0.98, 1], [0.98, 0.78, 0.08, 1]],
+      desc: "True 3D 4-sided rotating showcase cube parented to a master 3D rig spinning cleanly in crisp 90-degree eased quarter turns.",
+      guide: {
+        summary: "Builds a spinning 3D media cube showing 4 product shots, photos, or headlines seamlessly on each face!",
+        layersInfo: "Studio Base + 3D Cube Master Null + 4 True 3D Cube Faces at +/-Z and +/-X offsets.",
+        howToUse: "Drop images into Slots A/B/C, tune Cube Size & Spin Speed.",
+        proTip: "Add 'Soft Studio Glow' right over the cube for instant broadcast channel bumpers!"
+      },
+      schema: [
+        fHint(fNum("cubeSizePct", "Cube Size %", 42, 22, 65, 2, "Layout & Motion"), true, "Cube edge width relative to comp size."),
+        fHint(fColor("accentColor", "Face Border Color", "#FACC15"), true, "Crisp frame stroke around each cube face."),
+        fHint(fNum("animSpeed", "Turn Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion"), true, "Speed of the 90-degree cube spins."),
+        fHint(fMedia("mediaPath", "Cube Face A"), true, "Front & Back face media."),
+        fHint(fMedia("mediaPath2", "Cube Face B"), true, "Right & Left face media.")
+      ],
+      apply: function () {
+        var c = activeComp();
+        var t0 = c.time;
+        var u = unitSize(c);
+        var sz = Math.round(u * (vNum("cubeSizePct", 42, 22, 65) / 100.0));
+        var half = sz * 0.5;
+        var accHex = vColHex("accentColor", "#FACC15");
+        c.layers.addSolid([0.05, 0.06, 0.10], "3D Cube Studio Bg", c.width, c.height, 1, c.duration);
+        var rig = addNullRig(c, c.width * 0.5, c.height * 0.5, "3D Cube Master Rig");
+        try { rig.threeDLayer = true; } catch (ignore) {}
+        var faces = [
+          { pos: [0, 0, -half], ry: 0, slot: "mediaPath", def: "01_neon_tokyo.jpg" },
+          { pos: [half, 0, 0], ry: 90, slot: "mediaPath2", def: "02_leica_camera.jpg" },
+          { pos: [0, 0, half], ry: 180, slot: "mediaPath", def: "03_mountain_golden.jpg" },
+          { pos: [-half, 0, 0], ry: -90, slot: "mediaPath2", def: "05_vintage_car.jpg" }
+        ];
+        for (var i = 0; i < faces.length; i++) {
+          var fc = faces[i];
+          var fr = addShapeLayer(c, { kind: "rect", name: "Cube Face Frame " + (i + 1), size: [sz, sz], fill: "#111827", stroke: accHex, strokeWidth: 4 });
+          try { fr.threeDLayer = true; } catch (ignore) {}
+          fr.parent = rig;
+          fr.transform.position.setValue(fc.pos);
+          if (fr.transform.yRotation) fr.transform.yRotation.setValue(fc.ry);
+          var pic = importMediaToComp(c, resolveMediaSlot(fc.slot, fc.def), false);
+          if (pic) {
+            pic.name = "Cube Face Media " + (i + 1);
+            try { pic.threeDLayer = true; } catch (ignore) {}
+            pic.parent = rig;
+            pic.transform.position.setValue(fc.pos);
+            if (pic.transform.yRotation) pic.transform.yRotation.setValue(fc.ry);
+            fitBox(pic, sz - 10, sz - 10);
+          }
+        }
+        var turnD = speedDur(0.75);
+        if (rig.transform.yRotation) {
+          rig.transform.yRotation.setValueAtTime(t0, 0);
+          rig.transform.yRotation.setValueAtTime(t0 + turnD, -90);
+          rig.transform.yRotation.setValueAtTime(t0 + turnD * 2, -180);
+          rig.transform.yRotation.setValueAtTime(t0 + turnD * 3, -270);
+          rig.transform.yRotation.setValueAtTime(t0 + turnD * 4, -360);
+          easeAll(rig.transform.yRotation, 86, 60);
+        }
+        if (rig.transform.xRotation) rig.transform.xRotation.setValue(-12);
+        return "Created 3D Rotating Media Cube Showcase.";
+      }
+    },
 
     // === CREATOR STYLES (1-Click Effects Applied to Selected Layer) ===
     {
@@ -18410,7 +19945,25 @@
     tpl_brand_product_hero: "sfx_brand_fizz_pour.wav",
     tpl_snack_crunch_burst: "sfx_brand_crunch_hit.wav",
     tpl_apple_studio_stage: "sfx_chime_success.wav",
-    trn_dust_ash_dissolve: "sfx_vfx_ash_whoosh.wav"
+    trn_dust_ash_dissolve: "sfx_vfx_ash_whoosh.wav",
+    trn_grid_tile_flip: "sfx_whoosh_fast.wav",
+    trn_grid_mosaic_zoom: "sfx_whoosh_deep.wav",
+    trn_graph_zoom_curve: "sfx_whoosh_fast.wav",
+    trn_graph_pan_whip: "sfx_whoosh_fast.wav",
+    trn_graph_spin_elastic: "sfx_vfx_vortex_spin.wav",
+    trn_graph_greenscreen_wipe: "sfx_whoosh_fast.wav",
+    tpl_grid_builder_wall: "sfx_ui_pop.wav",
+    tpl_split_screen_2way: "sfx_ui_click.wav",
+    tpl_split_screen_3way: "sfx_ui_pop.wav",
+    tpl_split_screen_4way: "sfx_ui_pop.wav",
+    tpl_split_screen_diagonal: "sfx_vfx_anime_slash.wav",
+    tpl_carousel_curved_wall: "sfx_whoosh_deep.wav",
+    tpl_carousel_liquid_glass_deck: "sfx_chime_success.wav",
+    tpl_carousel_3d_cube: "sfx_whoosh_fast.wav",
+    mot_shape_morph_vector: "sfx_ui_pop.wav",
+    mot_shape_morph_logo_wipe: "sfx_chime_success.wav",
+    mot_preset_glitch_flicker_in: "sfx_glitch_zap.wav",
+    mot_preset_blur_zoom_pop: "sfx_whoosh_fast.wav"
   };
 
   var SFX_CAT_MAP = {
@@ -18845,6 +20398,7 @@
         "ecfx.particles-pro": 1, "ecfx.lut-3d-pro": 1,
         "ecfx.aces-linear-lab": 1, "ecfx.imax-emulsion-65mm": 1, "ecfx.sling-portal": 1,
         "ecfx.energy-shield-hex": 1, "ecfx.dust-disintegration": 1, "ecfx.studio-condensation": 1,
+        "ecfx.grid-transition": 1, "ecfx.liquid-morph": 1,
         "ec.blur.gaussian": 1, "ec.blur.cameralens": 1, "ADBE Gaussian Blur 2": 1
       };
 

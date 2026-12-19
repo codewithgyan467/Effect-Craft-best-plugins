@@ -7472,6 +7472,1048 @@
     ]
   },
   {
+    "id": "mot_grid_motion_camera",
+    "name": "Grid Motion Camera & Wave Animator",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "Grid Animator",
+    "desc": "Animates any grid wall or selected cards with 3D camera zoom into a target cell, diagonal wave pop, spiral stagger, or beat pulse.",
+    "guide": {
+      "summary": "Adds smooth 3D camera pan/zoom or staggered wave pop animation across a built media grid or selected tiles.",
+      "layersInfo": "Selects grid tile layers (or non-solid layers) and applies 3D Camera zoom-to-cell OR staggered pop/wave/pulse animation.",
+      "howToUse": "Pick Motion Style (Zoom Into Cell / Wave / Spiral / Beat Pulse), choose Target Cell #, and adjust Speed.",
+      "proTip": "Build a wall with 'Pro Grid Builder' first, then run this preset right on top for instant agency showcase energy!"
+    },
+    "schema": [
+      {
+        "key": "motionStyle",
+        "label": "Motion Style",
+        "type": "select",
+        "def": "Zoom Into Cell",
+        "options": [
+          "Zoom Into Cell",
+          "Diagonal Wave Pop",
+          "Spiral Stagger",
+          "Beat Tile Pulse"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Choose how tiles animate or how the camera dives in.",
+        "simpleLabel": "Motion Style"
+      },
+      {
+        "key": "targetCell",
+        "label": "Target Cell #",
+        "type": "range",
+        "def": 1,
+        "min": 1,
+        "max": 36,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Which tile index the camera pushes into (for Zoom Into Cell).",
+        "simpleLabel": "Target Cell #"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Higher = faster zooms and wave stagger.",
+        "simpleLabel": "Animation Speed"
+      },
+      {
+        "key": "zoomDepth",
+        "label": "Zoom Strength %",
+        "type": "range",
+        "def": 165,
+        "min": 110,
+        "max": 320,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How close the camera zooms into the target cell.",
+        "simpleLabel": "Zoom Strength %"
+      },
+      {
+        "key": "add3dCam",
+        "label": "Enable 3D Camera Depth",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Spawns a smooth 3D dolly camera instead of flat 2D scale.",
+        "simpleLabel": "Enable 3D Camera Depth"
+      },
+      {
+        "key": "staggerFrames",
+        "label": "Stagger Frames",
+        "type": "range",
+        "def": 3,
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Frame gap between sequential tile animations.",
+        "simpleLabel": "Stagger Frames"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_grid_motion_camera/0.png",
+      "/previews/mot_grid_motion_camera/1.png",
+      "/previews/mot_grid_motion_camera/2.png",
+      "/previews/mot_grid_motion_camera/3.png"
+    ]
+  },
+  {
+    "id": "mot_shape_morph_vector",
+    "name": "Vector Shape Morphing Engine",
+    "category": "Motion & Rig",
+    "kind": "burst",
+    "role": "Shape Morph",
+    "desc": "Resamples two vector shapes to matching vertex counts and animates silky native path morphing with optional liquid gooey smoothing.",
+    "guide": {
+      "summary": "True keyframed vector morphing between Circle, Rounded Square, Triangle, Star, Hexagon, Heart, Arrow, or Pill.",
+      "layersInfo": "1 native Shape Layer with 32-vertex resampled ADBE Vector Shape path keyframes + optional ecfx.liquid-morph gooey rim.",
+      "howToUse": "Pick Start Shape, End Shape, Fill Color, Morph Speed & optional Liquid Gooey %.",
+      "proTip": "Swap shapes into a brand icon by pasting SVG points or enabling Liquid Gooey for Apple-style fluid transitions!"
+    },
+    "schema": [
+      {
+        "key": "startShape",
+        "label": "Start Shape",
+        "type": "select",
+        "def": "Circle",
+        "options": [
+          "Circle",
+          "Rounded Square",
+          "Triangle",
+          "Star",
+          "Hexagon",
+          "Heart",
+          "Arrow",
+          "Pill"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Beginning vector shape silhouette.",
+        "simpleLabel": "Start Shape"
+      },
+      {
+        "key": "endShape",
+        "label": "End Shape",
+        "type": "select",
+        "def": "Star",
+        "options": [
+          "Circle",
+          "Rounded Square",
+          "Triangle",
+          "Star",
+          "Hexagon",
+          "Heart",
+          "Arrow",
+          "Pill"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Target shape the path morphs smoothly into.",
+        "simpleLabel": "End Shape"
+      },
+      {
+        "key": "accentColor",
+        "label": "Shape Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Fill color of the morphing shape layer.",
+        "simpleLabel": "Shape Color"
+      },
+      {
+        "key": "liquidGoo",
+        "label": "Liquid Gooey %",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adds ecfx.liquid-morph glossy gooey tension smoothing.",
+        "simpleLabel": "Liquid Gooey %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Morph Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Controls how fast the shape transitions.",
+        "simpleLabel": "Morph Speed"
+      },
+      {
+        "key": "loopMorph",
+        "label": "Loop Back & Forth",
+        "type": "toggle",
+        "def": true,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Morphs back to the starting shape continuously.",
+        "simpleLabel": "Loop Back & Forth"
+      },
+      {
+        "key": "sizePct",
+        "label": "Shape Size %",
+        "type": "range",
+        "def": 42,
+        "min": 15,
+        "max": 85,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Diameter relative to shortest comp edge.",
+        "simpleLabel": "Shape Size %"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_shape_morph_vector/0.png",
+      "/previews/mot_shape_morph_vector/1.png",
+      "/previews/mot_shape_morph_vector/2.png",
+      "/previews/mot_shape_morph_vector/3.png"
+    ]
+  },
+  {
+    "id": "mot_shape_morph_logo_wipe",
+    "name": "Gooey Liquid Shape-to-Logo Morph",
+    "category": "Motion & Rig",
+    "kind": "burst",
+    "role": "Shape Morph",
+    "desc": "Morphs a liquid circle blob into a rounded brand badge revealing your logo headline with squash-and-stretch overshoot.",
+    "guide": {
+      "summary": "Animated organic intro morphing a bouncing droplet blob into your pill badge and headline.",
+      "layersInfo": "Morphing Vector Blob (ecfx.liquid-morph) + Elastic Reveal Headline.",
+      "howToUse": "Enter your Brand/Logo Word, Badge Color, Text Color & Morph Speed.",
+      "proTip": "Stack right at frame 0 over any dark studio backdrop for a crisp agency sting opener!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Logo / Brand Text",
+        "type": "text",
+        "def": "STUDIO",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Revealed inside the morphed liquid badge.",
+        "simpleLabel": "Logo / Brand Text"
+      },
+      {
+        "key": "accentColor",
+        "label": "Badge Fill Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Brand color of the morphing liquid shape.",
+        "simpleLabel": "Badge Fill Color"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Text Color",
+        "type": "color",
+        "def": "#06131F",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Logo word ink color.",
+        "simpleLabel": "Text Color"
+      },
+      {
+        "key": "liquidGoo",
+        "label": "Liquid Tension %",
+        "type": "range",
+        "def": 55,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Strength of glossy metaball smoothing.",
+        "simpleLabel": "Liquid Tension %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Morph Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Speed of the blob-to-badge reveal.",
+        "simpleLabel": "Morph Speed"
+      },
+      {
+        "key": "fontFamily",
+        "label": "Font Family",
+        "type": "text",
+        "def": "Inter",
+        "group": "Text & Copy",
+        "simple": false,
+        "hint": "Headline display font.",
+        "simpleLabel": "Font Family"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_shape_morph_logo_wipe/0.png",
+      "/previews/mot_shape_morph_logo_wipe/1.png",
+      "/previews/mot_shape_morph_logo_wipe/2.png",
+      "/previews/mot_shape_morph_logo_wipe/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_3d_flip_card",
+    "name": "3D Perspective Flip In / Out",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "2D/3D Preset",
+    "desc": "Smooth 3D Y/X card flip entrance, exit, or continuous spin on any text, logo, card, or video layer.",
+    "guide": {
+      "summary": "Flips any selected layer cleanly in 3D space with silky ease curves.",
+      "layersInfo": "Enables 3D on selected layer(s) and keyframes Y/X Rotation + Opacity.",
+      "howToUse": "Select layer(s), pick Mode (In / Out / In+Out / Loop) & Axis.",
+      "proTip": "Pair with a subtle shadow underneath to make cards feel physically tactile!"
+    },
+    "schema": [
+      {
+        "key": "animMode",
+        "label": "Animation Mode",
+        "type": "select",
+        "def": "In",
+        "options": [
+          "In",
+          "Out",
+          "In+Out",
+          "Loop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Choose entrance, exit, both, or continuous loop.",
+        "simpleLabel": "Animation Mode"
+      },
+      {
+        "key": "flipAxis",
+        "label": "Flip Axis",
+        "type": "select",
+        "def": "Y (Horizontal)",
+        "options": [
+          "Y (Horizontal)",
+          "X (Vertical)"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Direction the card flips across.",
+        "simpleLabel": "Flip Axis"
+      },
+      {
+        "key": "angleDeg",
+        "label": "Flip Angle deg",
+        "type": "range",
+        "def": 95,
+        "min": 45,
+        "max": 360,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Starting/ending tilt angle.",
+        "simpleLabel": "Flip Angle deg"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Faster or slower flip transition.",
+        "simpleLabel": "Speed"
+      },
+      {
+        "key": "fadeOpacity",
+        "label": "Fade Opacity",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Smoothly fades layer in/out while flipping.",
+        "simpleLabel": "Fade Opacity"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_3d_flip_card/0.png",
+      "/previews/mot_preset_3d_flip_card/1.png",
+      "/previews/mot_preset_3d_flip_card/2.png",
+      "/previews/mot_preset_3d_flip_card/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_elastic_slide",
+    "name": "Elastic Overshoot Directional Slide",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "2D/3D Preset",
+    "desc": "Crisp directional slide with rubbery elastic overshoot landing for cards, icons, titles, and callouts.",
+    "guide": {
+      "summary": "Slides any selected layer in from Left, Right, Top, or Bottom with an organic spring bounce.",
+      "layersInfo": "Keyframes Position on selected layer(s) plus optional overshoot expression.",
+      "howToUse": "Select layer(s), choose Direction, Mode & Distance px.",
+      "proTip": "Great for stacking staggered lower-thirds and side badges!"
+    },
+    "schema": [
+      {
+        "key": "animMode",
+        "label": "Animation Mode",
+        "type": "select",
+        "def": "In",
+        "options": [
+          "In",
+          "Out",
+          "In+Out",
+          "Loop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Choose entrance, exit, both, or sway loop.",
+        "simpleLabel": "Animation Mode"
+      },
+      {
+        "key": "slideDir",
+        "label": "Direction",
+        "type": "select",
+        "def": "Left",
+        "options": [
+          "Left",
+          "Right",
+          "Up",
+          "Down"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Edge direction the layer slides from.",
+        "simpleLabel": "Direction"
+      },
+      {
+        "key": "distPx",
+        "label": "Slide Distance px",
+        "type": "range",
+        "def": 280,
+        "min": 40,
+        "max": 1200,
+        "step": 10,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pixel travel offset.",
+        "simpleLabel": "Slide Distance px"
+      },
+      {
+        "key": "bounceAmt",
+        "label": "Elastic Bounce %",
+        "type": "range",
+        "def": 55,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Amount of rubbery spring overshoot.",
+        "simpleLabel": "Elastic Bounce %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Faster or slower slide.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_elastic_slide/0.png",
+      "/previews/mot_preset_elastic_slide/1.png",
+      "/previews/mot_preset_elastic_slide/2.png",
+      "/previews/mot_preset_elastic_slide/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_blur_zoom_pop",
+    "name": "Optical Blur Zoom Pop In / Out",
+    "category": "Motion & Rig",
+    "kind": "burst",
+    "role": "2D/3D Preset",
+    "desc": "Punches any layer into view with radial/Gaussian optical blur clearing sharply into focus.",
+    "guide": {
+      "summary": "Dynamic punchy scale pop paired with temporary motion/lens blur that snaps razor sharp.",
+      "layersInfo": "Keyframes Scale, Opacity & Blur strength on selected layer(s).",
+      "howToUse": "Select layer(s), choose Mode (In / Out / In+Out / Loop) & Blur Strength.",
+      "proTip": "Works amazingly on viral captions, pricing badges, and logo slams!"
+    },
+    "schema": [
+      {
+        "key": "animMode",
+        "label": "Animation Mode",
+        "type": "select",
+        "def": "In",
+        "options": [
+          "In",
+          "Out",
+          "In+Out",
+          "Loop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Entrance, exit, both, or pulse loop.",
+        "simpleLabel": "Animation Mode"
+      },
+      {
+        "key": "zoomPct",
+        "label": "Start Scale %",
+        "type": "range",
+        "def": 155,
+        "min": 25,
+        "max": 280,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Initial scale before snapping to 100%.",
+        "simpleLabel": "Start Scale %"
+      },
+      {
+        "key": "blurAmt",
+        "label": "Blur Strength",
+        "type": "range",
+        "def": 28,
+        "min": 0,
+        "max": 80,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Optical blur peak clearing on settle.",
+        "simpleLabel": "Blur Strength"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Snap speed of the zoom pop.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_blur_zoom_pop/0.png",
+      "/previews/mot_preset_blur_zoom_pop/1.png",
+      "/previews/mot_preset_blur_zoom_pop/2.png",
+      "/previews/mot_preset_blur_zoom_pop/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_perspective_swing",
+    "name": "3D Hinged Perspective Swing",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "2D/3D Preset",
+    "desc": "Swings any layer down from its edge with realistic damped 3D pendulum momentum.",
+    "guide": {
+      "summary": "Adds damped physical swinging motion on X/Z rotation for hanging signs, price tags, and cards.",
+      "layersInfo": "3D damped pendulum expression on selected layer(s).",
+      "howToUse": "Select layer(s), set Swing Mode, Initial Angle & Damping.",
+      "proTip": "Move the layer Anchor Point to its top edge for authentic hanging-sign physics!"
+    },
+    "schema": [
+      {
+        "key": "animMode",
+        "label": "Animation Mode",
+        "type": "select",
+        "def": "In",
+        "options": [
+          "In",
+          "Out",
+          "In+Out",
+          "Loop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Single swing entrance/exit or gentle loop.",
+        "simpleLabel": "Animation Mode"
+      },
+      {
+        "key": "angleDeg",
+        "label": "Swing Angle deg",
+        "type": "range",
+        "def": 65,
+        "min": 10,
+        "max": 120,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How wide the initial swing rotates.",
+        "simpleLabel": "Swing Angle deg"
+      },
+      {
+        "key": "damp",
+        "label": "Damping",
+        "type": "range",
+        "def": 4.5,
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Higher stops swinging sooner.",
+        "simpleLabel": "Damping"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pendulum oscillation speed.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_perspective_swing/0.png",
+      "/previews/mot_preset_perspective_swing/1.png",
+      "/previews/mot_preset_perspective_swing/2.png",
+      "/previews/mot_preset_perspective_swing/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_glitch_flicker_in",
+    "name": "Cyber Glitch & Flicker Entrance",
+    "category": "Motion & Rig",
+    "kind": "burst",
+    "role": "2D/3D Preset",
+    "desc": "High-energy strobe opacity flicker + RGB prism split glitch entrance/exit for cyberpunk, gaming & tech edits.",
+    "guide": {
+      "summary": "Flashes your title/card on screen with deterministic digital strobe flicker and optional RGB glitch blocks.",
+      "layersInfo": "Keyframed Opacity flicker + optional ecfx.glitch-blocks / ecfx.rgb-prism pulse.",
+      "howToUse": "Select layer(s), choose Mode (In / Out / In+Out / Loop) & Glitch Intensity.",
+      "proTip": "Auto Sound fires a crisp digital glitch zap right at frame 0!"
+    },
+    "schema": [
+      {
+        "key": "animMode",
+        "label": "Animation Mode",
+        "type": "select",
+        "def": "In",
+        "options": [
+          "In",
+          "Out",
+          "In+Out",
+          "Loop"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Entrance flicker, exit, both, or subtle loop.",
+        "simpleLabel": "Animation Mode"
+      },
+      {
+        "key": "glitchAmt",
+        "label": "Glitch Strength %",
+        "type": "range",
+        "def": 65,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "RGB split & block distortion strength.",
+        "simpleLabel": "Glitch Strength %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Flicker speed.",
+        "simpleLabel": "Speed"
+      },
+      {
+        "key": "useRgb",
+        "label": "Include RGB Prism Split",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adds chromatic split during the glitch burst.",
+        "simpleLabel": "Include RGB Prism Split"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_glitch_flicker_in/0.png",
+      "/previews/mot_preset_glitch_flicker_in/1.png",
+      "/previews/mot_preset_glitch_flicker_in/2.png",
+      "/previews/mot_preset_glitch_flicker_in/3.png"
+    ]
+  },
+  {
+    "id": "mot_preset_float_breathe_3d",
+    "name": "3D Smooth Ambient Float & Tilt Loop",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "2D/3D Preset",
+    "desc": "Gentle zero-gravity 3D floating bob, subtle breathing scale & organic yaw/pitch drift for SaaS mockups & hero titles.",
+    "guide": {
+      "summary": "Keeps static cards, logos, and screenshots alive with buttery smooth floating motion.",
+      "layersInfo": "Clean sine-wave expressions on Position, Scale & 3D X/Y Rotation.",
+      "howToUse": "Select any layer(s), tune Float Height px, Tilt deg & Speed.",
+      "proTip": "Stack underneath Apple Bento cards or 3D device frames so nothing ever feels dead!"
+    },
+    "schema": [
+      {
+        "key": "floatPx",
+        "label": "Float Height px",
+        "type": "range",
+        "def": 14,
+        "min": 0,
+        "max": 80,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Vertical bobbing distance.",
+        "simpleLabel": "Float Height px"
+      },
+      {
+        "key": "tiltDeg",
+        "label": "3D Tilt deg",
+        "type": "range",
+        "def": 5,
+        "min": 0,
+        "max": 28,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Gentle pitch/yaw hover angle.",
+        "simpleLabel": "3D Tilt deg"
+      },
+      {
+        "key": "breathePct",
+        "label": "Scale Breathe %",
+        "type": "range",
+        "def": 2.5,
+        "min": 0,
+        "max": 15,
+        "step": 0.5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Subtle zoom pulse amplitude.",
+        "simpleLabel": "Scale Breathe %"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Float Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.25,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Hover wave frequency.",
+        "simpleLabel": "Float Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_preset_float_breathe_3d/0.png",
+      "/previews/mot_preset_float_breathe_3d/1.png",
+      "/previews/mot_preset_float_breathe_3d/2.png",
+      "/previews/mot_preset_float_breathe_3d/3.png"
+    ]
+  },
+  {
+    "id": "mot_silence_remover_cut",
+    "name": "1-Click Audio Silence Remover (Offline)",
+    "category": "Motion & Rig",
+    "kind": "rig",
+    "role": "Audio Utility",
+    "desc": "Detects silent pauses below your dB threshold with zero AI weights needed, places cut markers, and ripple-trims dead air cleanly.",
+    "guide": {
+      "summary": "Trims silent dead air and marks cut points offline using your audio amplitude or Visual Browser RMS waveform detector.",
+      "layersInfo": "Marks silent gap boundaries on the comp and optionally trims/ripples selected clip segments.",
+      "howToUse": "Use the dedicated Silence Remover panel in Beats & Speed for live red waveform preview, OR run this quick action directly on selected clip(s).",
+      "proTip": "Leave Padding around 80-120ms so word endings never sound clipped!"
+    },
+    "schema": [
+      {
+        "key": "thresholdDb",
+        "label": "Silence Threshold dB",
+        "type": "range",
+        "def": -34,
+        "min": -60,
+        "max": -10,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Audio quieter than this dB is treated as silence.",
+        "simpleLabel": "Silence Threshold dB"
+      },
+      {
+        "key": "minSilenceMs",
+        "label": "Min Pause ms",
+        "type": "range",
+        "def": 350,
+        "min": 100,
+        "max": 2000,
+        "step": 50,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Ignore brief pauses shorter than this.",
+        "simpleLabel": "Min Pause ms"
+      },
+      {
+        "key": "padMs",
+        "label": "Keep Padding ms",
+        "type": "range",
+        "def": 100,
+        "min": 0,
+        "max": 350,
+        "step": 10,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Breathing room kept before/after speech.",
+        "simpleLabel": "Keep Padding ms"
+      },
+      {
+        "key": "rippleClose",
+        "label": "Ripple Close Gaps",
+        "type": "toggle",
+        "def": true,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Slides kept clips tight together with no black gaps.",
+        "simpleLabel": "Ripple Close Gaps"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/mot_silence_remover_cut/0.png",
+      "/previews/mot_silence_remover_cut/1.png",
+      "/previews/mot_silence_remover_cut/2.png",
+      "/previews/mot_silence_remover_cut/3.png"
+    ]
+  },
+  {
+    "id": "roto_bg_remover_studio",
+    "name": "1-Click All-in-One Background Remover",
+    "category": "Motion & Rig",
+    "kind": "roto",
+    "role": "Cutout Utility",
+    "desc": "Unified background removal preset: AI Subject Cutout, Green Screen Key, Blue Screen Key, or Luma Key with auto De-Fringe & Light-Wrap.",
+    "guide": {
+      "summary": "Strips backgrounds cleanly in one click and removes green/dark edge halos automatically.",
+      "layersInfo": "Applies selected keying/cutout method + ecfx.matte-defringe + ecfx.spill-lightwrap.",
+      "howToUse": "Select your foreground clip, pick Removal Mode, and fine-tune Edge Choke & Spill Clean.",
+      "proTip": "Follow with 'Isolate Subject onto #00FF00 Green Screen' if you want to reuse your cutout elsewhere!"
+    },
+    "schema": [
+      {
+        "key": "removeMode",
+        "label": "Removal Mode",
+        "type": "select",
+        "def": "AI Subject Cutout",
+        "options": [
+          "AI Subject Cutout",
+          "Green Screen Key",
+          "Blue Screen Key",
+          "Luma Key (Black Bg)"
+        ],
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "How to isolate your foreground subject.",
+        "simpleLabel": "Removal Mode"
+      },
+      {
+        "key": "chokePx",
+        "label": "Edge Choke px",
+        "type": "range",
+        "def": 0,
+        "min": -12,
+        "max": 12,
+        "step": 0.5,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Shrinks or expands cutout edges slightly.",
+        "simpleLabel": "Edge Choke px"
+      },
+      {
+        "key": "softPx",
+        "label": "Edge Softness px",
+        "type": "range",
+        "def": 1.5,
+        "min": 0,
+        "max": 12,
+        "step": 0.5,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Feathers harsh jagged borders.",
+        "simpleLabel": "Edge Softness px"
+      },
+      {
+        "key": "spillClean",
+        "label": "Color Spill Clean %",
+        "type": "range",
+        "def": 85,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Removes green/blue color bounce from skin & hair.",
+        "simpleLabel": "Color Spill Clean %"
+      },
+      {
+        "key": "addLightWrap",
+        "label": "Add Soft Edge Light-Wrap",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Blends surrounding light gently over subject borders.",
+        "simpleLabel": "Add Soft Edge Light-Wrap"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/roto_bg_remover_studio/0.png",
+      "/previews/roto_bg_remover_studio/1.png",
+      "/previews/roto_bg_remover_studio/2.png",
+      "/previews/roto_bg_remover_studio/3.png"
+    ]
+  },
+  {
+    "id": "roto_isolate_to_greenscreen",
+    "name": "Isolate Subject onto Pure #00FF00 Green Screen",
+    "category": "Motion & Rig",
+    "kind": "roto",
+    "role": "Greenscreen Utility",
+    "desc": "Places any cutout or masked foreground subject cleanly onto a pure #00FF00 chroma green backdrop for clean reusable exports.",
+    "guide": {
+      "summary": "Turns any isolated subject/graphic into a crisp pure #00FF00 green-screen asset ready to export or reuse in any editor!",
+      "layersInfo": "Applies ecfx.greenscreen-matte (Mode 0: Place on #00FF00 Green) with optional auto matte cutout.",
+      "howToUse": "Select your cutout/PNG/masked layer (or enable Auto Cutout), leave Bg Color at #00FF00, and apply!",
+      "proTip": "Switch Bg Color Override if your subject itself wears bright green clothing (e.g. #0000FF chroma blue)!"
+    },
+    "schema": [
+      {
+        "key": "bgColor",
+        "label": "Chroma Backdrop Color",
+        "type": "color",
+        "def": "#00FF00",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Defaults to pure #00FF00 chroma green.",
+        "simpleLabel": "Chroma Backdrop Color"
+      },
+      {
+        "key": "tryAutoMatte",
+        "label": "Run Auto Cutout First",
+        "type": "toggle",
+        "def": false,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Attempts Object Matte before compositing onto green.",
+        "simpleLabel": "Run Auto Cutout First"
+      },
+      {
+        "key": "chokePx",
+        "label": "Edge Choke px",
+        "type": "range",
+        "def": 0,
+        "min": -12,
+        "max": 12,
+        "step": 0.5,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Cleans thin fringes along the border.",
+        "simpleLabel": "Edge Choke px"
+      },
+      {
+        "key": "softPx",
+        "label": "Edge Softness px",
+        "type": "range",
+        "def": 1.2,
+        "min": 0,
+        "max": 12,
+        "step": 0.5,
+        "group": "Cutout & Matte",
+        "simple": true,
+        "hint": "Smooth anti-aliased edge transition.",
+        "simpleLabel": "Edge Softness px"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline_card.png",
+    "ok": true,
+    "frames": [
+      "/previews/roto_isolate_to_greenscreen/0.png",
+      "/previews/roto_isolate_to_greenscreen/1.png",
+      "/previews/roto_isolate_to_greenscreen/2.png",
+      "/previews/roto_isolate_to_greenscreen/3.png"
+    ]
+  },
+  {
     "id": "cine_halation_35mm",
     "name": "35mm Film Halation",
     "category": "Cinematography",
@@ -18195,6 +19237,563 @@
       "/previews/trn_dust_ash_dissolve/1.png",
       "/previews/trn_dust_ash_dissolve/2.png",
       "/previews/trn_dust_ash_dissolve/3.png"
+    ]
+  },
+  {
+    "id": "trn_grid_tile_flip",
+    "name": "Grid Tile Flip & Shuffle Cut (CTI)",
+    "category": "Transitions",
+    "kind": "mosaic",
+    "role": "Grid Transition",
+    "desc": "Staggered multi-tile Flip, Zoom, Slide, or Spiral grid transition keyframed across CTI with optional #00FF00 Greenscreen matte output.",
+    "guide": {
+      "summary": "Breaks your clip into animated staggered tiles to reveal the next clip — or exports cleanly over pure #00FF00 green!",
+      "layersInfo": "Keyframes compiled ecfx.grid-transition WASM shader across your blue playhead cut.",
+      "howToUse": "Set Columns x Rows, Pattern (Flip/Zoom/Slide/Spiral), Stagger, and Bg Output (Transparent / Green Screen #00FF00).",
+      "proTip": "Set Bg Output to Green Screen #00FF00 to render a standalone reusable overlay transition!"
+    },
+    "schema": [
+      {
+        "key": "cols",
+        "label": "Columns",
+        "type": "range",
+        "def": 4,
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Horizontal tile count.",
+        "simpleLabel": "Columns"
+      },
+      {
+        "key": "rows",
+        "label": "Rows",
+        "type": "range",
+        "def": 4,
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Vertical tile count.",
+        "simpleLabel": "Rows"
+      },
+      {
+        "key": "pattern",
+        "label": "Grid Pattern",
+        "type": "select",
+        "def": "Flip",
+        "options": [
+          "Flip",
+          "Zoom",
+          "Slide",
+          "Spiral"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How each tile exits across the cut.",
+        "simpleLabel": "Grid Pattern"
+      },
+      {
+        "key": "stagger",
+        "label": "Stagger Pattern",
+        "type": "select",
+        "def": "Diagonal",
+        "options": [
+          "Diagonal",
+          "Center",
+          "Random"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Order in which tiles animate.",
+        "simpleLabel": "Stagger Pattern"
+      },
+      {
+        "key": "bgOutput",
+        "label": "Bg Output",
+        "type": "select",
+        "def": "Transparent",
+        "options": [
+          "Transparent",
+          "Green Screen #00FF00",
+          "Black"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Use Green Screen #00FF00 for standalone chroma overlays.",
+        "simpleLabel": "Bg Output"
+      },
+      {
+        "key": "gapPx",
+        "label": "Tile Gap px",
+        "type": "range",
+        "def": 3,
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": false,
+        "hint": "Spacing between animated tiles.",
+        "simpleLabel": "Tile Gap px"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Transition Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Speed of the grid transition.",
+        "simpleLabel": "Transition Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_grid_tile_flip/0.png",
+      "/previews/trn_grid_tile_flip/1.png",
+      "/previews/trn_grid_tile_flip/2.png",
+      "/previews/trn_grid_tile_flip/3.png"
+    ]
+  },
+  {
+    "id": "trn_grid_mosaic_zoom",
+    "name": "Grid Wall Zoom-Out & Dive-In Cut (CTI)",
+    "category": "Transitions",
+    "kind": "mosaic",
+    "role": "Grid Transition",
+    "desc": "Pulls back into a tiled mosaic wall and dives smoothly into the incoming clip at CTI.",
+    "guide": {
+      "summary": "Combines ecfx.motion-tile zoom wall pullout with ecfx.grid-transition Zoom collapse across your cut.",
+      "layersInfo": "Motion Tile scale zoom keyframes + Grid Transition Zoom collapse + optional Green Screen.",
+      "howToUse": "Place blue playhead at cut, select clip, set Tile Density & optional Green Screen mode.",
+      "proTip": "Great for fast music-video chorus drops and energetic montage jumps!"
+    },
+    "schema": [
+      {
+        "key": "cols",
+        "label": "Wall Density",
+        "type": "range",
+        "def": 3,
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Grid rows/columns shown at transition peak.",
+        "simpleLabel": "Wall Density"
+      },
+      {
+        "key": "bgOutput",
+        "label": "Bg Output",
+        "type": "select",
+        "def": "Transparent",
+        "options": [
+          "Transparent",
+          "Green Screen #00FF00",
+          "Black"
+        ],
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Render normal cut or #00FF00 chroma green overlay.",
+        "simpleLabel": "Bg Output"
+      },
+      {
+        "key": "gapPx",
+        "label": "Tile Gap px",
+        "type": "range",
+        "def": 4,
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Visible frame divider gap between zoomed tiles.",
+        "simpleLabel": "Tile Gap px"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pull-out and dive-in transition speed.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_grid_mosaic_zoom/0.png",
+      "/previews/trn_grid_mosaic_zoom/1.png",
+      "/previews/trn_grid_mosaic_zoom/2.png",
+      "/previews/trn_grid_mosaic_zoom/3.png"
+    ]
+  },
+  {
+    "id": "trn_graph_zoom_curve",
+    "name": "Custom Graph Zoom-In / Out Transition (CTI)",
+    "category": "Transitions",
+    "kind": "cine",
+    "role": "Graph Transition",
+    "desc": "Speed-graph Bezier zoom punch transition with Motion Tile edge mirroring and optional #00FF00 Greenscreen overlay mode.",
+    "guide": {
+      "summary": "Applies an aggressive speed-graph zoom curve right across your edit cut with zero black borders.",
+      "layersInfo": "Scale keyframes shaped with chosen Graph Curve + ecfx.motion-tile + optional #00FF00 Green Screen wipe.",
+      "howToUse": "Pick Zoom Direction, Graph Curve (Snappy Whip / Apple Smooth / Heavy Slam / Elastic), Strength & Green Screen toggle.",
+      "proTip": "Tune custom Bezier curves even further in Beats & Speed -> Pro Graph Editor!"
+    },
+    "schema": [
+      {
+        "key": "zoomDir",
+        "label": "Zoom Direction",
+        "type": "select",
+        "def": "Zoom In",
+        "options": [
+          "Zoom In",
+          "Zoom Out"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Punch toward the subject or snap out wide.",
+        "simpleLabel": "Zoom Direction"
+      },
+      {
+        "key": "curveStyle",
+        "label": "Speed Graph Curve",
+        "type": "select",
+        "def": "Snappy Whip",
+        "options": [
+          "Snappy Whip",
+          "Apple Smooth",
+          "Heavy Slam",
+          "Expo Snap"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Selects the keyframe ease handle curve automatically.",
+        "simpleLabel": "Speed Graph Curve"
+      },
+      {
+        "key": "zoomPeak",
+        "label": "Zoom Strength %",
+        "type": "range",
+        "def": 220,
+        "min": 120,
+        "max": 420,
+        "step": 10,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Peak zoom scale at the transition cut.",
+        "simpleLabel": "Zoom Strength %"
+      },
+      {
+        "key": "greenScreen",
+        "label": "Greenscreen #00FF00 Overlay",
+        "type": "toggle",
+        "def": false,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Outputs pure #00FF00 chroma green background matte.",
+        "simpleLabel": "Greenscreen #00FF00 Overlay"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Transition duration speed.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_graph_zoom_curve/0.png",
+      "/previews/trn_graph_zoom_curve/1.png",
+      "/previews/trn_graph_zoom_curve/2.png",
+      "/previews/trn_graph_zoom_curve/3.png"
+    ]
+  },
+  {
+    "id": "trn_graph_pan_whip",
+    "name": "Custom Graph Whip-Pan Transition (CTI)",
+    "category": "Transitions",
+    "kind": "cine",
+    "role": "Graph Transition",
+    "desc": "Bezier speed-graph whip-pan slide with Arc Motion Blur, Motion Tile mirror padding & optional #00FF00 Greenscreen mode.",
+    "guide": {
+      "summary": "Whips the camera sideways or vertically using silky pro easing curves with zero exposed black edges.",
+      "layersInfo": "Position Bezier keyframes + ecfx.arc-motion-blur + ecfx.motion-tile + optional #00FF00 green backdrop.",
+      "howToUse": "Choose Whip Direction, Graph Curve & Green Screen toggle, then apply right on the cut.",
+      "proTip": "Stack with whoosh SFX (dropped automatically via Auto Sound) for seamless travel edits!"
+    },
+    "schema": [
+      {
+        "key": "whipDir",
+        "label": "Whip Direction",
+        "type": "select",
+        "def": "Left",
+        "options": [
+          "Left",
+          "Right",
+          "Up",
+          "Down"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Travel direction of the whip pan.",
+        "simpleLabel": "Whip Direction"
+      },
+      {
+        "key": "curveStyle",
+        "label": "Speed Graph Curve",
+        "type": "select",
+        "def": "Snappy Whip",
+        "options": [
+          "Snappy Whip",
+          "Apple Smooth",
+          "Heavy Slam",
+          "Expo Snap"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Ease curve applied to pan velocity.",
+        "simpleLabel": "Speed Graph Curve"
+      },
+      {
+        "key": "blurAmt",
+        "label": "Motion Blur",
+        "type": "range",
+        "def": 48,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Directional whip blur peak at the cut.",
+        "simpleLabel": "Motion Blur"
+      },
+      {
+        "key": "greenScreen",
+        "label": "Greenscreen #00FF00 Overlay",
+        "type": "toggle",
+        "def": false,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Outputs pure #00FF00 green matte behind whip.",
+        "simpleLabel": "Greenscreen #00FF00 Overlay"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Whip speed multiplier.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_graph_pan_whip/0.png",
+      "/previews/trn_graph_pan_whip/1.png",
+      "/previews/trn_graph_pan_whip/2.png",
+      "/previews/trn_graph_pan_whip/3.png"
+    ]
+  },
+  {
+    "id": "trn_graph_spin_elastic",
+    "name": "Custom Graph Elastic Spin Transition (CTI)",
+    "category": "Transitions",
+    "kind": "burst",
+    "role": "Graph Transition",
+    "desc": "Overshoot Bezier spin rotation transition with Radial Blur, Motion Tile mirror & optional #00FF00 Greenscreen output.",
+    "guide": {
+      "summary": "Spins cleanly across your cut with rubbery bounce settle and silky radial spin blur.",
+      "layersInfo": "Rotation overshoot keyframes + ecfx.radial-blur + ecfx.motion-tile + optional #00FF00 backdrop.",
+      "howToUse": "Pick Spin Degrees, Direction, Blur % & Green Screen option.",
+      "proTip": "Pair with vortex spin SFX on beat-synced music edits!"
+    },
+    "schema": [
+      {
+        "key": "spinDeg",
+        "label": "Spin Angle deg",
+        "type": "range",
+        "def": 90,
+        "min": 30,
+        "max": 360,
+        "step": 15,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Peak spin angle across the edit cut.",
+        "simpleLabel": "Spin Angle deg"
+      },
+      {
+        "key": "spinDir",
+        "label": "Spin Direction",
+        "type": "select",
+        "def": "Clockwise",
+        "options": [
+          "Clockwise",
+          "Counter-Clockwise"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Direction of twist.",
+        "simpleLabel": "Spin Direction"
+      },
+      {
+        "key": "blurAmt",
+        "label": "Radial Blur",
+        "type": "range",
+        "def": 36,
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Peak rotational motion blur.",
+        "simpleLabel": "Radial Blur"
+      },
+      {
+        "key": "greenScreen",
+        "label": "Greenscreen #00FF00 Overlay",
+        "type": "toggle",
+        "def": false,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Places spin onto pure #00FF00 green backdrop.",
+        "simpleLabel": "Greenscreen #00FF00 Overlay"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Duration multiplier.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_graph_spin_elastic/0.png",
+      "/previews/trn_graph_spin_elastic/1.png",
+      "/previews/trn_graph_spin_elastic/2.png",
+      "/previews/trn_graph_spin_elastic/3.png"
+    ]
+  },
+  {
+    "id": "trn_graph_greenscreen_wipe",
+    "name": "Greenscreen Custom Graph Shape Wipe (CTI)",
+    "category": "Transitions",
+    "kind": "box",
+    "role": "Graph Transition",
+    "desc": "Animated geometric wipe matte driven by selectable speed-graph curves over pure #00FF00 chroma green or transparent overlay.",
+    "guide": {
+      "summary": "Creates a sharp stylized geometric band/circle wipe right on top of a #00FF00 greenscreen backdrop.",
+      "layersInfo": "Pure #00FF00 Chroma Green layer (optional) + Animated Bezier Geometric Shape Wipe panels.",
+      "howToUse": "Choose Wipe Shape, Curve Style, Accent Wipe Color & Green Backdrop toggle.",
+      "proTip": "Export this wipe to reuse across CapCut, Premiere, Resolve, or any NLE via Chroma Key!"
+    },
+    "schema": [
+      {
+        "key": "wipeShape",
+        "label": "Wipe Shape",
+        "type": "select",
+        "def": "Diagonal Bars",
+        "options": [
+          "Diagonal Bars",
+          "Circle Iris",
+          "Vertical Doors"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Geometric wipe pattern sweeping the screen.",
+        "simpleLabel": "Wipe Shape"
+      },
+      {
+        "key": "curveStyle",
+        "label": "Speed Graph Curve",
+        "type": "select",
+        "def": "Snappy Whip",
+        "options": [
+          "Snappy Whip",
+          "Apple Smooth",
+          "Heavy Slam",
+          "Expo Snap"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Easing velocity shape.",
+        "simpleLabel": "Speed Graph Curve"
+      },
+      {
+        "key": "accentColor",
+        "label": "Wipe Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Leading accent band color.",
+        "simpleLabel": "Wipe Color"
+      },
+      {
+        "key": "greenScreen",
+        "label": "Include #00FF00 Green Backdrop",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Adds pure chroma green base for easy reuse.",
+        "simpleLabel": "Include #00FF00 Green Backdrop"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Wipe sweep duration.",
+        "simpleLabel": "Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/trn_graph_greenscreen_wipe/0.png",
+      "/previews/trn_graph_greenscreen_wipe/1.png",
+      "/previews/trn_graph_greenscreen_wipe/2.png",
+      "/previews/trn_graph_greenscreen_wipe/3.png"
     ]
   },
   {
@@ -31244,6 +32843,697 @@
       "/previews/tpl_apple_studio_stage/1.png",
       "/previews/tpl_apple_studio_stage/2.png",
       "/previews/tpl_apple_studio_stage/3.png"
+    ]
+  },
+  {
+    "id": "tpl_grid_builder_wall",
+    "name": "Pro Grid Builder (2x2 to 6x6 & Bento Wall)",
+    "category": "Templates",
+    "kind": "mosaic",
+    "role": "Grid Builder",
+    "desc": "Builds a responsive NxM rounded media wall (2x2 up to 6x6) with customizable gaps, border glow, shadows & auto-populated starter/moodboard media.",
+    "guide": {
+      "summary": "Generates a clean multi-cell gallery wall ready for zoom-in cell camera animations or moodboard showcases.",
+      "layersInfo": "Canvas Backdrop + N×M rounded Grid Tile frames & media slots (parented to Grid Wall Master Null).",
+      "howToUse": "Choose Columns, Rows, Gap px, Accent Border Color & optional Media Slots.",
+      "proTip": "Follow with 'Grid Motion Camera & Wave Animator' to fly straight into any cell #!"
+    },
+    "schema": [
+      {
+        "key": "cols",
+        "label": "Columns",
+        "type": "range",
+        "def": 3,
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Tiles across horizontally.",
+        "simpleLabel": "Columns"
+      },
+      {
+        "key": "rows",
+        "label": "Rows",
+        "type": "range",
+        "def": 3,
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Tiles stacked vertically.",
+        "simpleLabel": "Rows"
+      },
+      {
+        "key": "gapPx",
+        "label": "Gap Spacing px",
+        "type": "range",
+        "def": 16,
+        "min": 0,
+        "max": 60,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Margin spacing between rounded tiles.",
+        "simpleLabel": "Gap Spacing px"
+      },
+      {
+        "key": "accentColor",
+        "label": "Border Glow Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Subtle accent stroke around each tile.",
+        "simpleLabel": "Border Glow Color"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Primary Tile Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Optional image/video slot (auto-cycles starter photos otherwise).",
+        "simpleLabel": "Primary Tile Media"
+      },
+      {
+        "key": "bgColor",
+        "label": "Backdrop Color",
+        "type": "color",
+        "def": "#07090F",
+        "group": "Colors",
+        "simple": false,
+        "hint": "Canvas color behind tiles.",
+        "simpleLabel": "Backdrop Color"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Tile Media Slot B",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": false,
+        "hint": "Optional alternating second image.",
+        "simpleLabel": "Tile Media Slot B"
+      },
+      {
+        "key": "mediaPath3",
+        "label": "Tile Media Slot C",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": false,
+        "hint": "Optional alternating third image.",
+        "simpleLabel": "Tile Media Slot C"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_grid_builder_wall/0.png",
+      "/previews/tpl_grid_builder_wall/1.png",
+      "/previews/tpl_grid_builder_wall/2.png",
+      "/previews/tpl_grid_builder_wall/3.png"
+    ]
+  },
+  {
+    "id": "tpl_split_screen_2way",
+    "name": "Split Screen 2-Way Dynamic Divider",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Split Screen",
+    "desc": "Clean 2-panel split screen (Vertical / Horizontal) with sliding glowing divider bar and auto cover-fitted media slots.",
+    "guide": {
+      "summary": "Compares two videos or images side-by-side (or stacked) with an animated accent divider.",
+      "layersInfo": "Split Panel A + Split Panel B + Sliding Divider Line + Optional Labels.",
+      "howToUse": "Pick Orientation (Vertical / Horizontal), Divider Color, and drop clips into Slots A & B.",
+      "proTip": "Perfect for Before/After edits, Reaction videos, and A/B comparisons!"
+    },
+    "schema": [
+      {
+        "key": "orientation",
+        "label": "Split Orientation",
+        "type": "select",
+        "def": "Vertical",
+        "options": [
+          "Vertical",
+          "Horizontal"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Side-by-side vertical or stacked horizontal split.",
+        "simpleLabel": "Split Orientation"
+      },
+      {
+        "key": "accentColor",
+        "label": "Divider Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Center dividing bar color.",
+        "simpleLabel": "Divider Color"
+      },
+      {
+        "key": "divWidth",
+        "label": "Divider Thickness px",
+        "type": "range",
+        "def": 8,
+        "min": 0,
+        "max": 32,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Thickness of the center separator line.",
+        "simpleLabel": "Divider Thickness px"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Panel A Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Left or Top image/video clip.",
+        "simpleLabel": "Panel A Media"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Panel B Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Right or Bottom image/video clip.",
+        "simpleLabel": "Panel B Media"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_split_screen_2way/0.png",
+      "/previews/tpl_split_screen_2way/1.png",
+      "/previews/tpl_split_screen_2way/2.png",
+      "/previews/tpl_split_screen_2way/3.png"
+    ]
+  },
+  {
+    "id": "tpl_split_screen_3way",
+    "name": "Split Screen 3-Way Editorial Triptych",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Split Screen",
+    "desc": "Equal or hero-weighted 3-panel editorial split screen with staggered slide-in reveals and crisp divider borders.",
+    "guide": {
+      "summary": "Showcases 3 synchronized video angles, product shots, or story panels in one stylish frame.",
+      "layersInfo": "Backdrop + 3 animated framed panels + accent divider trims.",
+      "howToUse": "Drop clips into Slots A, B & C, adjust Divider Color & Gap.",
+      "proTip": "Great for outfit checks, travel day recaps, and multi-angle product reveals!"
+    },
+    "schema": [
+      {
+        "key": "accentColor",
+        "label": "Accent Border",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Frame accent stroke color.",
+        "simpleLabel": "Accent Border"
+      },
+      {
+        "key": "gapPx",
+        "label": "Gap px",
+        "type": "range",
+        "def": 12,
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Gap spacing between the 3 panels.",
+        "simpleLabel": "Gap px"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Panel 1 Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Left/Primary panel slot.",
+        "simpleLabel": "Panel 1 Media"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Panel 2 Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Center panel slot.",
+        "simpleLabel": "Panel 2 Media"
+      },
+      {
+        "key": "mediaPath3",
+        "label": "Panel 3 Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Right panel slot.",
+        "simpleLabel": "Panel 3 Media"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_split_screen_3way/0.png",
+      "/previews/tpl_split_screen_3way/1.png",
+      "/previews/tpl_split_screen_3way/2.png",
+      "/previews/tpl_split_screen_3way/3.png"
+    ]
+  },
+  {
+    "id": "tpl_split_screen_4way",
+    "name": "Split Screen 4-Way Quadrant & Focus Zoom",
+    "category": "Templates",
+    "kind": "mosaic",
+    "role": "Split Screen",
+    "desc": "2x2 four-camera quadrant split screen that smoothly highlights and zooms into one selected quadrant on cue.",
+    "guide": {
+      "summary": "Builds a crisp 4-camera grid with an optional animated focus zoom into Quadrant 1–4.",
+      "layersInfo": "4 Quadrant Media Frames + Master Rig Null with optional focus zoom.",
+      "howToUse": "Pick Focus Quadrant (0 = stay wide, 1–4 = zoom in) and supply up to 4 media clips.",
+      "proTip": "Use Focus Quadrant on gaming squads, podcasts, and 4-step tutorials!"
+    },
+    "schema": [
+      {
+        "key": "focusQuad",
+        "label": "Focus Zoom Quadrant (0=Off)",
+        "type": "range",
+        "def": 1,
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Zoom smoothly into quadrant 1-4 (or 0 to keep full 2x2).",
+        "simpleLabel": "Focus Zoom Quadrant (0=Off)"
+      },
+      {
+        "key": "accentColor",
+        "label": "Highlight Frame Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Border tint highlighting the active quadrant.",
+        "simpleLabel": "Highlight Frame Color"
+      },
+      {
+        "key": "gapPx",
+        "label": "Gap px",
+        "type": "range",
+        "def": 12,
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Space between the 4 quadrants.",
+        "simpleLabel": "Gap px"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Quadrant 1 Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Top-left clip.",
+        "simpleLabel": "Quadrant 1 Media"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Quadrant 2 Media",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Top-right clip.",
+        "simpleLabel": "Quadrant 2 Media"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_split_screen_4way/0.png",
+      "/previews/tpl_split_screen_4way/1.png",
+      "/previews/tpl_split_screen_4way/2.png",
+      "/previews/tpl_split_screen_4way/3.png"
+    ]
+  },
+  {
+    "id": "tpl_split_screen_diagonal",
+    "name": "Split Screen Diagonal Action Slash",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Split Screen",
+    "desc": "High-energy diagonal action split screen with glowing slanted slash divider and impact scale slam.",
+    "guide": {
+      "summary": "Slashes the screen diagonally between two opposing clips for anime, sports, or vs-battle edits!",
+      "layersInfo": "Clip A + Slanted Clip B backdrop + Glowing Diagonal Slash Divider + Impact Flash.",
+      "howToUse": "Drop Clip A and Clip B, choose Slash Angle & Glowing Divider Color.",
+      "proTip": "Auto Sound fires a crisp anime blade slash right as the diagonal line cuts across screen!"
+    },
+    "schema": [
+      {
+        "key": "slashDeg",
+        "label": "Slash Angle deg",
+        "type": "range",
+        "def": -16,
+        "min": -40,
+        "max": 40,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Tilt angle of the glowing diagonal cut.",
+        "simpleLabel": "Slash Angle deg"
+      },
+      {
+        "key": "accentColor",
+        "label": "Slash Glow Color",
+        "type": "color",
+        "def": "#F43F5E",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Neon slash beam color.",
+        "simpleLabel": "Slash Glow Color"
+      },
+      {
+        "key": "barW",
+        "label": "Slash Thickness px",
+        "type": "range",
+        "def": 12,
+        "min": 2,
+        "max": 36,
+        "step": 1,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Width of the diagonal divider beam.",
+        "simpleLabel": "Slash Thickness px"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Left / Top Action Clip",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Hero clip A.",
+        "simpleLabel": "Left / Top Action Clip"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Right / Bottom Action Clip",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Opposing clip B.",
+        "simpleLabel": "Right / Bottom Action Clip"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_split_screen_diagonal/0.png",
+      "/previews/tpl_split_screen_diagonal/1.png",
+      "/previews/tpl_split_screen_diagonal/2.png",
+      "/previews/tpl_split_screen_diagonal/3.png"
+    ]
+  },
+  {
+    "id": "tpl_carousel_curved_wall",
+    "name": "3D Curved Cylinder Media Wall",
+    "category": "Templates",
+    "kind": "box",
+    "role": "3D Carousel",
+    "desc": "Concave IMAX-style curved 3D arc of 5–9 media cards wrapping gently around a smooth panning camera with glass rim sheen.",
+    "guide": {
+      "summary": "Arranges your photos/videos along a concave curved 3D cinema screen wall that sweeps smoothly past the lens!",
+      "layersInfo": "Dark Studio Backdrop + Curved 3D Camera Rig + 5–9 Curved Arc Cards.",
+      "howToUse": "Choose Card Count (5–9), Arc Sweep deg, and drop images into Slots A/B/C.",
+      "proTip": "Looks ultra-premium for SaaS UI portfolios, photography galleries, and movie reels!"
+    },
+    "schema": [
+      {
+        "key": "cardCount",
+        "label": "Card Count",
+        "type": "range",
+        "def": 7,
+        "min": 5,
+        "max": 9,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Number of cards forming the curved cinema wall.",
+        "simpleLabel": "Card Count"
+      },
+      {
+        "key": "arcDeg",
+        "label": "Arc Sweep deg",
+        "type": "range",
+        "def": 105,
+        "min": 45,
+        "max": 165,
+        "step": 5,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "How tightly the media wall wraps around the camera.",
+        "simpleLabel": "Arc Sweep deg"
+      },
+      {
+        "key": "accentColor",
+        "label": "Rim Border Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Edge highlight border color.",
+        "simpleLabel": "Rim Border Color"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Media Slot A",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "First card photo/video.",
+        "simpleLabel": "Media Slot A"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Media Slot B",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Alternating card photo/video.",
+        "simpleLabel": "Media Slot B"
+      },
+      {
+        "key": "mediaPath3",
+        "label": "Media Slot C",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": false,
+        "hint": "Third alternating media slot.",
+        "simpleLabel": "Media Slot C"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_carousel_curved_wall/0.png",
+      "/previews/tpl_carousel_curved_wall/1.png",
+      "/previews/tpl_carousel_curved_wall/2.png",
+      "/previews/tpl_carousel_curved_wall/3.png"
+    ]
+  },
+  {
+    "id": "tpl_carousel_liquid_glass_deck",
+    "name": "3D Liquid Glass & Metal Card Deck",
+    "category": "Templates",
+    "kind": "box",
+    "role": "3D Carousel",
+    "desc": "Glossy tilted 3D glassmorphic card slideshow with sweeping metallic light sheen, looping option & transparent alpha toggle.",
+    "guide": {
+      "summary": "MotionVibe-inspired luxury tilted 3D card deck with frosted glass sheen ready for transparent ProRes 4444 alpha exports.",
+      "layersInfo": "Optional Transparent Bg + 4–6 Stacked 3D Glass Cards + Specular Light Sweep.",
+      "howToUse": "Set Card Count, Transparent Bg toggle, Glass Sheen Color & media slots.",
+      "proTip": "Turn on Transparent Background and export with 'ProRes 4444 Alpha' in Save Video to drop this deck over any footage!"
+    },
+    "schema": [
+      {
+        "key": "cardCount",
+        "label": "Card Count",
+        "type": "range",
+        "def": 5,
+        "min": 3,
+        "max": 7,
+        "step": 1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Number of glossy tilted cards in deck.",
+        "simpleLabel": "Card Count"
+      },
+      {
+        "key": "transparentBg",
+        "label": "Transparent Background (Alpha)",
+        "type": "toggle",
+        "def": false,
+        "group": "Effects & Polish",
+        "simple": true,
+        "hint": "Skips backdrop solid for ProRes 4444 alpha overlay export.",
+        "simpleLabel": "Transparent Background (Alpha)"
+      },
+      {
+        "key": "accentColor",
+        "label": "Metallic Rim Tint",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Specular rim stroke and glass highlight tint.",
+        "simpleLabel": "Metallic Rim Tint"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Deck Media Slot A",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Front hero card image/video.",
+        "simpleLabel": "Deck Media Slot A"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Deck Media Slot B",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Alternating deck image/video.",
+        "simpleLabel": "Deck Media Slot B"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Loop Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": false,
+        "hint": "Speed of card gliding cascade.",
+        "simpleLabel": "Loop Speed"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_carousel_liquid_glass_deck/0.png",
+      "/previews/tpl_carousel_liquid_glass_deck/1.png",
+      "/previews/tpl_carousel_liquid_glass_deck/2.png",
+      "/previews/tpl_carousel_liquid_glass_deck/3.png"
+    ]
+  },
+  {
+    "id": "tpl_carousel_3d_cube",
+    "name": "3D Rotating Media Cube Showcase",
+    "category": "Templates",
+    "kind": "box",
+    "role": "3D Carousel",
+    "desc": "True 3D 4-sided rotating showcase cube parented to a master 3D rig spinning cleanly in crisp 90-degree eased quarter turns.",
+    "guide": {
+      "summary": "Builds a spinning 3D media cube showing 4 product shots, photos, or headlines seamlessly on each face!",
+      "layersInfo": "Studio Base + 3D Cube Master Null + 4 True 3D Cube Faces at +/-Z and +/-X offsets.",
+      "howToUse": "Drop images into Slots A/B/C, tune Cube Size & Spin Speed.",
+      "proTip": "Add 'Soft Studio Glow' right over the cube for instant broadcast channel bumpers!"
+    },
+    "schema": [
+      {
+        "key": "cubeSizePct",
+        "label": "Cube Size %",
+        "type": "range",
+        "def": 42,
+        "min": 22,
+        "max": 65,
+        "step": 2,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Cube edge width relative to comp size.",
+        "simpleLabel": "Cube Size %"
+      },
+      {
+        "key": "accentColor",
+        "label": "Face Border Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Crisp frame stroke around each cube face.",
+        "simpleLabel": "Face Border Color"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Turn Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Speed of the 90-degree cube spins.",
+        "simpleLabel": "Turn Speed"
+      },
+      {
+        "key": "mediaPath",
+        "label": "Cube Face A",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Front & Back face media.",
+        "simpleLabel": "Cube Face A"
+      },
+      {
+        "key": "mediaPath2",
+        "label": "Cube Face B",
+        "type": "media",
+        "def": "",
+        "group": "Media Slots",
+        "simple": true,
+        "hint": "Right & Left face media.",
+        "simpleLabel": "Cube Face B"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_carousel_3d_cube/0.png",
+      "/previews/tpl_carousel_3d_cube/1.png",
+      "/previews/tpl_carousel_3d_cube/2.png",
+      "/previews/tpl_carousel_3d_cube/3.png"
     ]
   },
   {

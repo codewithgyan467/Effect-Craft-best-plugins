@@ -600,6 +600,41 @@
         summary: "Rests your phone, laptop, or app screen on a spotless Apple keynote studio floor with soft ground shadow & silky glide!",
         usedFor: "Tech launches, SaaS showcase ads, and luxury minimalist product reveals.",
         tip: "Switch Stage Lighting between Bright Cyclorama White and Obsidian Titanium Dark in 1 click!"
+      },
+      trn_grid_tile_flip: {
+        summary: "Breaks your clip into flipping checkerboard tiles to reveal the next shot — with an optional pure green #00FF00 background!",
+        usedFor: "Fast montage cuts, music edits, and making reusable green-screen transition clips.",
+        tip: "Pick 'Green Screen #00FF00' under Bg Output to export it for CapCut or Premiere too!"
+      },
+      trn_graph_zoom_curve: {
+        summary: "Punches smoothly into your cut with pro fast-slow zoom curves and zero black edges!",
+        usedFor: "Viral reels, car edits, travel transitions, and standalone green-screen zoom overlays.",
+        tip: "Want to invent your own speed curve? Open Beats & Speed -> Pro Graph Editor!"
+      },
+      tpl_grid_builder_wall: {
+        summary: "Draws a neat photo wall (2x2 up to 6x6!) filled automatically with your images or starter shots.",
+        usedFor: "Moodboards, agency portfolios, documentary recaps, and multi-clip intros.",
+        tip: "Run 'Grid Motion Camera & Wave Animator' right after to fly the camera right into Tile #1!"
+      },
+      mot_shape_morph_vector: {
+        summary: "Magically melts one vector shape (like a Circle) smoothly into another shape (like a Star or Heart)!",
+        usedFor: "Clean logo stings, icon reveals, and gooey Apple-style motion graphics.",
+        tip: "Turn up Liquid Gooey % for a glossy melted liquid rim along the morph edge!"
+      },
+      roto_isolate_to_greenscreen: {
+        summary: "Drops your cut-out person or logo onto a pure bright #00FF00 green background!",
+        usedFor: "Making clean green-screen stickers, memes, and reusable cutouts for any video app.",
+        tip: "If your subject wears green clothes, switch Bg Color to blue (#0000FF)!"
+      },
+      mot_silence_remover_cut: {
+        summary: "Finds boring quiet pauses where nobody talks and marks/trims dead air without AI downloads!",
+        usedFor: "Faster talking-head videos, podcasts, YouTube shorts, and tutorials.",
+        tip: "Use the red live waveform inside Beats & Speed -> Silence Remover to preview every cut first!"
+      },
+      tpl_carousel_liquid_glass_deck: {
+        summary: "Stacks glossy 3D tilted glass cards sliding smoothly across the screen with optional clear background!",
+        usedFor: "Luxury product decks, app screens, portfolio reels, and transparent overlay intros.",
+        tip: "Turn ON Transparent Background to save it with see-through alpha!"
       }
     };
 

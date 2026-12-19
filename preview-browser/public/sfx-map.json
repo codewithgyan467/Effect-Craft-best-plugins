@@ -113,7 +113,19 @@
     "mot_shape_morph_vector": "sfx_ui_pop.wav",
     "mot_shape_morph_logo_wipe": "sfx_chime_success.wav",
     "mot_preset_glitch_flicker_in": "sfx_glitch_zap.wav",
-    "mot_preset_blur_zoom_pop": "sfx_whoosh_fast.wav"
+    "mot_preset_blur_zoom_pop": "sfx_whoosh_fast.wav",
+    "tpl_info_pie_donut": "sfx_ui_pop.wav",
+    "tpl_info_line_area_graph": "sfx_tech_money_counter.wav",
+    "tpl_info_stacked_bars": "sfx_tech_money_counter.wav",
+    "tpl_info_radial_gauge": "sfx_chime_success.wav",
+    "tpl_info_world_map_pins": "sfx_vfx_map_flight.wav",
+    "tpl_info_funnel_chart": "sfx_ui_click.wav",
+    "tpl_info_pyramid_hierarchy": "sfx_ui_pop.wav",
+    "tpl_info_pictogram_array": "sfx_ui_pop.wav",
+    "tpl_info_process_flowchart": "sfx_tech_toggle_switch.wav",
+    "tpl_info_swot_matrix": "sfx_ui_click.wav",
+    "tpl_info_comparison_scale": "sfx_whoosh_fast.wav",
+    "tpl_info_mega_counter_grid": "sfx_tech_money_counter.wav"
   },
   "categories": {
     "Transitions": "sfx_whoosh_fast.wav",

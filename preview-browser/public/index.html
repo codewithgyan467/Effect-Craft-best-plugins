@@ -19,6 +19,8 @@
     <div class="view-switch">
       <button id="viewGuideBtn" class="switch-btn guide-pill-btn" type="button" title="Start here! Everything explained simply like teaching a 3-year-old">? Start Here</button>
       <button id="viewPresetsBtn" class="switch-btn active" type="button">Looks &amp; Templates</button>
+      <button id="viewInfographicsBtn" class="switch-btn" type="button">Infographics</button>
+      <button id="viewGridStudioBtn" class="switch-btn" type="button">Grid Studio</button>
       <button id="viewRecipesBtn" class="switch-btn" type="button">Starter Kits</button>
       <button id="viewRhythmBtn" class="switch-btn" type="button">Beats &amp; Speed</button>
       <button id="viewCamRotoBtn" class="switch-btn" type="button">Camera &amp; Cutout</button>
@@ -142,7 +144,20 @@
       <button class="btn secondary aspect-btn" data-aspect="1:1" type="button">1:1</button>
       <button class="btn secondary aspect-btn" data-aspect="4:5" type="button">4:5</button>
       <span class="guide-sep">|</span>
+      <button id="toolTextInspBtn" class="btn secondary" type="button">Comp Text Editor</button>
+      <button id="toolCleanupBtn" class="btn secondary" type="button">Cleanup Unused Media</button>
       <button id="toolHealthBtn" class="btn primary-outline" type="button">Fix My Comp (Health Check)</button>
+    </div>
+    <div id="textInspectorPanel" class="health-panel hidden">
+      <div class="health-head">
+        <strong id="textInspSummaryLbl">Comp Text Inspector</strong>
+        <div class="assist-btn-row">
+          <button id="textInspRefreshBtn" class="btn secondary" type="button">Refresh</button>
+          <button id="textInspApplyBtn" class="btn primary" type="button">Apply All Text Changes</button>
+          <button id="textInspCloseBtn" class="mini-reset" type="button">Close</button>
+        </div>
+      </div>
+      <div id="textInspList" class="text-insp-list"></div>
     </div>
     <div id="healthPanel" class="health-panel hidden">
       <div class="health-head">
@@ -503,6 +518,17 @@
             <button id="rmInvertBtn" class="btn secondary" type="button">Flip Mask</button>
             <button id="rmClearBtn" class="btn secondary" type="button">Clear Masks</button>
           </div>
+
+          <div class="bg-remover-box mt-8">
+            <strong>Quick Background Remover &amp; Chroma Studio</strong>
+            <p class="insp-desc">One-click subject isolation for talking heads, product cutouts, or pure <code>#00FF00</code> greenscreen exports.</p>
+            <div class="assist-btn-row">
+              <button id="bgRemAiBtn" class="btn primary" type="button">AI Cutout (Zero Green Screen)</button>
+              <button id="bgRemKeyBtn" class="btn secondary" type="button">Green / Blue Screen Key</button>
+              <button id="bgRemGreenBtn" class="btn primary-outline" type="button">Put Subject on #00FF00 Green</button>
+              <button id="bgRemJumpSilenceBtn" class="btn secondary" type="button">Open Silence Remover</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -570,8 +596,21 @@
         </div>
 
         <div id="bezierCard" class="assist-card">
-          <h2>2B. Interactive Cubic-Bezier Curve Editor (Flow Studio)</h2>
-          <p class="insp-desc">Drag the P1 &amp; P2 bezier handles (or pick a curve preset), watch the motion preview ball, and apply straight to EffectCraft keyframes.</p>
+          <h2>2B. Pro Graph Editor (20+ Curves, Speed/Value &amp; Greenscreen Transitions)</h2>
+          <p class="insp-desc">Drag P1 &amp; P2 handles, switch Speed vs Value view, target In/Out/Both keyframes, copy/paste curves, or launch a Greenscreen Graph Transition.</p>
+          <div class="assist-btn-row mb-6">
+            <button id="bzModeValueBtn" class="btn secondary active" type="button">Value Graph</button>
+            <button id="bzModeSpeedBtn" class="btn secondary" type="button">Speed Graph</button>
+            <label class="subbar-fld">Target
+              <select id="bzTargetSel">
+                <option value="both">Both (In + Out)</option>
+                <option value="in">Ease In Only</option>
+                <option value="out">Ease Out Only</option>
+              </select>
+            </label>
+            <button id="bzCopyBtn" class="btn secondary" type="button">Copy Curve</button>
+            <button id="bzPasteBtn" class="btn secondary" type="button">Paste Curve</button>
+          </div>
           <div id="bezierPresetRow" class="recipe-chips"></div>
           <div class="bezier-workspace">
             <div class="bezier-canvas-col">
@@ -591,8 +630,36 @@
                 <button id="bezierSaveBtn" class="btn secondary" type="button">Save</button>
               </div>
               <div id="bezierSavedRow" class="recipe-chips"></div>
-              <button id="bezierApplyBtn" class="btn primary" type="button">Apply Bezier Curve to Keyframes</button>
+              <div class="assist-btn-row">
+                <button id="bezierApplyBtn" class="btn primary" type="button">Apply Curve to Keyframes</button>
+                <button id="bzGreenTransBtn" class="btn primary-outline" type="button">Build Greenscreen Graph Transition</button>
+              </div>
             </div>
+          </div>
+        </div>
+
+        <div id="silenceCard" class="assist-card">
+          <h2>4. Offline Silence Remover (RMS Waveform Cutter)</h2>
+          <p class="insp-desc">Pick your voice/video audio, adjust silence threshold dB, preview dead pauses in red, and auto-cut &amp; ripple close gaps in 1 click.</p>
+          <div class="rhythm-row">
+            <label class="btn secondary cursor-pointer">Pick Voice / Video Audio<input id="silAudioFile" type="file" accept="audio/*,video/*" class="hidden" /></label>
+            <span id="silFileLbl" class="insp-desc">No file loaded yet</span>
+          </div>
+          <div class="caps-settings-grid mt-8">
+            <label>Threshold dB <input id="silThreshNum" type="number" value="-34" min="-65" max="-8" step="1" /></label>
+            <label>Min Pause (ms) <input id="silMinMsNum" type="number" value="420" min="150" max="2500" step="20" /></label>
+            <label>Padding (ms) <input id="silPadMsNum" type="number" value="80" min="0" max="400" step="10" /></label>
+            <label class="s-toggle-row pt-16"><span>Close Gaps (Ripple)</span><input id="silRippleChk" type="checkbox" checked /></label>
+            <label class="s-toggle-row pt-16"><span>Whisper Refine Hint</span><input id="silWhisperChk" type="checkbox" /></label>
+          </div>
+          <div class="beat-stats-row">
+            <span id="silCountBadge" class="pill">0 pauses detected</span>
+            <span id="silSavedBadge" class="role-pill">0.00s trimmed</span>
+            <button id="silAnalyzeBtn" class="btn secondary" type="button">Re-Scan Silence</button>
+            <button id="silCutBtn" class="btn primary" type="button">Cut &amp; Close Gaps</button>
+          </div>
+          <div class="waveform-wrap">
+            <canvas id="silWaveCanvas" width="700" height="120"></canvas>
           </div>
         </div>
 
@@ -680,6 +747,122 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- PARAMETRIC INFOGRAPHICS STUDIO VIEW (12 Engines x 8 Themes x 8 Animations = 768 Combos) -->
+  <section id="infographicsView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Build animated charts, gauges, maps, funnels, SWOT boards &amp; KPI counters in 1 click! Mix <strong>12 Chart Types x 8 Color Themes x 8 Animations = 768 instant combinations</strong>.</div>
+    <main class="camroto-workspace">
+      <section class="camroto-col">
+        <div class="assist-card">
+          <h2>1. Pick Chart Type, Theme &amp; Motion (768 Combos)</h2>
+          <div class="caps-settings-grid">
+            <label>Chart Engine (12)
+              <select id="infoEngineSel">
+                <option value="tpl_info_pie_donut">Pie &amp; Donut Chart</option>
+                <option value="tpl_info_line_area_graph">Line &amp; Area Growth Graph</option>
+                <option value="tpl_info_stacked_bars">Stacked / Grouped Bars</option>
+                <option value="tpl_info_radial_gauge">Radial Dial Gauge Meter</option>
+                <option value="tpl_info_world_map_pins">World Map Route &amp; Pins</option>
+                <option value="tpl_info_funnel_chart">Conversion Funnel Chart</option>
+                <option value="tpl_info_pyramid_hierarchy">Pyramid Hierarchy Tiers</option>
+                <option value="tpl_info_pictogram_array">Pictogram Icon Ratio Grid</option>
+                <option value="tpl_info_process_flowchart">4-Step Process Flowchart</option>
+                <option value="tpl_info_swot_matrix">SWOT 2x2 Matrix</option>
+                <option value="tpl_info_comparison_scale">A vs B Comparison Scale</option>
+                <option value="tpl_info_mega_counter_grid">Mega 4-KPI Counter Grid</option>
+              </select>
+            </label>
+            <label>Color Theme (8)
+              <select id="infoThemeSel">
+                <option value="Editorial Dark">Editorial Dark</option>
+                <option value="Warm Paper">Warm Paper</option>
+                <option value="Apple Keynote">Apple Keynote</option>
+                <option value="Neon Cyber">Neon Cyber</option>
+                <option value="Swiss Red">Swiss Red</option>
+                <option value="Forest Finance">Forest Finance</option>
+                <option value="Liquid Glass">Liquid Glass</option>
+                <option value="Sunset Brand">Sunset Brand</option>
+              </select>
+            </label>
+            <label>Animation Style (8)
+              <select id="infoAnimSel">
+                <option value="Smooth Ease">Smooth Ease</option>
+                <option value="Snappy Whip">Snappy Whip</option>
+                <option value="Elastic Bounce">Elastic Bounce</option>
+                <option value="Slide Cascade">Slide Cascade</option>
+                <option value="Pop Stagger">Pop Stagger</option>
+                <option value="Draw Trim">Draw Trim</option>
+                <option value="Fade Float">Fade Float</option>
+                <option value="Cinema Dolly">Cinema Dolly</option>
+              </select>
+            </label>
+            <label>Chart Title <input id="infoTitleInput" type="text" value="TRAFFIC BREAKDOWN" /></label>
+            <label>Subtitle / Source <input id="infoSubInput" type="text" value="2026 Verified Data" /></label>
+            <label>Speed <input id="infoSpeedNum" type="number" min="0.4" max="2.5" step="0.1" value="1.0" /></label>
+          </div>
+          <label class="info-data-lbl">Data Input (pipe-separated <code>Label:Value|...</code> or items <code>Step1|Step2|...</code>)
+            <textarea id="infoDataInput" class="caps-textarea info-data-box" aria-label="Infographic data">YouTube:44|Reels:32|TikTok:16|Other:8</textarea>
+          </label>
+          <div class="assist-btn-row mt-8">
+            <button id="infoRandomizeBtn" class="btn secondary" type="button">Randomize Combo</button>
+            <button id="infoBuildBtn" class="btn primary" type="button">Build Infographic in EffectCraft</button>
+          </div>
+          <div id="infoStatusLbl" class="status-bar mt-8">Ready — 768 combinations available offline.</div>
+        </div>
+      </section>
+      <section class="camroto-col">
+        <div class="assist-card">
+          <div class="roto-top-bar">
+            <h2>Live Vector Preview</h2>
+            <span id="infoComboBadge" class="pill">768 Combos</span>
+          </div>
+          <div id="infoPreviewStage" class="info-preview-stage"></div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- INTERACTIVE GRID BUILDER & SPLIT-SCREEN STUDIO VIEW -->
+  <section id="gridStudioView" class="view-pane hidden">
+    <div class="kid-room-banner"><strong>What this room does:</strong> Design multi-clip 2x2 to 6x6 walls, Bento grids, or diagonal action Split Screens visually — auto-fill from your Moodboard or pinned clips and build in EffectCraft in 1 click!</div>
+    <main class="camroto-workspace">
+      <section class="camroto-col">
+        <div class="assist-card">
+          <h2>1. Pick Layout &amp; Motion Style</h2>
+          <div class="caps-settings-grid">
+            <label>Layout Template
+              <select id="gsLayoutSel">
+                <option value="tpl_grid_builder_wall">Grid Wall (2x2 to 6x6)</option>
+                <option value="tpl_split_screen_2way">Split Screen — 2-Way Dynamic</option>
+                <option value="tpl_split_screen_3way">Split Screen — 3-Way Triptych</option>
+                <option value="tpl_split_screen_4way">Split Screen — 4-Way Quadrant</option>
+                <option value="tpl_split_screen_diagonal">Split Screen — Diagonal Slash</option>
+              </select>
+            </label>
+            <label>Columns <input id="gsColsNum" type="number" min="2" max="6" value="3" /></label>
+            <label>Rows <input id="gsRowsNum" type="number" min="2" max="6" value="2" /></label>
+            <label>Gap (px) <input id="gsGapNum" type="number" min="0" max="48" value="14" /></label>
+            <label>Border Color <input id="gsBorderCol" type="color" value="#38BDF8" /></label>
+            <label class="s-toggle-row pt-16"><span>Add Grid Motion Camera</span><input id="gsAddCamChk" type="checkbox" /></label>
+          </div>
+          <div class="assist-btn-row mt-8">
+            <button id="gsFillMoodBtn" class="btn secondary" type="button">Auto-Fill from Moodboard / Starter</button>
+            <button id="gsBuildBtn" class="btn primary" type="button">Build Grid / Split Screen</button>
+          </div>
+          <div id="gsStatusLbl" class="status-bar mt-8">Pick a layout on the left to preview cells on the right.</div>
+        </div>
+      </section>
+      <section class="camroto-col">
+        <div class="assist-card">
+          <div class="roto-top-bar">
+            <h2>Live Layout Blueprint</h2>
+            <span id="gsCellCountBadge" class="pill">6 cells</span>
+          </div>
+          <div id="gsPreviewBoard" class="gs-preview-board"></div>
+        </div>
+      </section>
+    </main>
   </section>
 
   <!-- START HERE: KID-SIMPLE INTERACTIVE GUIDE VIEW -->

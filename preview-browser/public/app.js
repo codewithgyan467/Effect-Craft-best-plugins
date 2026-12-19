@@ -51,6 +51,11 @@ const state = {
   spotlightIdx: 0,
   spotlightMatches: [],
   bezier: { x1: 0.22, y1: 1.0, x2: 0.36, y2: 1.0, label: "Apple Smooth" },
+  bezierMode: "value",
+  bezierTarget: "both",
+  bezierClipboard: null,
+  silenceState: { file: null, fileName: "", duration: 0, envelope: [], silences: [], trimmedSec: 0 },
+  gsFilledMedia: [],
   guideGroup: "all",
   guideQuery: "",
   busyAction: false,
@@ -61,6 +66,8 @@ const state = {
 const el = {
   viewGuideBtn: document.getElementById("viewGuideBtn"),
   viewPresetsBtn: document.getElementById("viewPresetsBtn"),
+  viewInfographicsBtn: document.getElementById("viewInfographicsBtn"),
+  viewGridStudioBtn: document.getElementById("viewGridStudioBtn"),
   viewRecipesBtn: document.getElementById("viewRecipesBtn"),
   viewRhythmBtn: document.getElementById("viewRhythmBtn"),
   viewCamRotoBtn: document.getElementById("viewCamRotoBtn"),
@@ -78,6 +85,8 @@ const el = {
   toolsToggleBtn: document.getElementById("toolsToggleBtn"),
   kidsGuideView: document.getElementById("kidsGuideView"),
   presetsView: document.getElementById("presetsView"),
+  infographicsView: document.getElementById("infographicsView"),
+  gridStudioView: document.getElementById("gridStudioView"),
   recipesView: document.getElementById("recipesView"),
   rhythmView: document.getElementById("rhythmView"),
   camRotoView: document.getElementById("camRotoView"),
@@ -1397,6 +1406,8 @@ function switchView(view) {
   const views = {
     guide: [el.kidsGuideView, el.viewGuideBtn],
     presets: [el.presetsView, el.viewPresetsBtn],
+    infographics: [el.infographicsView, el.viewInfographicsBtn],
+    gridstudio: [el.gridStudioView, el.viewGridStudioBtn],
     recipes: [el.recipesView, el.viewRecipesBtn],
     rhythm: [el.rhythmView, el.viewRhythmBtn],
     camroto: [el.camRotoView, el.viewCamRotoBtn],
@@ -1425,6 +1436,8 @@ function switchView(view) {
     return;
   }
   if (view === "guide") renderKidsGuide();
+  if (view === "infographics") renderInfographicsPreview();
+  if (view === "gridstudio") renderGridStudioPreview();
   if (view === "recipes") renderRecipesView();
   if (view === "rhythm") {
     renderFeelCards();
@@ -2016,6 +2029,8 @@ function renderMediaGrid() {
 // === Event Wiring ===
 if (el.viewGuideBtn) el.viewGuideBtn.onclick = () => switchView("guide");
 el.viewPresetsBtn.onclick = () => switchView("presets");
+if (el.viewInfographicsBtn) el.viewInfographicsBtn.onclick = () => switchView("infographics");
+if (el.viewGridStudioBtn) el.viewGridStudioBtn.onclick = () => switchView("gridstudio");
 if (el.viewRecipesBtn) el.viewRecipesBtn.onclick = () => switchView("recipes");
 if (el.viewRhythmBtn) el.viewRhythmBtn.onclick = () => switchView("rhythm");
 if (el.viewExportBtn) el.viewExportBtn.onclick = () => switchView("export");
@@ -2984,8 +2999,20 @@ const BEZIER_PRESETS = [
   { id: "slam", name: "Heavy Slam", x1: 0.85, y1: 0.04, x2: 0.96, y2: 0.85 },
   { id: "linear", name: "Linear Flow", x1: 0.25, y1: 0.25, x2: 0.75, y2: 0.75 },
   { id: "expo", name: "Expo Out", x1: 0.16, y1: 1.0, x2: 0.30, y2: 1.0 },
+  { id: "expo_io", name: "Expo In-Out", x1: 0.87, y1: 0.0, x2: 0.13, y2: 1.0 },
   { id: "quart", name: "Quart In-Out", x1: 0.76, y1: 0.0, x2: 0.24, y2: 1.0 },
+  { id: "quint_out", name: "Quint Out", x1: 0.22, y1: 1.0, x2: 0.36, y2: 1.0 },
+  { id: "cubic_in", name: "Cubic Accel", x1: 0.32, y1: 0.0, x2: 0.67, y2: 0.0 },
+  { id: "cubic_out", name: "Cubic Decel", x1: 0.33, y1: 1.0, x2: 0.68, y2: 1.0 },
+  { id: "sine_io", name: "Sine Soft", x1: 0.37, y1: 0.0, x2: 0.63, y2: 1.0 },
+  { id: "circ_out", name: "Circular Snap", x1: 0.0, y1: 0.55, x2: 0.45, y2: 1.0 },
+  { id: "circ_io", name: "Circular Whip", x1: 0.85, y1: 0.0, x2: 0.15, y2: 1.0 },
   { id: "back", name: "Back Overshoot", x1: 0.34, y1: 1.45, x2: 0.64, y2: 1.0 },
+  { id: "back_in", name: "Anticipation", x1: 0.36, y1: 0.0, x2: 0.66, y2: -0.45 },
+  { id: "elastic", name: "Elastic Pop", x1: 0.20, y1: 1.56, x2: 0.48, y2: 0.92 },
+  { id: "bounce_set", name: "Punch Settle", x1: 0.12, y1: 1.28, x2: 0.38, y2: 1.0 },
+  { id: "film_ease", name: "Cinema Dolly", x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0 },
+  { id: "hyper", name: "Hyper Zoom", x1: 0.92, y1: 0.02, x2: 0.08, y2: 0.98 },
   { id: "float", name: "Gentle Float", x1: 0.45, y1: 0.05, x2: 0.55, y2: 0.95 }
 ];
 
@@ -3039,6 +3066,36 @@ function drawBezierCanvas() {
   const c1 = [toX(x1), toY(y1)];
   const c2 = [toX(x2), toY(y2)];
   const p3 = [toX(1), toY(1)];
+
+  if (state.bezierMode === "speed") {
+    g.strokeStyle = "#f59e0b";
+    g.fillStyle = "rgba(245, 158, 11, 0.18)";
+    g.lineWidth = 2.5;
+    g.beginPath();
+    const samples = 40;
+    let maxSpd = 0.001;
+    const spds = [];
+    for (let i = 0; i <= samples; i++) {
+      const x = i / samples;
+      const yA = solveBezierYForX(Math.max(0, x - 0.01), x1, y1, x2, y2);
+      const yB = solveBezierYForX(Math.min(1, x + 0.01), x1, y1, x2, y2);
+      const s = Math.max(0, Math.abs(yB - yA) / 0.02);
+      spds.push(s);
+      if (s > maxSpd) maxSpd = s;
+    }
+    g.moveTo(toX(0), toY(0));
+    for (let i = 0; i <= samples; i++) {
+      g.lineTo(toX(i / samples), toY(Math.min(1.05, spds[i] / Math.max(1.5, maxSpd))));
+    }
+    g.stroke();
+    g.lineTo(toX(1), toY(0));
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#fde68a";
+    g.font = "10px sans-serif";
+    g.fillText(`Speed Peak: ${maxSpd.toFixed(1)}x`, pad, 16);
+    return;
+  }
 
   // Handle arms
   g.strokeStyle = "#64748b";
@@ -3217,10 +3274,50 @@ function wireBezierEditor() {
         const r = await fetch("/api/rhythm/apply-bezier", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state.bezier)
+          body: JSON.stringify({ ...state.bezier, target: state.bezierTarget, mode: state.bezierMode })
         });
         const d = await r.json();
         rhythmStatus(d.ok ? d.message : (d.error || "Apply Bezier failed."), !d.ok);
+      });
+    };
+  }
+
+  const modeValBtn = document.getElementById("bzModeValueBtn");
+  const modeSpdBtn = document.getElementById("bzModeSpeedBtn");
+  const targetSel = document.getElementById("bzTargetSel");
+  const copyBtn = document.getElementById("bzCopyBtn");
+  const pasteBtn = document.getElementById("bzPasteBtn");
+  const greenTransBtn = document.getElementById("bzGreenTransBtn");
+  if (modeValBtn && modeSpdBtn) {
+    modeValBtn.onclick = () => { state.bezierMode = "value"; modeValBtn.classList.add("active"); modeSpdBtn.classList.remove("active"); drawBezierCanvas(); };
+    modeSpdBtn.onclick = () => { state.bezierMode = "speed"; modeSpdBtn.classList.add("active"); modeValBtn.classList.remove("active"); drawBezierCanvas(); };
+  }
+  if (targetSel) targetSel.onchange = () => { state.bezierTarget = targetSel.value; };
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      state.bezierClipboard = { ...state.bezier };
+      rhythmStatus(`Copied curve ${state.bezier.x1.toFixed(2)}, ${state.bezier.y1.toFixed(2)}, ${state.bezier.x2.toFixed(2)}, ${state.bezier.y2.toFixed(2)}.`);
+    };
+  }
+  if (pasteBtn) {
+    pasteBtn.onclick = () => {
+      if (!state.bezierClipboard) return rhythmStatus("Copy a curve first.", true);
+      state.bezier = { ...state.bezierClipboard };
+      syncBezierInputs();
+      rhythmStatus(`Pasted curve '${state.bezier.label}'.`);
+    };
+  }
+  if (greenTransBtn) {
+    greenTransBtn.onclick = () => {
+      if (!state.connected) return rhythmStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+      runWithActionLock("bzGreenTrans", async () => {
+        const r = await fetch("/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: "trn_graph_greenscreen_wipe", vars: { outputMode: "Green Screen #00FF00" } })
+        });
+        const d = await r.json();
+        rhythmStatus(d.ok ? (d.message || "Built Greenscreen Graph Transition!") : (d.error || "Failed."), !d.ok);
       });
     };
   }
@@ -3968,6 +4065,11 @@ async function init() {
   wireKidsGuide();
   wireSpotlightLauncher();
   wireSvgLogoImporter();
+  wireCompTextAndCleanup();
+  wireInfographicsStudio();
+  wireGridStudio();
+  wireSilenceRemover();
+  wireQuickBgRemover();
   syncInspectorModeVisibility();
   renderTabs();
   const [catData, localData, sfxMapData, recipesData, sfxLib, modData, shadersData, lutsData] = await Promise.all([
@@ -4009,3 +4111,460 @@ async function init() {
 }
 
 init();
+
+// === Phase 3: Comp Text Inspector, Cleanup, Infographics Studio (768 combos), Grid Studio, Silence & BG Remover ===
+const INFO_THEMES_UI = {
+  "Editorial Dark": { bg: "#0B0F1A", card: "#111827", text: "#F8FAFC", muted: "#94A3B8", primary: "#38BDF8", accent: "#FACC15", series: ["#38BDF8", "#FACC15", "#34D399", "#F472B6", "#A78BFA", "#FB923C"] },
+  "Warm Paper": { bg: "#F4F1EA", card: "#FFFFFF", text: "#141413", muted: "#57534E", primary: "#141413", accent: "#D97706", series: ["#1D4ED8", "#D97706", "#047857", "#BE123C", "#6D28D9", "#0F766E"] },
+  "Apple Keynote": { bg: "#050507", card: "#16161B", text: "#F5F5F7", muted: "#A1A1A6", primary: "#FFFFFF", accent: "#2997FF", series: ["#2997FF", "#30D158", "#BF5AF2", "#FF9F0A", "#FF453A", "#64D2FF"] },
+  "Neon Cyber": { bg: "#070614", card: "#12102B", text: "#F8FAFC", muted: "#94A3B8", primary: "#22D3EE", accent: "#F472B6", series: ["#22D3EE", "#F472B6", "#A855F7", "#4ADE80", "#FACC15", "#FB7185"] },
+  "Swiss Red": { bg: "#F5F5F4", card: "#FFFFFF", text: "#09090B", muted: "#52525B", primary: "#DC2626", accent: "#09090B", series: ["#DC2626", "#09090B", "#52525B", "#EF4444", "#A1A1AA", "#27272A"] },
+  "Forest Finance": { bg: "#06130E", card: "#0D211A", text: "#ECFDF5", muted: "#6EE7B7", primary: "#10B981", accent: "#FBBF24", series: ["#10B981", "#FBBF24", "#34D399", "#059669", "#F59E0B", "#6EE7B7"] },
+  "Liquid Glass": { bg: "#0B1324", card: "#1E293B", text: "#F8FAFC", muted: "#CBD5E1", primary: "#7DD3FC", accent: "#E0F2FE", series: ["#38BDF8", "#818CF8", "#2DD4BF", "#F472B6", "#FDE047", "#93C5FD"] },
+  "Sunset Brand": { bg: "#1A0B14", card: "#2B1422", text: "#FFF7ED", muted: "#FDBA74", primary: "#FB7185", accent: "#FBBF24", series: ["#FB7185", "#FBBF24", "#F97316", "#EC4899", "#FDE047", "#C084FC"] }
+};
+
+const INFO_DEFAULTS = {
+  tpl_info_pie_donut: { title: "TRAFFIC BREAKDOWN", data: "YouTube:44|Reels:32|TikTok:16|Other:8" },
+  tpl_info_line_area_graph: { title: "REVENUE GROWTH", data: "Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95" },
+  tpl_info_stacked_bars: { title: "QUARTERLY PERFORMANCE", data: "Q1:38|Q2:54|Q3:68|Q4:92" },
+  tpl_info_radial_gauge: { title: "PERFORMANCE SCORE", data: "Score:84" },
+  tpl_info_world_map_pins: { title: "GLOBAL NETWORK", data: "NYC|LONDON|DUBAI|TOKYO" },
+  tpl_info_funnel_chart: { title: "CONVERSION FUNNEL", data: "Views:1000|Clicks:420|Trials:180|Paid:64" },
+  tpl_info_pyramid_hierarchy: { title: "GROWTH PYRAMID", data: "Mastery|Systems|Habits|Foundations" },
+  tpl_info_pictogram_array: { title: "SURVEY RESULT", data: "Active:7" },
+  tpl_info_process_flowchart: { title: "4-STEP WORKFLOW", data: "Ideate|Script|Edit|Publish" },
+  tpl_info_swot_matrix: { title: "STRATEGIC SWOT", data: "Speed & UX|High Cost|Global Reach|New Rivals" },
+  tpl_info_comparison_scale: { title: "HEAD-TO-HEAD", data: "Speed:86|Battery:74|Camera:92|Price:64" },
+  tpl_info_mega_counter_grid: { title: "ANNUAL SNAPSHOT", data: "Users:12400|MRR:84000|Growth:142|NPS:91" }
+};
+
+function escSvg(s) {
+  return String(s || "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+}
+
+function parseUiPairs(raw) {
+  const parts = String(raw || "").split(/[|;\n]+/).map((s) => s.trim()).filter(Boolean);
+  const out = parts.map((tok, i) => {
+    const idx = tok.indexOf(":") > 0 ? tok.indexOf(":") : tok.indexOf(",");
+    if (idx > 0) {
+      const val = Number(tok.slice(idx + 1).replace(/[^0-9.\-]/g, ""));
+      return { label: tok.slice(0, idx).trim() || `Item ${i + 1}`, value: Number.isFinite(val) ? Math.max(1, Math.abs(val)) : 20 };
+    }
+    return { label: tok, value: Math.max(10, 60 - i * 8) };
+  });
+  return out.length ? out : [{ label: "A", value: 45 }, { label: "B", value: 30 }, { label: "C", value: 25 }];
+}
+
+function renderInfographicsPreview() {
+  const stage = document.getElementById("infoPreviewStage");
+  if (!stage) return;
+  const eng = document.getElementById("infoEngineSel")?.value || "tpl_info_pie_donut";
+  const theme = document.getElementById("infoThemeSel")?.value || "Editorial Dark";
+  const anim = document.getElementById("infoAnimSel")?.value || "Smooth Ease";
+  const title = document.getElementById("infoTitleInput")?.value || "INFOGRAPHIC";
+  const raw = document.getElementById("infoDataInput")?.value || "";
+  const pal = INFO_THEMES_UI[theme] || INFO_THEMES_UI["Editorial Dark"];
+  const items = parseUiPairs(raw);
+  const badge = document.getElementById("infoComboBadge");
+  if (badge) badge.textContent = `${theme} · ${anim}`;
+
+  let inner = "";
+  if (eng === "tpl_info_pie_donut") {
+    const sum = items.reduce((a, b) => a + b.value, 0) || 1;
+    let a0 = -Math.PI / 2;
+    const cx = 185, cy = 180, r = 74;
+    items.slice(0, 6).forEach((it, i) => {
+      const sw = (it.value / sum) * Math.PI * 2;
+      const x1 = cx + Math.cos(a0) * r, y1 = cy + Math.sin(a0) * r;
+      const x2 = cx + Math.cos(a0 + sw) * r, y2 = cy + Math.sin(a0 + sw) * r;
+      const large = sw > Math.PI ? 1 : 0;
+      const col = pal.series[i % pal.series.length];
+      inner += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="26"/>`;
+      inner += `<rect x="308" y="${120 + i * 28}" width="12" height="12" rx="3" fill="${col}"/><text x="328" y="${130 + i * 28}" fill="${pal.text}" font-size="13">${escSvg(it.label)} ${Math.round((it.value / sum) * 100)}%</text>`;
+      a0 += sw;
+    });
+    inner += `<text x="${cx}" y="${cy + 7}" text-anchor="middle" fill="${pal.text}" font-size="22" font-weight="700">100%</text>`;
+  } else if (eng === "tpl_info_line_area_graph") {
+    const maxV = Math.max(...items.map((x) => x.value), 1);
+    const pts = items.map((it, i) => [60 + (i / Math.max(1, items.length - 1)) * 400, 240 - (it.value / maxV) * 130]);
+    const poly = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+    inner += `<polygon points="${pts[0][0]},240 ${poly} ${pts[pts.length - 1][0]},240" fill="${pal.primary}" fill-opacity="0.22"/>`;
+    inner += `<polyline points="${poly}" fill="none" stroke="${pal.primary}" stroke-width="4" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => {
+      inner += `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${pal.accent}"/>`;
+      inner += `<text x="${p[0]}" y="262" text-anchor="middle" fill="${pal.muted}" font-size="11">${escSvg(items[i].label)}</text>`;
+    });
+  } else if (eng === "tpl_info_stacked_bars") {
+    const maxV = Math.max(...items.map((x) => x.value), 1);
+    const bw = 340 / Math.max(1, items.length);
+    items.slice(0, 7).forEach((it, i) => {
+      const h = (it.value / maxV) * 140;
+      const x = 90 + i * bw;
+      const col = it.value >= maxV * 0.99 ? pal.accent : pal.series[i % pal.series.length];
+      inner += `<rect x="${x}" y="${240 - h}" width="${bw * 0.65}" height="${h}" rx="6" fill="${col}"/>`;
+      inner += `<text x="${x + bw * 0.32}" y="262" text-anchor="middle" fill="${pal.muted}" font-size="11">${escSvg(it.label)}</text>`;
+    });
+  } else if (eng === "tpl_info_radial_gauge") {
+    const pct = Math.max(0, Math.min(100, items[0].value));
+    inner += `<path d="M 165 225 A 95 95 0 1 1 355 225" fill="none" stroke="${pal.muted}" stroke-opacity="0.35" stroke-width="24" stroke-linecap="round"/>`;
+    inner += `<path d="M 165 225 A 95 95 0 1 1 355 225" fill="none" stroke="${pal.accent}" stroke-width="24" stroke-linecap="round" stroke-dasharray="${(pct * 4.1).toFixed(0)} 500"/>`;
+    inner += `<text x="260" y="200" text-anchor="middle" fill="${pal.text}" font-size="44" font-weight="800">${Math.round(pct)}%</text>`;
+  } else {
+    items.slice(0, 4).forEach((it, i) => {
+      const col = pal.series[i % pal.series.length];
+      const gx = 54 + (i % 2) * 212;
+      const gy = 104 + Math.floor(i / 2) * 86;
+      inner += `<rect x="${gx}" y="${gy}" width="198" height="72" rx="10" fill="${pal.bg}" stroke="${col}" stroke-width="2.5"/>`;
+      inner += `<text x="${gx + 16}" y="${gy + 30}" fill="${col}" font-size="12" font-weight="700">${escSvg(it.label.toUpperCase())}</text>`;
+      inner += `<text x="${gx + 16}" y="${gy + 54}" fill="${pal.text}" font-size="20" font-weight="800">${escSvg(it.value)}</text>`;
+    });
+  }
+
+  stage.innerHTML = `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg">
+    <rect width="520" height="310" rx="14" fill="${pal.bg}"/>
+    <rect x="20" y="18" width="480" height="274" rx="14" fill="${pal.card}" stroke="${pal.primary}" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="260" y="54" text-anchor="middle" fill="${pal.text}" font-size="19" font-weight="800">${escSvg(title)}</text>
+    <text x="260" y="75" text-anchor="middle" fill="${pal.muted}" font-size="11">${escSvg(theme)} · ${escSvg(anim)}</text>
+    ${inner}
+  </svg>`;
+}
+
+function wireInfographicsStudio() {
+  const eng = document.getElementById("infoEngineSel");
+  const thm = document.getElementById("infoThemeSel");
+  const anm = document.getElementById("infoAnimSel");
+  const ttl = document.getElementById("infoTitleInput");
+  const sub = document.getElementById("infoSubInput");
+  const dat = document.getElementById("infoDataInput");
+  const spd = document.getElementById("infoSpeedNum");
+  const rnd = document.getElementById("infoRandomizeBtn");
+  const bld = document.getElementById("infoBuildBtn");
+  const lbl = document.getElementById("infoStatusLbl");
+  if (!eng || eng.dataset.wired) return;
+  eng.dataset.wired = "1";
+
+  eng.onchange = () => {
+    const def = INFO_DEFAULTS[eng.value];
+    if (def) {
+      if (ttl) ttl.value = def.title;
+      if (dat) dat.value = def.data;
+    }
+    renderInfographicsPreview();
+  };
+  [thm, anm, ttl, sub, dat].forEach((node) => { if (node) node.oninput = renderInfographicsPreview; });
+  if (rnd) {
+    rnd.onclick = () => {
+      eng.selectedIndex = Math.floor(Math.random() * eng.options.length);
+      thm.selectedIndex = Math.floor(Math.random() * thm.options.length);
+      anm.selectedIndex = Math.floor(Math.random() * anm.options.length);
+      const def = INFO_DEFAULTS[eng.value];
+      if (def) { ttl.value = def.title; dat.value = def.data; }
+      renderInfographicsPreview();
+    };
+  }
+  if (bld) {
+    bld.onclick = () => {
+      if (!state.connected) { if (lbl) lbl.textContent = "Connect EffectCraft first via launch-visual-browser.bat."; return; }
+      runWithActionLock("buildInfographic", async () => {
+        const vars = {
+          headline: ttl?.value || "INFOGRAPHIC",
+          subtitle: sub?.value || "2026 Verified Data",
+          dataInput: dat?.value || "",
+          theme: thm?.value || "Editorial Dark",
+          animStyle: anm?.value || "Smooth Ease",
+          animSpeed: Number(spd?.value || 1.0)
+        };
+        if (state.brandKit.enabled) {
+          vars.fontFamily = state.brandKit.font;
+          vars.primaryColor = state.brandKit.primaryColor;
+          vars.accentColor = state.brandKit.accentColor;
+        }
+        const r = await fetch("/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: eng.value, vars })
+        });
+        const d = await r.json();
+        if (lbl) lbl.textContent = d.ok ? (d.message || "Built Infographic in EffectCraft!") : (d.error || "Build failed.");
+      });
+    };
+  }
+  renderInfographicsPreview();
+}
+
+function renderGridStudioPreview() {
+  const board = document.getElementById("gsPreviewBoard");
+  if (!board) return;
+  const layout = document.getElementById("gsLayoutSel")?.value || "tpl_grid_builder_wall";
+  const cols = Math.max(2, Math.min(6, Number(document.getElementById("gsColsNum")?.value || 3)));
+  const rows = Math.max(2, Math.min(6, Number(document.getElementById("gsRowsNum")?.value || 2)));
+  const badge = document.getElementById("gsCellCountBadge");
+  board.className = "gs-preview-board";
+  let count = cols * rows;
+  if (layout === "tpl_split_screen_2way") { count = 2; board.classList.add("gs-cols-2"); }
+  else if (layout === "tpl_split_screen_3way") { count = 3; board.classList.add("gs-cols-3"); }
+  else if (layout === "tpl_split_screen_4way") { count = 4; board.classList.add("gs-cols-2"); }
+  else if (layout === "tpl_split_screen_diagonal") { count = 2; board.classList.add("gs-diag"); }
+  else { board.classList.add(`gs-cols-${cols}`); }
+  if (badge) badge.textContent = `${count} cell${count === 1 ? "" : "s"}`;
+  board.innerHTML = "";
+  for (let i = 0; i < count; i++) {
+    const cell = document.createElement("div");
+    cell.className = "gs-cell";
+    const assigned = state.gsFilledMedia[i]?.name || state.pinnedMedia?.name || `Media Slot ${i + 1}`;
+    cell.innerHTML = `<span>Cell ${i + 1}</span><small>${escSvg(assigned)}</small>`;
+    board.appendChild(cell);
+  }
+}
+
+function wireGridStudio() {
+  const sel = document.getElementById("gsLayoutSel");
+  const cols = document.getElementById("gsColsNum");
+  const rows = document.getElementById("gsRowsNum");
+  const fillBtn = document.getElementById("gsFillMoodBtn");
+  const buildBtn = document.getElementById("gsBuildBtn");
+  const lbl = document.getElementById("gsStatusLbl");
+  if (!sel || sel.dataset.wired) return;
+  sel.dataset.wired = "1";
+  [sel, cols, rows].forEach((n) => { if (n) n.oninput = renderGridStudioPreview; });
+  if (fillBtn) {
+    fillBtn.onclick = () => {
+      const pool = state.localMedia.filter((m) => /\.(jpe?g|png|webp|mp4|webm)$/i.test(m.name || m.path || ""));
+      if (pool.length === 0) { if (lbl) lbl.textContent = "Load a folder in Photos & Video first (or using Starter assets)."; return; }
+      state.gsFilledMedia = pool.slice(0, 36);
+      renderGridStudioPreview();
+      if (lbl) lbl.textContent = `Assigned ${Math.min(pool.length, 36)} media clip(s) to Grid Studio slots.`;
+    };
+  }
+  if (buildBtn) {
+    buildBtn.onclick = () => {
+      if (!state.connected) { if (lbl) lbl.textContent = "Connect EffectCraft first via launch-visual-browser.bat."; return; }
+      runWithActionLock("buildGridStudio", async () => {
+        const vars = {
+          cols: Number(cols?.value || 3),
+          rows: Number(rows?.value || 2),
+          gapPx: Number(document.getElementById("gsGapNum")?.value || 14),
+          accentColor: document.getElementById("gsBorderCol")?.value || "#38BDF8"
+        };
+        if (state.gsFilledMedia[0]?.path) vars.mediaPath = state.gsFilledMedia[0].path;
+        if (state.gsFilledMedia[1]?.path) vars.mediaPath2 = state.gsFilledMedia[1].path;
+        if (state.gsFilledMedia[2]?.path) vars.mediaPath3 = state.gsFilledMedia[2].path;
+        const r = await fetch("/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: sel.value, vars })
+        });
+        const d = await r.json();
+        let msg = d.ok ? (d.message || "Built Grid / Split Screen!") : (d.error || "Failed.");
+        if (d.ok && document.getElementById("gsAddCamChk")?.checked) {
+          const r2 = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "mot_grid_motion_camera", vars: {} }) });
+          const d2 = await r2.json();
+          if (d2.ok) msg += " + Grid Motion Camera!";
+        }
+        if (lbl) lbl.textContent = msg;
+      });
+    };
+  }
+  renderGridStudioPreview();
+}
+
+function wireCompTextAndCleanup() {
+  const openBtn = document.getElementById("toolTextInspBtn");
+  const panel = document.getElementById("textInspectorPanel");
+  const refreshBtn = document.getElementById("textInspRefreshBtn");
+  const applyBtn = document.getElementById("textInspApplyBtn");
+  const closeBtn = document.getElementById("textInspCloseBtn");
+  const cleanBtn = document.getElementById("toolCleanupBtn");
+  const listEl = document.getElementById("textInspList");
+  const sumEl = document.getElementById("textInspSummaryLbl");
+
+  const loadTextLayers = async () => {
+    if (!state.connected) { if (sumEl) sumEl.textContent = "Connect EffectCraft first."; return; }
+    if (sumEl) sumEl.textContent = "Scanning text layers...";
+    const r = await fetch("/api/tools/list-text-layers");
+    const d = await r.json();
+    if (!d.ok) { if (sumEl) sumEl.textContent = d.error || "Scan failed."; return; }
+    const rows = d.layers || [];
+    if (sumEl) sumEl.textContent = `${rows.length} text layer(s) in '${d.comp?.name || "Comp"}'`;
+    if (listEl) {
+      listEl.innerHTML = "";
+      if (rows.length === 0) { listEl.innerHTML = `<div class="insp-desc">No text layers in the active comp.</div>`; return; }
+      for (const row of rows) {
+        const div = document.createElement("div");
+        div.className = "text-insp-row";
+        div.innerHTML = `<div class="text-insp-meta" title="${escSvg(row.name)}">#${row.index} ${escSvg(row.name)}</div>`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = row.text || "";
+        inp.dataset.layerId = String(row.id);
+        inp.dataset.layerName = row.name || "";
+        div.appendChild(inp);
+        listEl.appendChild(div);
+      }
+    }
+  };
+
+  if (openBtn && panel) {
+    openBtn.onclick = () => {
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) loadTextLayers();
+    };
+  }
+  if (closeBtn && panel) closeBtn.onclick = () => panel.classList.add("hidden");
+  if (refreshBtn) refreshBtn.onclick = loadTextLayers;
+  if (applyBtn && listEl) {
+    applyBtn.onclick = () => {
+      runWithActionLock("updateTextLayers", async () => {
+        const inputs = Array.from(listEl.querySelectorAll("input[data-layer-id]"));
+        const updates = inputs.map((inp) => ({ id: Number(inp.dataset.layerId), name: inp.dataset.layerName, text: inp.value }));
+        const r = await fetch("/api/tools/update-text-layers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ updates }) });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Update failed."), !d.ok);
+        if (sumEl) sumEl.textContent = d.ok ? d.message : (d.error || "Update failed.");
+      });
+    };
+  }
+  if (cleanBtn) {
+    cleanBtn.onclick = () => {
+      if (!state.connected) return setStatus("Connect EffectCraft first.", true);
+      runWithActionLock("cleanupProject", async () => {
+        const r = await fetch("/api/tools/cleanup-project", { method: "POST" });
+        const d = await r.json();
+        setStatus(d.ok ? d.message : (d.error || "Cleanup failed."), !d.ok);
+      });
+    };
+  }
+}
+
+function drawSilenceWaveform() {
+  const cvs = document.getElementById("silWaveCanvas");
+  if (!cvs) return;
+  const g = cvs.getContext("2d");
+  const w = cvs.width, h = cvs.height;
+  g.fillStyle = "#060911";
+  g.fillRect(0, 0, w, h);
+  const { envelope, duration, silences } = state.silenceState;
+  if (!envelope.length || !duration) {
+    g.fillStyle = "#64748b";
+    g.font = "12px sans-serif";
+    g.fillText("Load a voice/video track to scan silent pauses (RMS dB).", 16, h / 2 + 4);
+    return;
+  }
+  for (const seg of silences) {
+    const x0 = (seg.start / duration) * w;
+    const x1 = (seg.end / duration) * w;
+    g.fillStyle = "rgba(239, 68, 68, 0.32)";
+    g.fillRect(x0, 0, Math.max(2, x1 - x0), h);
+  }
+  g.fillStyle = "#38bdf8";
+  const mid = h / 2;
+  for (let i = 0; i < envelope.length; i++) {
+    const x = (i / envelope.length) * w;
+    const amp = Math.min(1, envelope[i] * 2.2) * (h * 0.44);
+    g.fillRect(x, mid - amp, Math.max(1, w / envelope.length), Math.max(1, amp * 2));
+  }
+}
+
+async function analyzeSilenceAudio(file) {
+  const lbl = document.getElementById("silFileLbl");
+  const cntEl = document.getElementById("silCountBadge");
+  const savEl = document.getElementById("silSavedBadge");
+  if (!file) return;
+  const threshDb = Number(document.getElementById("silThreshNum")?.value || -34);
+  const minMs = Number(document.getElementById("silMinMsNum")?.value || 420);
+  const padMs = Number(document.getElementById("silPadMsNum")?.value || 80);
+  const threshAmp = Math.pow(10, threshDb / 20);
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+    const data = buf.getChannelData(0);
+    const win = Math.max(256, Math.floor(buf.sampleRate * 0.02));
+    const bins = Math.floor(data.length / win);
+    const env = [];
+    const silences = [];
+    let silStart = -1;
+    for (let b = 0; b < bins; b++) {
+      let sumSq = 0;
+      const off = b * win;
+      for (let i = 0; i < win; i++) { const v = data[off + i]; sumSq += v * v; }
+      const rms = Math.sqrt(sumSq / win);
+      env.push(rms);
+      const t = (off / buf.sampleRate);
+      if (rms < threshAmp) {
+        if (silStart < 0) silStart = t;
+      } else if (silStart >= 0) {
+        if ((t - silStart) * 1000 >= minMs) {
+          const s = silStart + padMs / 1000;
+          const e = t - padMs / 1000;
+          if (e > s + 0.06) silences.push({ start: Number(s.toFixed(2)), end: Number(e.toFixed(2)) });
+        }
+        silStart = -1;
+      }
+    }
+    if (silStart >= 0 && (buf.duration - silStart) * 1000 >= minMs) {
+      const s = silStart + padMs / 1000;
+      if (buf.duration > s + 0.06) silences.push({ start: Number(s.toFixed(2)), end: Number(buf.duration.toFixed(2)) });
+    }
+    const trimmed = silences.reduce((a, b) => a + (b.end - b.start), 0);
+    state.silenceState = { file, fileName: file.name, duration: buf.duration, envelope: env, silences, trimmedSec: trimmed };
+    if (lbl) lbl.textContent = `${file.name} (${buf.duration.toFixed(1)}s)`;
+    if (cntEl) cntEl.textContent = `${silences.length} pause(s) detected`;
+    if (savEl) savEl.textContent = `${trimmed.toFixed(2)}s trimmed`;
+    drawSilenceWaveform();
+  } catch (err) {
+    rhythmStatus(`Silence scan error: ${err.message}`, true);
+  } finally {
+    ctx.close().catch(() => {});
+  }
+}
+
+function wireSilenceRemover() {
+  const inp = document.getElementById("silAudioFile");
+  const rescan = document.getElementById("silAnalyzeBtn");
+  const cutBtn = document.getElementById("silCutBtn");
+  if (!inp || inp.dataset.wired) return;
+  inp.dataset.wired = "1";
+  inp.onchange = () => { if (inp.files && inp.files[0]) analyzeSilenceAudio(inp.files[0]); };
+  if (rescan) rescan.onclick = () => { if (state.silenceState.file) analyzeSilenceAudio(state.silenceState.file); };
+  if (cutBtn) {
+    cutBtn.onclick = () => {
+      if (!state.connected) return rhythmStatus("Connect EffectCraft first via launch-visual-browser.bat.", true);
+      if (!state.silenceState.silences.length) return rhythmStatus("Scan a file with pauses first.", true);
+      runWithActionLock("cutSilences", async () => {
+        const ripple = document.getElementById("silRippleChk")?.checked !== false;
+        const r = await fetch("/api/rhythm/cut-silences", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ segments: state.silenceState.silences, ripple })
+        });
+        const d = await r.json();
+        rhythmStatus(d.ok ? d.message : (d.error || "Silence cut failed."), !d.ok);
+      });
+    };
+  }
+  drawSilenceWaveform();
+}
+
+function wireQuickBgRemover() {
+  const statusEl = document.getElementById("camRotoStatus");
+  const runPreset = (id) => {
+    if (!state.connected) { if (statusEl) statusEl.textContent = "Connect EffectCraft first via launch-visual-browser.bat."; return; }
+    runWithActionLock(`bgrem_${id}`, async () => {
+      const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, vars: {} }) });
+      const d = await r.json();
+      if (statusEl) statusEl.textContent = d.ok ? (d.message || `Applied ${id}.`) : (d.error || "Failed.");
+    });
+  };
+  const aiBtn = document.getElementById("bgRemAiBtn");
+  const keyBtn = document.getElementById("bgRemKeyBtn");
+  const grnBtn = document.getElementById("bgRemGreenBtn");
+  const jmpBtn = document.getElementById("bgRemJumpSilenceBtn");
+  if (aiBtn) aiBtn.onclick = () => runPreset("roto_bg_remover_studio");
+  if (keyBtn) keyBtn.onclick = () => runPreset("roto_spill_lightwrap");
+  if (grnBtn) grnBtn.onclick = () => runPreset("roto_isolate_to_greenscreen");
+  if (jmpBtn) jmpBtn.onclick = () => {
+    switchView("rhythm");
+    document.getElementById("silenceCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+}

@@ -33537,6 +33537,1494 @@
     ]
   },
   {
+    "id": "tpl_info_pie_donut",
+    "name": "Pie & Donut Chart Infographic",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean-room animated radial donut/pie chart (2-6 slices) with Trim-Path arc sweeps, center KPI callout, and color-coded legend.",
+    "guide": {
+      "summary": "Turns any pipe-separated percentage breakdown into a slick animated Donut or Pie chart in 1 click!",
+      "layersInfo": "Stage Card + Trim-Path Arc Slices + Center KPI Text + Auto-Aligned Legend Rows.",
+      "howToUse": "Enter slices like 'YouTube:44|Reels:32|TikTok:16|Other:8', pick a Theme & Animation Style, and click Apply.",
+      "proTip": "Mix 12 Infographic engines x 8 Themes x 8 Animations in the Infographics tab for 768 instant combinations!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "TRAFFIC BREAKDOWN",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Slices (Name:Value|...)",
+        "type": "text",
+        "def": "YouTube:44|Reels:32|TikTok:16|Other:8",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Slices (Name:Value|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "chartMode",
+        "label": "Chart Shape",
+        "type": "select",
+        "def": "Donut",
+        "options": [
+          "Donut",
+          "Solid Pie"
+        ],
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "centerKpi",
+        "label": "Center KPI Label",
+        "type": "text",
+        "def": "100%",
+        "group": "Text & Copy"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_pie_donut/0.png",
+      "/previews/tpl_info_pie_donut/1.png",
+      "/previews/tpl_info_pie_donut/2.png",
+      "/previews/tpl_info_pie_donut/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_line_area_graph",
+    "name": "Line & Area Growth Graph",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Animated Trim-Path growth curve with translucent area fill, subtle X/Y gridlines, milestone dots, and data value callouts.",
+    "guide": {
+      "summary": "Draws a sleek rising revenue, subscriber, or retention curve with glowing peak milestone markers.",
+      "layersInfo": "Stage Card + X/Y Gridlines + Area Fill Polygon + Trim-Path Line Stroke + Milestone Dots & Labels.",
+      "howToUse": "Enter points like 'Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95' and pick your Theme & Animation Style.",
+      "proTip": "Use 'Snappy Whip' or 'Draw Trim' animation with Forest Finance theme for crisp business explainers."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "REVENUE GROWTH",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Points (Label:Value|...)",
+        "type": "text",
+        "def": "Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Points (Label:Value|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "showArea",
+        "label": "Show Area Fill",
+        "type": "toggle",
+        "def": true,
+        "group": "Effects & Polish"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_line_area_graph/0.png",
+      "/previews/tpl_info_line_area_graph/1.png",
+      "/previews/tpl_info_line_area_graph/2.png",
+      "/previews/tpl_info_line_area_graph/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_stacked_bars",
+    "name": "Stacked & Grouped Bar Chart",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean-room horizontal or vertical bar chart animating smoothly from zero with peak highlight accent and crisp value labels.",
+    "guide": {
+      "summary": "Shows side-by-side winners, rankings, or yearly comparisons with auto-scaled animated bars.",
+      "layersInfo": "Stage Card + Baseline Rule + Animated Scaled Bars + Peak Accent Highlight + Value & Category Labels.",
+      "howToUse": "Enter bars like 'Q1:38|Q2:54|Q3:68|Q4:92' and flip Orientation between Vertical and Horizontal.",
+      "proTip": "Switch Theme to 'Warm Paper' for Vox/Johnny Harris editorial charts."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "QUARTERLY PERFORMANCE",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Bars (Label:Value|...)",
+        "type": "text",
+        "def": "Q1:38|Q2:54|Q3:68|Q4:92",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Bars (Label:Value|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "orientation",
+        "label": "Orientation",
+        "type": "select",
+        "def": "Vertical",
+        "options": [
+          "Vertical",
+          "Horizontal"
+        ],
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_stacked_bars/0.png",
+      "/previews/tpl_info_stacked_bars/1.png",
+      "/previews/tpl_info_stacked_bars/2.png",
+      "/previews/tpl_info_stacked_bars/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_radial_gauge",
+    "name": "Radial Dial Gauge Meter",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Semi-circle or 270-degree animated radial gauge dial with sweeping Trim-Path progress arc, rotating indicator needle, and bold KPI readout.",
+    "guide": {
+      "summary": "Turns scores, battery levels, confidence % or conversion rates into a broadcast-grade dial gauge.",
+      "layersInfo": "Stage Card + Dial Track + Animated Trim-Path Arc + Rotating Needle + Big Center Value Readout.",
+      "howToUse": "Set Score % (e.g. 'Score:84'), pick Semi-Circle or 270 Dial, and customize Theme.",
+      "proTip": "Pair with 'Apple Keynote' or 'Neon Cyber' themes for slick tech review scorecards!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "PERFORMANCE SCORE",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Value (Label:Percent)",
+        "type": "text",
+        "def": "Score:84",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Value (Label:Percent)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "dialSpan",
+        "label": "Dial Arc",
+        "type": "select",
+        "def": "270 Dial",
+        "options": [
+          "Semi-Circle",
+          "270 Dial"
+        ],
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_radial_gauge/0.png",
+      "/previews/tpl_info_radial_gauge/1.png",
+      "/previews/tpl_info_radial_gauge/2.png",
+      "/previews/tpl_info_radial_gauge/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_world_map_pins",
+    "name": "World Map Route & Pin Callouts",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean-room stylized vector world map silhouette with animated lat/lon glowing pins, curved flight/trade arcs, and city labels.",
+    "guide": {
+      "summary": "Drops pulsing city pins and animated travel/network arcs across a minimalist vector world map.",
+      "layersInfo": "Stage Card + Stylized Vector Continent Silhouettes + Trim-Path Curved Arcs + Pulsing Pins & Labels.",
+      "howToUse": "Enter cities like 'NYC|LONDON|TOKYO|SYDNEY' (maps famous hubs automatically or distributes cleanly).",
+      "proTip": "Use 'Editorial Dark' or 'Swiss Red' theme for crisp Johnny Harris-style geopolitical maps."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "GLOBAL NETWORK",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Hubs (City1|City2|...)",
+        "type": "text",
+        "def": "NYC|LONDON|DUBAI|TOKYO",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Hubs (City1|City2|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_world_map_pins/0.png",
+      "/previews/tpl_info_world_map_pins/1.png",
+      "/previews/tpl_info_world_map_pins/2.png",
+      "/previews/tpl_info_world_map_pins/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_funnel_chart",
+    "name": "Conversion Funnel Drop-Off Chart",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "3-to-5 tapered horizontal funnel stages illustrating leads, clicks, signups, and sales with automatic step drop-off badges.",
+    "guide": {
+      "summary": "Clearly shows marketing or retention drop-off from huge top-of-funnel views down to paying customers.",
+      "layersInfo": "Stage Card + Tapered Trapezoid Tiers + Stage Labels + Right-Side Value Readouts.",
+      "howToUse": "Enter stages like 'Impressions:100|Clicks:42|Trials:18|Paid:6' and pick a Theme.",
+      "proTip": "Great for SaaS investor decks, agency case studies, and YouTube business breakdowns."
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "CONVERSION FUNNEL",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Stages (Label:Value|...)",
+        "type": "text",
+        "def": "Views:1000|Clicks:420|Trials:180|Paid:64",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Stages (Label:Value|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_funnel_chart/0.png",
+      "/previews/tpl_info_funnel_chart/1.png",
+      "/previews/tpl_info_funnel_chart/2.png",
+      "/previews/tpl_info_funnel_chart/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_pyramid_hierarchy",
+    "name": "Pyramid Hierarchy Tiers",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean stacked triangular pyramid diagram with staggered tier reveals and side explanation callouts.",
+    "guide": {
+      "summary": "Perfect for Maslow-style hierarchies, skill ladders, priority stacks, and framework explainers.",
+      "layersInfo": "Stage Card + Stacked Trapezoid/Triangle Tiers + Side Horizontal Callout Text.",
+      "howToUse": "Enter tiers top-to-bottom like 'Mastery|Systems|Habits|Foundations' and pick your Theme.",
+      "proTip": "Match with 'Slide Cascade' animation so foundational tiers land bottom-to-top or top-to-bottom!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "GROWTH PYRAMID",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Tiers Top-to-Bottom (|)",
+        "type": "text",
+        "def": "Mastery|Systems|Habits|Foundations",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Tiers Top-to-Bottom (|)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_pyramid_hierarchy/0.png",
+      "/previews/tpl_info_pyramid_hierarchy/1.png",
+      "/previews/tpl_info_pyramid_hierarchy/2.png",
+      "/previews/tpl_info_pyramid_hierarchy/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_pictogram_array",
+    "name": "Pictogram Icon Ratio Grid",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean 10-icon or 20-icon visual ratio array that lights up matching icons to make percentages instantly memorable.",
+    "guide": {
+      "summary": "Shows '7 out of 10 creators...' visually by lighting up crisp icon dots one by one.",
+      "layersInfo": "Stage Card + 10 or 20 Vector Icon Grid + Big Highlight Stat Headline.",
+      "howToUse": "Set 'Ratio:7' (for 7/10 or 14/20) and choose 10 Icons or 20 Icons.",
+      "proTip": "Pictograms hold retention way better than raw tables when quoting survey statistics!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "SURVEY RESULT",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Ratio (Label:Count)",
+        "type": "text",
+        "def": "Active:7",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Ratio (Label:Count)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "gridTotal",
+        "label": "Total Icons",
+        "type": "select",
+        "def": "10 Icons",
+        "options": [
+          "10 Icons",
+          "20 Icons"
+        ],
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_pictogram_array/0.png",
+      "/previews/tpl_info_pictogram_array/1.png",
+      "/previews/tpl_info_pictogram_array/2.png",
+      "/previews/tpl_info_pictogram_array/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_process_flowchart",
+    "name": "4-Step Process Flowchart",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Four frosted rounded step nodes connected sequentially by animated Trim-Path directional connector arrows.",
+    "guide": {
+      "summary": "Walks viewers smoothly through any 4-step workflow, recipe, or product journey.",
+      "layersInfo": "Stage Card + 4 Frosted Node Cards + Numbered Accent Badges + 3 Trim-Path Arrows.",
+      "howToUse": "Enter 4 steps like 'Ideate|Script|Edit|Publish' and select your Theme & Animation Style.",
+      "proTip": "Great for tutorials, agency onboarding videos, and explainer reels!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "4-STEP WORKFLOW",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Steps (Step1|Step2|...)",
+        "type": "text",
+        "def": "Ideate|Script|Edit|Publish",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Steps (Step1|Step2|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_process_flowchart/0.png",
+      "/previews/tpl_info_process_flowchart/1.png",
+      "/previews/tpl_info_process_flowchart/2.png",
+      "/previews/tpl_info_process_flowchart/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_swot_matrix",
+    "name": "SWOT 2x2 Strategic Matrix",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Clean 2x2 quadrant matrix displaying Strengths, Weaknesses, Opportunities, and Threats with staggered entrance cards.",
+    "guide": {
+      "summary": "Breaks down any company, strategy, or product comparison inside a sharp 2x2 matrix grid.",
+      "layersInfo": "Stage Card + 4 Color-Coded Quadrant Cards + Quadrant Headers & Summary Copy.",
+      "howToUse": "Enter 4 bullets like 'Speed & UX|High Cost|Global Demand|New Rivals' and pick your Theme.",
+      "proTip": "Switch to 'Swiss Red' or 'Warm Paper' for clean consulting-style slides!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "STRATEGIC SWOT",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "4 Points (S|W|O|T)",
+        "type": "text",
+        "def": "Speed & UX|High Cost|Global Reach|New Rivals",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "4 Points (S|W|O|T)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_swot_matrix/0.png",
+      "/previews/tpl_info_swot_matrix/1.png",
+      "/previews/tpl_info_swot_matrix/2.png",
+      "/previews/tpl_info_swot_matrix/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_comparison_scale",
+    "name": "A vs B Comparison Scale",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Mirrored butterfly A-vs-B comparison bar chart contrasting two brands, athletes, GPUs, or strategies row by row.",
+    "guide": {
+      "summary": "Head-to-head split bar chart comparing Option A vs Option B side by side.",
+      "layersInfo": "Stage Card + Center Axis + Mirrored Left/Right Animated Bars + Row Labels.",
+      "howToUse": "Enter pairs like 'Speed:85|Quality:72|Price:90' (or A vs B labels) and pick a Theme.",
+      "proTip": "Flip to 'Neon Cyber' for tech versus comparisons and PC hardware benchmarks!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "HEAD-TO-HEAD",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "Metrics (Label:LeftVal|...)",
+        "type": "text",
+        "def": "Speed:86|Battery:74|Camera:92|Price:64",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "Metrics (Label:LeftVal|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      },
+      {
+        "key": "sideALabel",
+        "label": "Left Side Name",
+        "type": "text",
+        "def": "MODEL A",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "sideBLabel",
+        "label": "Right Side Name",
+        "type": "text",
+        "def": "MODEL B",
+        "group": "Text & Copy"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_comparison_scale/0.png",
+      "/previews/tpl_info_comparison_scale/1.png",
+      "/previews/tpl_info_comparison_scale/2.png",
+      "/previews/tpl_info_comparison_scale/3.png"
+    ]
+  },
+  {
+    "id": "tpl_info_mega_counter_grid",
+    "name": "Mega 4-KPI Counter Grid",
+    "category": "Templates",
+    "kind": "box",
+    "role": "Infographic",
+    "desc": "Four bold dashboard KPI tiles with animated rolling numeric counters, accent indicator strips, and clean sublabels.",
+    "guide": {
+      "summary": "Drops a sleek 2x2 executive dashboard of 4 big rolling numbers in one click!",
+      "layersInfo": "Stage Card + 4 KPI Metric Tiles + Rolling Number Expressions + Sublabels.",
+      "howToUse": "Enter 4 metrics like 'Users:12400|Revenue:84K|Growth:142|Rating:4.9' and pick a Theme.",
+      "proTip": "Awesome for year-in-review wrapups, investor highlights, and SaaS landing intros!"
+    },
+    "schema": [
+      {
+        "key": "headline",
+        "label": "Chart Title",
+        "type": "text",
+        "def": "ANNUAL SNAPSHOT",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Main bold title shown at top of the graphic.",
+        "simpleLabel": "Chart Title"
+      },
+      {
+        "key": "dataInput",
+        "label": "KPIs (Label:Value|...)",
+        "type": "text",
+        "def": "Users:12400|MRR:84000|Growth:142|NPS:91",
+        "group": "Text & Copy",
+        "simple": true,
+        "hint": "Use Label:Value pairs separated by | (or edit in Infographics Studio).",
+        "simpleLabel": "KPIs (Label:Value|...)"
+      },
+      {
+        "key": "theme",
+        "label": "Color Theme",
+        "type": "select",
+        "def": "Editorial Dark",
+        "options": [
+          "Editorial Dark",
+          "Warm Paper",
+          "Apple Keynote",
+          "Neon Cyber",
+          "Swiss Red",
+          "Forest Finance",
+          "Liquid Glass",
+          "Sunset Brand"
+        ],
+        "group": "Colors",
+        "simple": true,
+        "hint": "Switch between 8 calibrated editorial color themes.",
+        "simpleLabel": "Color Theme"
+      },
+      {
+        "key": "animStyle",
+        "label": "Animation Style",
+        "type": "select",
+        "def": "Smooth Ease",
+        "options": [
+          "Smooth Ease",
+          "Snappy Whip",
+          "Elastic Bounce",
+          "Slide Cascade",
+          "Pop Stagger",
+          "Draw Trim",
+          "Fade Float",
+          "Cinema Dolly"
+        ],
+        "group": "Layout & Motion",
+        "simple": true,
+        "hint": "Pick how bars, slices, pins, and text animate in.",
+        "simpleLabel": "Animation Style"
+      },
+      {
+        "key": "accentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "def": "#FACC15",
+        "group": "Colors",
+        "simple": true,
+        "hint": "Highlight color for peak values and key markers.",
+        "simpleLabel": "Accent Color"
+      },
+      {
+        "key": "subtitle",
+        "label": "Subtitle / Source",
+        "type": "text",
+        "def": "2026 Verified Data",
+        "group": "Text & Copy"
+      },
+      {
+        "key": "primaryColor",
+        "label": "Primary Color",
+        "type": "color",
+        "def": "#38BDF8",
+        "group": "Colors"
+      },
+      {
+        "key": "animSpeed",
+        "label": "Animation Speed",
+        "type": "range",
+        "def": 1,
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.1,
+        "group": "Layout & Motion"
+      }
+    ],
+    "beforeFrame": "/previews/_baseline.png",
+    "ok": true,
+    "frames": [
+      "/previews/tpl_info_mega_counter_grid/0.png",
+      "/previews/tpl_info_mega_counter_grid/1.png",
+      "/previews/tpl_info_mega_counter_grid/2.png",
+      "/previews/tpl_info_mega_counter_grid/3.png"
+    ]
+  },
+  {
     "id": "sty_easy_roto",
     "name": "Easy Rotoscope Cutout",
     "category": "Creator Styles",

@@ -716,6 +716,224 @@
     return pts;
   }
 
+  var INFO_THEMES = {
+    "Editorial Dark": { bg: "#0B0F1A", card: "#111827", text: "#F8FAFC", muted: "#94A3B8", primary: "#38BDF8", accent: "#FACC15", series: ["#38BDF8", "#FACC15", "#34D399", "#F472B6", "#A78BFA", "#FB923C"] },
+    "Warm Paper": { bg: "#F4F1EA", card: "#FFFFFF", text: "#141413", muted: "#57534E", primary: "#141413", accent: "#D97706", series: ["#1D4ED8", "#D97706", "#047857", "#BE123C", "#6D28D9", "#0F766E"] },
+    "Apple Keynote": { bg: "#050507", card: "#16161B", text: "#F5F5F7", muted: "#A1A1A6", primary: "#FFFFFF", accent: "#2997FF", series: ["#2997FF", "#30D158", "#BF5AF2", "#FF9F0A", "#FF453A", "#64D2FF"] },
+    "Neon Cyber": { bg: "#070614", card: "#12102B", text: "#F8FAFC", muted: "#94A3B8", primary: "#22D3EE", accent: "#F472B6", series: ["#22D3EE", "#F472B6", "#A855F7", "#4ADE80", "#FACC15", "#FB7185"] },
+    "Swiss Red": { bg: "#F5F5F4", card: "#FFFFFF", text: "#09090B", muted: "#52525B", primary: "#DC2626", accent: "#09090B", series: ["#DC2626", "#09090B", "#52525B", "#EF4444", "#A1A1AA", "#27272A"] },
+    "Forest Finance": { bg: "#06130E", card: "#0D211A", text: "#ECFDF5", muted: "#6EE7B7", primary: "#10B981", accent: "#FBBF24", series: ["#10B981", "#FBBF24", "#34D399", "#059669", "#F59E0B", "#6EE7B7"] },
+    "Liquid Glass": { bg: "#0B1324", card: "#1E293B", text: "#F8FAFC", muted: "#CBD5E1", primary: "#7DD3FC", accent: "#E0F2FE", series: ["#38BDF8", "#818CF8", "#2DD4BF", "#F472B6", "#FDE047", "#93C5FD"] },
+    "Sunset Brand": { bg: "#1A0B14", card: "#2B1422", text: "#FFF7ED", muted: "#FDBA74", primary: "#FB7185", accent: "#FBBF24", series: ["#FB7185", "#FBBF24", "#F97316", "#EC4899", "#FDE047", "#C084FC"] }
+  };
+
+  var INFO_THEME_LIST = ["Editorial Dark", "Warm Paper", "Apple Keynote", "Neon Cyber", "Swiss Red", "Forest Finance", "Liquid Glass", "Sunset Brand"];
+  var INFO_ANIM_LIST = ["Smooth Ease", "Snappy Whip", "Elastic Bounce", "Slide Cascade", "Pop Stagger", "Draw Trim", "Fade Float", "Cinema Dolly"];
+
+  function getInfoPalette() {
+    var tName = vStr("theme", "Editorial Dark");
+    var base = INFO_THEMES[tName] || INFO_THEMES["Editorial Dark"];
+    var pHex = vStr("primaryColor", "");
+    var aHex = vStr("accentColor", "");
+    var fFam = vStr("brandFont", vStr("fontFamily", ""));
+    var series = base.series.slice(0);
+    if (/^#[0-9a-fA-F]{6}$/.test(pHex)) series[0] = pHex.toUpperCase();
+    if (/^#[0-9a-fA-F]{6}$/.test(aHex)) series[1] = aHex.toUpperCase();
+    return {
+      bg: base.bg,
+      card: base.card,
+      text: base.text,
+      muted: base.muted,
+      primary: /^#[0-9a-fA-F]{6}$/.test(pHex) ? pHex.toUpperCase() : base.primary,
+      accent: /^#[0-9a-fA-F]{6}$/.test(aHex) ? aHex.toUpperCase() : base.accent,
+      font: fFam || "Inter",
+      series: series
+    };
+  }
+
+  function parseInfoPairs(raw, defList) {
+    var s = String(raw || "").replace(/^\s+|\s+$/g, "");
+    if (!s) return defList;
+    var parts = s.split(/[|;\n]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var tok = String(parts[i] || "").replace(/^\s+|\s+$/g, "");
+      if (!tok) continue;
+      var colon = tok.indexOf(":");
+      var comma = tok.indexOf(",");
+      var sep = (colon > 0) ? colon : comma;
+      if (sep > 0) {
+        var lbl = tok.substr(0, sep).replace(/^\s+|\s+$/g, "");
+        var val = Number(tok.substr(sep + 1).replace(/[^0-9.\-]/g, ""));
+        if (!isNaN(val)) out.push({ label: lbl || ("Item " + (out.length + 1)), value: Math.max(0.01, Math.abs(val)) });
+      } else {
+        var nOnly = Number(tok.replace(/[^0-9.\-]/g, ""));
+        if (!isNaN(nOnly) && String(nOnly) !== "") out.push({ label: "P" + (out.length + 1), value: Math.max(0.01, Math.abs(nOnly)) });
+        else out.push({ label: tok, value: Math.max(10, 60 - out.length * 8) });
+      }
+    }
+    return out.length > 0 ? out : defList;
+  }
+
+  function parseInfoList(raw, defList) {
+    var s = String(raw || "").replace(/^\s+|\s+$/g, "");
+    if (!s) return defList;
+    var parts = s.split(/[|;\n]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var tok = String(parts[i] || "").replace(/^\s+|\s+$/g, "");
+      if (tok) out.push(tok);
+    }
+    return out.length > 0 ? out : defList;
+  }
+
+  function addInfoBackdrop(c, pal, titleText, subtitleText, u, cx, cy) {
+    var bgRgb = hexToRgb01(pal.bg);
+    var bg = c.layers.addSolid(bgRgb, "Info Backdrop", c.width, c.height, 1, c.duration);
+    var cardW = Math.round(c.width * 0.88);
+    var cardH = Math.round(c.height * 0.82);
+    var card = addShapeLayer(c, {
+      kind: "rounded",
+      name: "Info Stage Card",
+      size: [cardW, cardH],
+      position: [cx, cy],
+      fill: pal.card,
+      stroke: pal.primary,
+      strokeWidth: 2
+    });
+    if (card) {
+      try { card.transform.opacity.setValue(94); } catch (ignore) {}
+      if (card.transform.opacity.numKeys === 0) {
+        try {
+          card.transform.opacity.setValueAtTime(c.time, 0);
+          card.transform.opacity.setValueAtTime(c.time + 0.35, 94);
+        } catch (ignore) {}
+      }
+    }
+    var hdr = addTextLayer(c, {
+      name: "Info Title",
+      text: titleText,
+      size: Math.max(26, Math.round(u * 0.044)),
+      font: pal.font,
+      fill: pal.text,
+      justify: "center",
+      position: [cx, cy - cardH * 0.40]
+    });
+    if (hdr) applyInfoAnim(hdr, c.time, 0.0, vStr("animStyle", "Smooth Ease"), u, [cx, cy - cardH * 0.40]);
+    if (subtitleText) {
+      var sub = addTextLayer(c, {
+        name: "Info Subtitle",
+        text: subtitleText,
+        size: Math.max(14, Math.round(u * 0.021)),
+        font: pal.font,
+        fill: pal.muted,
+        justify: "center",
+        position: [cx, cy - cardH * 0.33]
+      });
+      if (sub) applyInfoAnim(sub, c.time, 0.08, vStr("animStyle", "Fade Float"), u, [cx, cy - cardH * 0.33]);
+    }
+    return { bg: bg, card: card, cardW: cardW, cardH: cardH };
+  }
+
+  function applyInfoAnim(lyr, t0, delay, styleName, u, targetPos) {
+    if (!lyr || !lyr.transform) return;
+    var ts = t0 + (delay || 0);
+    var d = speedDur(styleName === "Snappy Whip" ? 0.32 : (styleName === "Cinema Dolly" ? 0.85 : 0.55));
+    var te = ts + d;
+    var pos = targetPos || lyr.transform.position.value;
+    try {
+      if (styleName === "Snappy Whip") {
+        lyr.transform.position.setValueAtTime(ts, [pos[0] - u * 0.09, pos[1]]);
+        lyr.transform.position.setValueAtTime(te, [pos[0], pos[1]]);
+        easeAll(lyr.transform.position, 92, 48);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(ts + d * 0.5, 100);
+      } else if (styleName === "Elastic Bounce" || styleName === "Pop Stagger") {
+        var sc0 = lyr.transform.scale.value;
+        lyr.transform.scale.setValueAtTime(ts, [0, 0]);
+        lyr.transform.scale.setValueAtTime(ts + d * 0.65, [sc0[0] * 1.12, sc0[1] * 1.12]);
+        lyr.transform.scale.setValueAtTime(te, [sc0[0], sc0[1]]);
+        easeAll(lyr.transform.scale, 84, 52);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(ts + d * 0.3, 100);
+      } else if (styleName === "Slide Cascade") {
+        lyr.transform.position.setValueAtTime(ts, [pos[0], pos[1] + u * 0.065]);
+        lyr.transform.position.setValueAtTime(te, [pos[0], pos[1]]);
+        easeAll(lyr.transform.position, 86, 56);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(te, 100);
+      } else if (styleName === "Cinema Dolly") {
+        var cs = lyr.transform.scale.value;
+        lyr.transform.scale.setValueAtTime(ts, [cs[0] * 0.88, cs[1] * 0.88]);
+        lyr.transform.scale.setValueAtTime(te, [cs[0], cs[1]]);
+        easeAll(lyr.transform.scale, 75, 75);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(te, 100);
+      } else if (styleName === "Draw Trim" || styleName === "Fade Float") {
+        lyr.transform.position.setValueAtTime(ts, [pos[0], pos[1] + u * 0.02]);
+        lyr.transform.position.setValueAtTime(te, [pos[0], pos[1]]);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(te, 100);
+        easeAll(lyr.transform.opacity, 72, 72);
+      } else {
+        lyr.transform.position.setValueAtTime(ts, [pos[0], pos[1] + u * 0.035]);
+        lyr.transform.position.setValueAtTime(te, [pos[0], pos[1]]);
+        lyr.transform.opacity.setValueAtTime(ts, 0);
+        lyr.transform.opacity.setValueAtTime(te, 100);
+        easeAll(lyr.transform.position, 82, 62);
+      }
+    } catch (ignore) {}
+  }
+
+  function addTrimPathAnim(c, shapeRes, t0, dur, endPct) {
+    if (!shapeRes || !shapeRes.layer) return null;
+    var l = findLayerByIdOrName(c, shapeRes.layer);
+    if (!l) return null;
+    try {
+      app.run("layer.addShapeItem", { layer: shapeRes.layer, group: shapeRes.group, kind: "trim" });
+      var grp = l.property("ADBE Root Vectors Group").property(1);
+      var sub = grp ? grp.property(2) : null;
+      if (sub) {
+        for (var p = 1; p <= sub.numProperties; p++) {
+          if (String(sub.property(p).name).indexOf("Trim") >= 0) {
+            var endProp = sub.property(p).property(2);
+            endProp.setValueAtTime(t0, 0);
+            endProp.setValueAtTime(t0 + Math.max(0.12, dur), endPct !== undefined ? endPct : 100);
+            easeAll(endProp, 86, 60);
+          }
+        }
+      }
+    } catch (ignore) {}
+    return l;
+  }
+
+  function addArcPts(cx, cy, rad, aStart, aEnd, steps) {
+    var pts = [];
+    var n = Math.max(6, steps || 28);
+    for (var i = 0; i <= n; i++) {
+      var a = aStart + ((aEnd - aStart) * i) / n;
+      pts.push([Math.round((cx + Math.cos(a) * rad) * 10) / 10, Math.round((cy + Math.sin(a) * rad) * 10) / 10]);
+    }
+    return pts;
+  }
+
+  function makeInfoSchema(defTitle, defDataLabel, defData, extra) {
+    var arr = [
+      fHint(fText("headline", "Chart Title", defTitle), true, "Main bold title shown at top of the graphic."),
+      fHint(fText("dataInput", defDataLabel || "Data (Label:Value|...)", defData), true, "Use Label:Value pairs separated by | (or edit in Infographics Studio)."),
+      fHint(fSel("theme", "Color Theme", "Editorial Dark", INFO_THEME_LIST, "Colors"), true, "Switch between 8 calibrated editorial color themes."),
+      fHint(fSel("animStyle", "Animation Style", "Smooth Ease", INFO_ANIM_LIST, "Layout & Motion"), true, "Pick how bars, slices, pins, and text animate in."),
+      fHint(fColor("accentColor", "Accent Color", "#FACC15"), true, "Highlight color for peak values and key markers."),
+      fText("subtitle", "Subtitle / Source", "2026 Verified Data"),
+      fColor("primaryColor", "Primary Color", "#38BDF8"),
+      fNum("animSpeed", "Animation Speed", 1.0, 0.4, 2.5, 0.1, "Layout & Motion")
+    ];
+    if (extra) {
+      for (var i = 0; i < extra.length; i++) arr.push(extra[i]);
+    }
+    return arr;
+  }
+
   // ---------------------------------------------------------------------------
   // Curated 1-Click Presets & Recipes across all design categories
   // ---------------------------------------------------------------------------
@@ -19081,6 +19299,580 @@
       }
     },
 
+    // === PARAMETRIC INFOGRAPHICS STUDIO (12 Engines x 8 Themes x 8 Animations = 768 Combos) ===
+    {
+      id: "tpl_info_pie_donut",
+      name: "Pie & Donut Chart Infographic",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.22, 0.74, 0.97, 1], [0.98, 0.80, 0.08, 1]],
+      desc: "Clean-room animated radial donut/pie chart (2-6 slices) with Trim-Path arc sweeps, center KPI callout, and color-coded legend.",
+      guide: {
+        summary: "Turns any pipe-separated percentage breakdown into a slick animated Donut or Pie chart in 1 click!",
+        layersInfo: "Stage Card + Trim-Path Arc Slices + Center KPI Text + Auto-Aligned Legend Rows.",
+        howToUse: "Enter slices like 'YouTube:44|Reels:32|TikTok:16|Other:8', pick a Theme & Animation Style, and click Apply.",
+        proTip: "Mix 12 Infographic engines x 8 Themes x 8 Animations in the Infographics tab for 768 instant combinations!"
+      },
+      schema: makeInfoSchema("TRAFFIC BREAKDOWN", "Slices (Name:Value|...)", "YouTube:44|Reels:32|TikTok:16|Other:8", [
+        fSel("chartMode", "Chart Shape", "Donut", ["Donut", "Solid Pie"], "Layout & Motion"),
+        fText("centerKpi", "Center KPI Label", "100%")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Smooth Ease");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "TRAFFIC BREAKDOWN"), vStr("subtitle", "2026 Verified Data"), u, cx, cy);
+        var items = parseInfoPairs(vStr("dataInput", ""), [{ label: "YouTube", value: 44 }, { label: "Reels", value: 32 }, { label: "TikTok", value: 16 }, { label: "Other", value: 8 }]);
+        if (items.length > 6) items = items.slice(0, 6);
+        var total = 0; for (var ti = 0; ti < items.length; ti++) total += items[ti].value;
+        var isPie = vStr("chartMode", "Donut") === "Solid Pie";
+        var chartCx = cx - st.cardW * 0.16; var chartCy = cy + st.cardH * 0.05;
+        var rad = Math.round(Math.min(st.cardW, st.cardH) * (isPie ? 0.21 : 0.24));
+        var sw = isPie ? rad * 1.95 : Math.round(u * 0.068);
+        var ang = -Math.PI * 0.5;
+        var dur = speedDur(0.75);
+        for (var i = 0; i < items.length; i++) {
+          var frac = items[i].value / Math.max(0.001, total);
+          var sweep = frac * Math.PI * 2;
+          var col = pal.series[i % pal.series.length];
+          var arcPts = addArcPts(chartCx, chartCy, isPie ? rad * 0.52 : rad, ang, ang + sweep, Math.max(10, Math.round(frac * 48)));
+          var sRes = app.run("shape.newPath", { space: "comp", vertices: arcPts, closed: false, fill: false, stroke: col, strokeWidth: sw, name: "Slice " + items[i].label });
+          addTrimPathAnim(c, sRes, t0 + i * 0.11, dur, 100);
+          var ly = (chartCy - ((items.length - 1) * u * 0.058 * 0.5)) + i * u * 0.058;
+          var lx = cx + st.cardW * 0.16;
+          var dot = addShapeLayer(c, { kind: "rounded", name: "Legend Dot " + (i + 1), size: [Math.round(u * 0.022), Math.round(u * 0.022)], position: [lx, ly], fill: col});
+          var pct = Math.round(frac * 100);
+          var txt = addTextLayer(c, { name: "Legend " + items[i].label, text: items[i].label + "  " + pct + "%", size: Math.max(15, Math.round(u * 0.025)), font: pal.font, fill: pal.text, justify: "left", position: [lx + u * 0.026, ly + u * 0.008] });
+          if (dot) applyInfoAnim(dot, t0, 0.15 + i * 0.08, anim, u, [lx, ly]);
+          if (txt) applyInfoAnim(txt, t0, 0.18 + i * 0.08, anim, u, [lx + u * 0.026, ly + u * 0.008]);
+          ang += sweep;
+        }
+        if (!isPie) {
+          var kpi = addTextLayer(c, { name: "Donut Center KPI", text: vStr("centerKpi", "100%"), size: Math.max(24, Math.round(u * 0.048)), font: pal.font, fill: pal.text, justify: "center", position: [chartCx, chartCy + u * 0.014] });
+          if (kpi) applyInfoAnim(kpi, t0, 0.25, "Pop Stagger", u, [chartCx, chartCy + u * 0.014]);
+        }
+        return "Built Pie/Donut Infographic (" + items.length + " slices, " + vStr("theme", "Editorial Dark") + ").";
+      }
+    },
+    {
+      id: "tpl_info_line_area_graph",
+      name: "Line & Area Growth Graph",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.22, 0.74, 0.97, 1], [0.16, 0.73, 0.51, 1]],
+      desc: "Animated Trim-Path growth curve with translucent area fill, subtle X/Y gridlines, milestone dots, and data value callouts.",
+      guide: {
+        summary: "Draws a sleek rising revenue, subscriber, or retention curve with glowing peak milestone markers.",
+        layersInfo: "Stage Card + X/Y Gridlines + Area Fill Polygon + Trim-Path Line Stroke + Milestone Dots & Labels.",
+        howToUse: "Enter points like 'Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95' and pick your Theme & Animation Style.",
+        proTip: "Use 'Snappy Whip' or 'Draw Trim' animation with Forest Finance theme for crisp business explainers."
+      },
+      schema: makeInfoSchema("REVENUE GROWTH", "Points (Label:Value|...)", "Jan:12|Feb:24|Mar:21|Apr:48|May:72|Jun:95", [
+        fBool("showArea", "Show Area Fill", true, "Effects & Polish")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Draw Trim");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "REVENUE GROWTH"), vStr("subtitle", "Monthly Recurring Revenue"), u, cx, cy);
+        var ptsData = parseInfoPairs(vStr("dataInput", ""), [{ label: "Jan", value: 12 }, { label: "Feb", value: 24 }, { label: "Mar", value: 21 }, { label: "Apr", value: 48 }, { label: "May", value: 72 }, { label: "Jun", value: 95 }]);
+        var maxV = 1; for (var m = 0; m < ptsData.length; m++) if (ptsData[m].value > maxV) maxV = ptsData[m].value;
+        var gx0 = cx - st.cardW * 0.38; var gx1 = cx + st.cardW * 0.38;
+        var gyTop = cy - st.cardH * 0.16; var gyBot = cy + st.cardH * 0.25;
+        for (var g = 0; g <= 3; g++) {
+          var gy = gyTop + ((gyBot - gyTop) * g) / 3;
+          app.run("shape.newPath", { space: "comp", vertices: [[gx0, gy], [gx1, gy]], closed: false, fill: false, stroke: pal.muted, strokeWidth: 1, name: "Grid Line " + g });
+        }
+        var linePts = [];
+        for (var i = 0; i < ptsData.length; i++) {
+          var fx = ptsData.length === 1 ? 0.5 : i / (ptsData.length - 1);
+          var px = gx0 + (gx1 - gx0) * fx;
+          var py = gyBot - ((ptsData[i].value / maxV) * (gyBot - gyTop) * 0.92);
+          linePts.push([Math.round(px), Math.round(py)]);
+        }
+        if (vBool("showArea", true) && linePts.length >= 2) {
+          var areaPts = linePts.slice(0);
+          areaPts.push([linePts[linePts.length - 1][0], Math.round(gyBot)]);
+          areaPts.push([linePts[0][0], Math.round(gyBot)]);
+          var aRes = app.run("shape.newPath", { space: "comp", vertices: areaPts, closed: true, fill: pal.primary, name: "Area Fill" });
+          var al = findLayerByIdOrName(c, aRes && aRes.layer);
+          if (al) {
+            try { al.transform.opacity.setValueAtTime(t0, 0); al.transform.opacity.setValueAtTime(t0 + speedDur(0.9), 22); } catch (ignore) {}
+          }
+        }
+        var lRes = app.run("shape.newPath", { space: "comp", vertices: linePts, closed: false, fill: false, stroke: pal.primary, strokeWidth: Math.max(4, Math.round(u * 0.008)), name: "Growth Curve" });
+        addTrimPathAnim(c, lRes, t0 + 0.08, speedDur(0.95), 100);
+        for (var d = 0; d < linePts.length; d++) {
+          var isPeak = ptsData[d].value >= maxV * 0.99;
+          var dot = addShapeLayer(c, { kind: "ellipse", name: "Point " + ptsData[d].label, size: [Math.round(u * (isPeak ? 0.024 : 0.016)), Math.round(u * (isPeak ? 0.024 : 0.016))], position: linePts[d], fill: isPeak ? pal.accent : pal.primary, stroke: pal.card, strokeWidth: 2 });
+          if (dot) applyInfoAnim(dot, t0, 0.25 + d * 0.1, "Pop Stagger", u, linePts[d]);
+          var lbl = addTextLayer(c, { name: "X Label " + ptsData[d].label, text: ptsData[d].label, size: Math.max(12, Math.round(u * 0.019)), font: pal.font, fill: pal.muted, justify: "center", position: [linePts[d][0], gyBot + u * 0.036] });
+          if (lbl) applyInfoAnim(lbl, t0, 0.18 + d * 0.06, anim, u, [linePts[d][0], gyBot + u * 0.036]);
+          var valT = addTextLayer(c, { name: "Val " + ptsData[d].label, text: String(ptsData[d].value), size: Math.max(13, Math.round(u * 0.020)), font: pal.font, fill: isPeak ? pal.accent : pal.text, justify: "center", position: [linePts[d][0], linePts[d][1] - u * 0.028] });
+          if (valT) applyInfoAnim(valT, t0, 0.32 + d * 0.09, "Fade Float", u, [linePts[d][0], linePts[d][1] - u * 0.028]);
+        }
+        return "Built Line & Area Growth Graph (" + ptsData.length + " points).";
+      }
+    },
+    {
+      id: "tpl_info_stacked_bars",
+      name: "Stacked & Grouped Bar Chart",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.98, 0.80, 0.08, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Clean-room horizontal or vertical bar chart animating smoothly from zero with peak highlight accent and crisp value labels.",
+      guide: {
+        summary: "Shows side-by-side winners, rankings, or yearly comparisons with auto-scaled animated bars.",
+        layersInfo: "Stage Card + Baseline Rule + Animated Scaled Bars + Peak Accent Highlight + Value & Category Labels.",
+        howToUse: "Enter bars like 'Q1:38|Q2:54|Q3:68|Q4:92' and flip Orientation between Vertical and Horizontal.",
+        proTip: "Switch Theme to 'Warm Paper' for Vox/Johnny Harris editorial charts."
+      },
+      schema: makeInfoSchema("QUARTERLY PERFORMANCE", "Bars (Label:Value|...)", "Q1:38|Q2:54|Q3:68|Q4:92", [
+        fSel("orientation", "Orientation", "Vertical", ["Vertical", "Horizontal"], "Layout & Motion")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Smooth Ease");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "QUARTERLY PERFORMANCE"), vStr("subtitle", "Annual Growth Breakdown"), u, cx, cy);
+        var data = parseInfoPairs(vStr("dataInput", ""), [{ label: "Q1", value: 38 }, { label: "Q2", value: 54 }, { label: "Q3", value: 68 }, { label: "Q4", value: 92 }]);
+        if (data.length > 7) data = data.slice(0, 7);
+        var maxV = 1; for (var m = 0; m < data.length; m++) if (data[m].value > maxV) maxV = data[m].value;
+        var isHoriz = vStr("orientation", "Vertical") === "Horizontal";
+        var dur = speedDur(0.65);
+        for (var i = 0; i < data.length; i++) {
+          var ratio = data[i].value / maxV;
+          var isPeak = ratio >= 0.99;
+          var col = isPeak ? pal.accent : pal.series[i % pal.series.length];
+          if (isHoriz) {
+            var rowGap = (st.cardH * 0.48) / Math.max(1, data.length);
+            var by = cy - st.cardH * 0.14 + (i + 0.5) * rowGap;
+            var fullW = Math.max(24, st.cardW * 0.56 * ratio);
+            var barH = Math.max(18, Math.round(rowGap * 0.54));
+            var bx = cx - st.cardW * 0.22 + fullW * 0.5;
+            var bh = addShapeLayer(c, { kind: "rounded", name: "Bar " + data[i].label, size: [fullW, barH], position: [bx, by], fill: col});
+            if (bh) {
+              bh.transform.scale.setValueAtTime(t0 + i * 0.08, [0, 100]);
+              bh.transform.scale.setValueAtTime(t0 + i * 0.08 + dur, [100, 100]);
+              easeAll(bh.transform.scale, 86, 58);
+            }
+            addTextLayer(c, { name: "BarLbl " + data[i].label, text: data[i].label, size: Math.max(13, Math.round(u * 0.022)), font: pal.font, fill: pal.text, justify: "right", position: [cx - st.cardW * 0.25, by + 6] });
+            addTextLayer(c, { name: "BarVal " + data[i].label, text: String(data[i].value), size: Math.max(13, Math.round(u * 0.022)), font: pal.font, fill: col, justify: "left", position: [cx - st.cardW * 0.22 + fullW + 14, by + 6] });
+          } else {
+            var colGap = (st.cardW * 0.72) / Math.max(1, data.length);
+            var vx = cx - st.cardW * 0.36 + (i + 0.5) * colGap;
+            var baseLineY = cy + st.cardH * 0.26;
+            var fullH = Math.max(20, st.cardH * 0.42 * ratio);
+            var barW = Math.max(24, Math.round(colGap * 0.58));
+            var vBar = addShapeLayer(c, { kind: "rounded", name: "Bar " + data[i].label, size: [barW, fullH], position: [vx, baseLineY - fullH * 0.5], fill: col});
+            if (vBar) {
+              try {
+                vBar.transform.scale.setValueAtTime(t0 + i * 0.09, [100, 0]);
+                vBar.transform.scale.setValueAtTime(t0 + i * 0.09 + dur, [100, 100]);
+                easeAll(vBar.transform.scale, 86, 54);
+              } catch (ignore) {}
+            }
+            var bl = addTextLayer(c, { name: "BarLbl " + data[i].label, text: data[i].label, size: Math.max(13, Math.round(u * 0.021)), font: pal.font, fill: pal.muted, justify: "center", position: [vx, baseLineY + u * 0.036] });
+            var bv = addTextLayer(c, { name: "BarVal " + data[i].label, text: String(data[i].value), size: Math.max(14, Math.round(u * 0.023)), font: pal.font, fill: isPeak ? pal.accent : pal.text, justify: "center", position: [vx, baseLineY - fullH - u * 0.026] });
+            if (bl) applyInfoAnim(bl, t0, 0.1 + i * 0.07, anim, u, [vx, baseLineY + u * 0.036]);
+            if (bv) applyInfoAnim(bv, t0, 0.28 + i * 0.08, "Pop Stagger", u, [vx, baseLineY - fullH - u * 0.026]);
+          }
+        }
+        return "Built " + (isHoriz ? "Horizontal" : "Vertical") + " Bar Chart (" + data.length + " bars).";
+      }
+    },
+    {
+      id: "tpl_info_radial_gauge",
+      name: "Radial Dial Gauge Meter",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.16, 0.73, 0.51, 1], [0.98, 0.80, 0.08, 1]],
+      desc: "Semi-circle or 270-degree animated radial gauge dial with sweeping Trim-Path progress arc, rotating indicator needle, and bold KPI readout.",
+      guide: {
+        summary: "Turns scores, battery levels, confidence % or conversion rates into a broadcast-grade dial gauge.",
+        layersInfo: "Stage Card + Dial Track + Animated Trim-Path Arc + Rotating Needle + Big Center Value Readout.",
+        howToUse: "Set Score % (e.g. 'Score:84'), pick Semi-Circle or 270 Dial, and customize Theme.",
+        proTip: "Pair with 'Apple Keynote' or 'Neon Cyber' themes for slick tech review scorecards!"
+      },
+      schema: makeInfoSchema("PERFORMANCE SCORE", "Value (Label:Percent)", "Score:84", [
+        fSel("dialSpan", "Dial Arc", "270 Dial", ["Semi-Circle", "270 Dial"], "Layout & Motion")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Smooth Ease");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "PERFORMANCE SCORE"), vStr("subtitle", "Benchmark Rating"), u, cx, cy);
+        var pair = parseInfoPairs(vStr("dataInput", "Score:84"), [{ label: "Score", value: 84 }])[0];
+        var pct = Math.max(0, Math.min(100, pair.value));
+        var is270 = vStr("dialSpan", "270 Dial") === "270 Dial";
+        var a0 = is270 ? (Math.PI * 0.75) : Math.PI;
+        var span = is270 ? (Math.PI * 1.5) : Math.PI;
+        var rad = Math.round(Math.min(st.cardW, st.cardH) * 0.27);
+        var gy = cy + (is270 ? st.cardH * 0.04 : st.cardH * 0.14);
+        var trackPts = addArcPts(cx, gy, rad, a0, a0 + span, 44);
+        app.run("shape.newPath", { space: "comp", vertices: trackPts, closed: false, fill: false, stroke: pal.muted, strokeWidth: Math.round(u * 0.045), name: "Gauge Track" });
+        var fgRes = app.run("shape.newPath", { space: "comp", vertices: trackPts, closed: false, fill: false, stroke: pal.accent, strokeWidth: Math.round(u * 0.045), name: "Gauge Progress Arc" });
+        addTrimPathAnim(c, fgRes, t0 + 0.08, speedDur(0.95), pct);
+        var kpi = addTextLayer(c, { name: "Gauge KPI", text: Math.round(pct) + "%", size: Math.max(36, Math.round(u * 0.095)), font: pal.font, fill: pal.text, justify: "center", position: [cx, gy + u * 0.015] });
+        var lbl = addTextLayer(c, { name: "Gauge Label", text: pair.label.toUpperCase(), size: Math.max(14, Math.round(u * 0.025)), font: pal.font, fill: pal.primary, justify: "center", position: [cx, gy + u * 0.075] });
+        if (kpi) applyInfoAnim(kpi, t0, 0.2, anim === "Draw Trim" ? "Pop Stagger" : anim, u, [cx, gy + u * 0.015]);
+        if (lbl) applyInfoAnim(lbl, t0, 0.3, "Fade Float", u, [cx, gy + u * 0.075]);
+        return "Built Radial Dial Gauge (" + Math.round(pct) + "%).";
+      }
+    },
+    {
+      id: "tpl_info_world_map_pins",
+      name: "World Map Route & Pin Callouts",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.22, 0.74, 0.97, 1], [0.98, 0.36, 0.56, 1]],
+      desc: "Clean-room stylized vector world map silhouette with animated lat/lon glowing pins, curved flight/trade arcs, and city labels.",
+      guide: {
+        summary: "Drops pulsing city pins and animated travel/network arcs across a minimalist vector world map.",
+        layersInfo: "Stage Card + Stylized Vector Continent Silhouettes + Trim-Path Curved Arcs + Pulsing Pins & Labels.",
+        howToUse: "Enter cities like 'NYC|LONDON|TOKYO|SYDNEY' (maps famous hubs automatically or distributes cleanly).",
+        proTip: "Use 'Editorial Dark' or 'Swiss Red' theme for crisp Johnny Harris-style geopolitical maps."
+      },
+      schema: makeInfoSchema("GLOBAL NETWORK", "Hubs (City1|City2|...)", "NYC|LONDON|DUBAI|TOKYO", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette();
+        var st = addInfoBackdrop(c, pal, vStr("headline", "GLOBAL NETWORK"), vStr("subtitle", "Connected Global Hubs"), u, cx, cy);
+        var mw = st.cardW * 0.76; var mh = st.cardH * 0.52;
+        var mx0 = cx - mw * 0.5; var my0 = cy - mh * 0.38;
+        var continents = [
+          [[0.08,0.22],[0.24,0.14],[0.30,0.34],[0.22,0.52],[0.14,0.44]],
+          [[0.24,0.56],[0.33,0.62],[0.30,0.88],[0.24,0.84],[0.21,0.66]],
+          [[0.44,0.16],[0.56,0.15],[0.58,0.34],[0.46,0.36]],
+          [[0.46,0.40],[0.60,0.42],[0.58,0.78],[0.50,0.80],[0.45,0.56]],
+          [[0.58,0.16],[0.88,0.18],[0.90,0.46],[0.76,0.56],[0.62,0.44]],
+          [[0.78,0.66],[0.90,0.68],[0.88,0.82],[0.77,0.80]]
+        ];
+        for (var ci = 0; ci < continents.length; ci++) {
+          var cPts = [];
+          for (var p = 0; p < continents[ci].length; p++) cPts.push([mx0 + continents[ci][p][0] * mw, my0 + continents[ci][p][1] * mh]);
+          app.run("shape.newPath", { space: "comp", vertices: cPts, closed: true, fill: pal.muted, name: "Continent " + (ci + 1) });
+        }
+        var hubs = { NYC: [0.24, 0.34], LONDON: [0.47, 0.25], PARIS: [0.49, 0.29], DUBAI: [0.60, 0.44], MUMBAI: [0.66, 0.49], DELHI: [0.67, 0.42], SINGAPORE: [0.75, 0.60], TOKYO: [0.85, 0.34], SYDNEY: [0.86, 0.76], LA: [0.14, 0.36], BERLIN: [0.51, 0.24] };
+        var cities = parseInfoList(vStr("dataInput", "NYC|LONDON|DUBAI|TOKYO"), ["NYC", "LONDON", "DUBAI", "TOKYO"]);
+        var coords = [];
+        for (var i = 0; i < cities.length; i++) {
+          var key = cities[i].toUpperCase();
+          var uv = hubs[key] || [0.18 + (i / Math.max(1, cities.length - 1)) * 0.68, 0.34 + (i % 2) * 0.16];
+          coords.push([mx0 + uv[0] * mw, my0 + uv[1] * mh]);
+        }
+        for (var a = 0; a < coords.length - 1; a++) {
+          var p0 = coords[a]; var p1 = coords[a + 1];
+          var mid = [(p0[0] + p1[0]) * 0.5, Math.min(p0[1], p1[1]) - u * 0.08];
+          var arcRes = app.run("shape.newPath", { space: "comp", vertices: [p0, mid, p1], closed: false, fill: false, stroke: pal.accent, strokeWidth: 3, name: "Route " + (a + 1) });
+          addTrimPathAnim(c, arcRes, t0 + 0.15 + a * 0.25, speedDur(0.65), 100);
+        }
+        for (var j = 0; j < coords.length; j++) {
+          var pin = addShapeLayer(c, { kind: "ellipse", name: "Pin " + cities[j], size: [Math.round(u * 0.022), Math.round(u * 0.022)], position: coords[j], fill: pal.primary, stroke: pal.text, strokeWidth: 2 });
+          var lbl = addTextLayer(c, { name: "City " + cities[j], text: cities[j].toUpperCase(), size: Math.max(12, Math.round(u * 0.020)), font: pal.font, fill: pal.text, justify: "center", position: [coords[j][0], coords[j][1] - u * 0.028] });
+          if (pin) applyInfoAnim(pin, t0, 0.08 + j * 0.16, "Pop Stagger", u, coords[j]);
+          if (lbl) applyInfoAnim(lbl, t0, 0.14 + j * 0.16, "Fade Float", u, [coords[j][0], coords[j][1] - u * 0.028]);
+        }
+        return "Built World Map Infographic (" + cities.length + " hubs).";
+      }
+    },
+    {
+      id: "tpl_info_funnel_chart",
+      name: "Conversion Funnel Drop-Off Chart",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.56, 0.36, 0.98, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "3-to-5 tapered horizontal funnel stages illustrating leads, clicks, signups, and sales with automatic step drop-off badges.",
+      guide: {
+        summary: "Clearly shows marketing or retention drop-off from huge top-of-funnel views down to paying customers.",
+        layersInfo: "Stage Card + Tapered Trapezoid Tiers + Stage Labels + Right-Side Value Readouts.",
+        howToUse: "Enter stages like 'Impressions:100|Clicks:42|Trials:18|Paid:6' and pick a Theme.",
+        proTip: "Great for SaaS investor decks, agency case studies, and YouTube business breakdowns."
+      },
+      schema: makeInfoSchema("CONVERSION FUNNEL", "Stages (Label:Value|...)", "Views:1000|Clicks:420|Trials:180|Paid:64", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Slide Cascade");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "CONVERSION FUNNEL"), vStr("subtitle", "Stage-by-Stage Retention"), u, cx, cy);
+        var rows = parseInfoPairs(vStr("dataInput", ""), [{ label: "Views", value: 1000 }, { label: "Clicks", value: 420 }, { label: "Trials", value: 180 }, { label: "Paid", value: 64 }]);
+        if (rows.length > 5) rows = rows.slice(0, 5);
+        var maxV = Math.max(1, rows[0].value);
+        var totalH = st.cardH * 0.52; var rowH = totalH / rows.length;
+        var topY = cy - totalH * 0.36; var maxW = st.cardW * 0.62;
+        for (var i = 0; i < rows.length; i++) {
+          var wTop = maxW * Math.max(0.24, rows[i].value / maxV);
+          var nextV = (i < rows.length - 1) ? rows[i + 1].value : rows[i].value * 0.72;
+          var wBot = maxW * Math.max(0.18, nextV / maxV);
+          var y0 = topY + i * rowH + 4; var y1 = topY + (i + 1) * rowH - 6;
+          var quad = [[cx - wTop * 0.5, y0], [cx + wTop * 0.5, y0], [cx + wBot * 0.5, y1], [cx - wBot * 0.5, y1]];
+          var qRes = app.run("shape.newPath", { space: "comp", vertices: quad, closed: true, fill: pal.series[i % pal.series.length], stroke: pal.card, strokeWidth: 2, name: "Funnel Tier " + rows[i].label });
+          var ql = findLayerByIdOrName(c, qRes && qRes.layer);
+          if (ql) applyInfoAnim(ql, t0, i * 0.12, anim, u, [cx, (y0 + y1) * 0.5]);
+          var midY = (y0 + y1) * 0.5 + 7;
+          var lt = addTextLayer(c, { name: "Stage " + rows[i].label, text: rows[i].label.toUpperCase() + "  ·  " + rows[i].value, size: Math.max(14, Math.round(u * 0.025)), font: pal.font, fill: "#FFFFFF", justify: "center", position: [cx, midY] });
+          if (lt) applyInfoAnim(lt, t0, 0.08 + i * 0.12, "Fade Float", u, [cx, midY]);
+        }
+        return "Built Conversion Funnel (" + rows.length + " stages).";
+      }
+    },
+    {
+      id: "tpl_info_pyramid_hierarchy",
+      name: "Pyramid Hierarchy Tiers",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.98, 0.80, 0.08, 1], [0.95, 0.45, 0.71, 1]],
+      desc: "Clean stacked triangular pyramid diagram with staggered tier reveals and side explanation callouts.",
+      guide: {
+        summary: "Perfect for Maslow-style hierarchies, skill ladders, priority stacks, and framework explainers.",
+        layersInfo: "Stage Card + Stacked Trapezoid/Triangle Tiers + Side Horizontal Callout Text.",
+        howToUse: "Enter tiers top-to-bottom like 'Mastery|Systems|Habits|Foundations' and pick your Theme.",
+        proTip: "Match with 'Slide Cascade' animation so foundational tiers land bottom-to-top or top-to-bottom!"
+      },
+      schema: makeInfoSchema("GROWTH PYRAMID", "Tiers Top-to-Bottom (|)", "Mastery|Systems|Habits|Foundations", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Slide Cascade");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "GROWTH PYRAMID"), vStr("subtitle", "Priority Framework"), u, cx, cy);
+        var tiers = parseInfoList(vStr("dataInput", ""), ["Mastery", "Systems", "Habits", "Foundations"]);
+        if (tiers.length > 5) tiers = tiers.slice(0, 5);
+        var px = cx - st.cardW * 0.14; var totalH = st.cardH * 0.54; var topY = cy - totalH * 0.34;
+        var maxHalfW = st.cardW * 0.24; var stepH = totalH / tiers.length;
+        for (var i = 0; i < tiers.length; i++) {
+          var w0 = maxHalfW * (i / tiers.length);
+          var w1 = maxHalfW * ((i + 1) / tiers.length);
+          var y0 = topY + i * stepH + 3; var y1 = topY + (i + 1) * stepH - 3;
+          var pts = [[px - w0, y0], [px + w0, y0], [px + w1, y1], [px - w1, y1]];
+          var tRes = app.run("shape.newPath", { space: "comp", vertices: pts, closed: true, fill: pal.series[i % pal.series.length], stroke: pal.card, strokeWidth: 2, name: "Pyramid " + (i + 1) });
+          var tl = findLayerByIdOrName(c, tRes && tRes.layer);
+          var midY = (y0 + y1) * 0.5;
+          if (tl) applyInfoAnim(tl, t0, (tiers.length - 1 - i) * 0.12, anim, u, [px, midY]);
+          var callX = cx + st.cardW * 0.12;
+          var call = addTextLayer(c, { name: "Tier Callout " + (i + 1), text: "0" + (i + 1) + "  " + tiers[i], size: Math.max(15, Math.round(u * 0.028)), font: pal.font, fill: pal.text, justify: "left", position: [callX, midY + 7] });
+          if (call) applyInfoAnim(call, t0, 0.12 + (tiers.length - 1 - i) * 0.12, "Snappy Whip", u, [callX, midY + 7]);
+        }
+        return "Built Pyramid Hierarchy (" + tiers.length + " tiers).";
+      }
+    },
+    {
+      id: "tpl_info_pictogram_array",
+      name: "Pictogram Icon Ratio Grid",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.16, 0.73, 0.51, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Clean 10-icon or 20-icon visual ratio array that lights up matching icons to make percentages instantly memorable.",
+      guide: {
+        summary: "Shows '7 out of 10 creators...' visually by lighting up crisp icon dots one by one.",
+        layersInfo: "Stage Card + 10 or 20 Vector Icon Grid + Big Highlight Stat Headline.",
+        howToUse: "Set 'Ratio:7' (for 7/10 or 14/20) and choose 10 Icons or 20 Icons.",
+        proTip: "Pictograms hold retention way better than raw tables when quoting survey statistics!"
+      },
+      schema: makeInfoSchema("SURVEY RESULT", "Ratio (Label:Count)", "Active:7", [
+        fSel("gridTotal", "Total Icons", "10 Icons", ["10 Icons", "20 Icons"], "Layout & Motion")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette();
+        var st = addInfoBackdrop(c, pal, vStr("headline", "SURVEY RESULT"), vStr("subtitle", "Visual Ratio Comparison"), u, cx, cy);
+        var pair = parseInfoPairs(vStr("dataInput", "Active:7"), [{ label: "Active", value: 7 }])[0];
+        var total = vStr("gridTotal", "10 Icons") === "20 Icons" ? 20 : 10;
+        var active = Math.max(0, Math.min(total, Math.round(pair.value)));
+        var cols = total === 20 ? 10 : 5; var rows = 2;
+        var gapX = st.cardW * 0.70 / cols; var gapY = st.cardH * 0.24 / rows;
+        var rad = Math.round(Math.min(gapX, gapY) * 0.66);
+        for (var i = 0; i < total; i++) {
+          var col = i % cols; var row = Math.floor(i / cols);
+          var ix = cx - ((cols - 1) * gapX * 0.5) + col * gapX;
+          var iy = cy + st.cardH * 0.02 + (row - 0.5) * gapY;
+          var on = i < active;
+          var ico = addShapeLayer(c, { kind: "rounded", name: "Icon " + (i + 1), size: [rad, Math.round(rad * 1.15)], position: [ix, iy], fill: on ? pal.accent : pal.muted});
+          if (ico) {
+            try { ico.transform.opacity.setValue(on ? 100 : 32); } catch (ignore) {}
+            applyInfoAnim(ico, t0, i * 0.045, "Pop Stagger", u, [ix, iy]);
+          }
+        }
+        var stat = addTextLayer(c, { name: "Pictogram Stat", text: active + " / " + total + "  (" + Math.round((active / total) * 100) + "%)  " + pair.label.toUpperCase(), size: Math.max(20, Math.round(u * 0.036)), font: pal.font, fill: pal.text, justify: "center", position: [cx, cy + st.cardH * 0.26] });
+        if (stat) applyInfoAnim(stat, t0, 0.35, "Fade Float", u, [cx, cy + st.cardH * 0.26]);
+        return "Built Pictogram Ratio Grid (" + active + "/" + total + ").";
+      }
+    },
+    {
+      id: "tpl_info_process_flowchart",
+      name: "4-Step Process Flowchart",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.22, 0.74, 0.97, 1], [0.56, 0.36, 0.98, 1]],
+      desc: "Four frosted rounded step nodes connected sequentially by animated Trim-Path directional connector arrows.",
+      guide: {
+        summary: "Walks viewers smoothly through any 4-step workflow, recipe, or product journey.",
+        layersInfo: "Stage Card + 4 Frosted Node Cards + Numbered Accent Badges + 3 Trim-Path Arrows.",
+        howToUse: "Enter 4 steps like 'Ideate|Script|Edit|Publish' and select your Theme & Animation Style.",
+        proTip: "Great for tutorials, agency onboarding videos, and explainer reels!"
+      },
+      schema: makeInfoSchema("4-STEP WORKFLOW", "Steps (Step1|Step2|...)", "Ideate|Script|Edit|Publish", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Pop Stagger");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "4-STEP WORKFLOW"), vStr("subtitle", "Simple Execution Map"), u, cx, cy);
+        var steps = parseInfoList(vStr("dataInput", ""), ["Ideate", "Script", "Edit", "Publish"]);
+        while (steps.length < 4) steps.push("Step " + (steps.length + 1));
+        steps = steps.slice(0, 4);
+        var nodeW = Math.round(st.cardW * 0.175); var nodeH = Math.round(st.cardH * 0.28);
+        var spanW = st.cardW * 0.78;
+        for (var i = 0; i < 4; i++) {
+          var nx = cx - spanW * 0.5 + nodeW * 0.5 + i * ((spanW - nodeW) / 3);
+          var ny = cy + st.cardH * 0.04;
+          var box = addShapeLayer(c, { kind: "rounded", name: "Flow Node " + (i + 1), size: [nodeW, nodeH], position: [nx, ny], fill: pal.bg, stroke: pal.series[i % pal.series.length], strokeWidth: 3});
+          var badge = addShapeLayer(c, { kind: "ellipse", name: "Flow Badge " + (i + 1), size: [Math.round(u * 0.045), Math.round(u * 0.045)], position: [nx, ny - nodeH * 0.28], fill: pal.series[i % pal.series.length] });
+          var num = addTextLayer(c, { name: "Flow Num " + (i + 1), text: "0" + (i + 1), size: Math.max(14, Math.round(u * 0.023)), font: pal.font, fill: "#FFFFFF", justify: "center", position: [nx, ny - nodeH * 0.28 + 7] });
+          var lbl = addTextLayer(c, { name: "Flow Text " + (i + 1), text: steps[i].toUpperCase(), size: Math.max(14, Math.round(u * 0.024)), font: pal.font, fill: pal.text, justify: "center", position: [nx, ny + nodeH * 0.16] });
+          if (box) applyInfoAnim(box, t0, i * 0.14, anim, u, [nx, ny]);
+          if (badge) applyInfoAnim(badge, t0, 0.05 + i * 0.14, "Pop Stagger", u, [nx, ny - nodeH * 0.28]);
+          if (num) applyInfoAnim(num, t0, 0.06 + i * 0.14, "Fade Float", u, [nx, ny - nodeH * 0.28 + 7]);
+          if (lbl) applyInfoAnim(lbl, t0, 0.08 + i * 0.14, "Fade Float", u, [nx, ny + nodeH * 0.16]);
+          if (i < 3) {
+            var ax0 = nx + nodeW * 0.52;
+            var ax1 = nx + ((spanW - nodeW) / 3) - nodeW * 0.52;
+            var arRes = app.run("shape.newPath", { space: "comp", vertices: [[ax0, ny], [ax1, ny]], closed: false, fill: false, stroke: pal.accent, strokeWidth: 4, name: "Flow Link " + (i + 1) });
+            addTrimPathAnim(c, arRes, t0 + 0.12 + i * 0.14, speedDur(0.32), 100);
+          }
+        }
+        return "Built 4-Step Process Flowchart.";
+      }
+    },
+    {
+      id: "tpl_info_swot_matrix",
+      name: "SWOT 2x2 Strategic Matrix",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.16, 0.73, 0.51, 1], [0.98, 0.36, 0.36, 1]],
+      desc: "Clean 2x2 quadrant matrix displaying Strengths, Weaknesses, Opportunities, and Threats with staggered entrance cards.",
+      guide: {
+        summary: "Breaks down any company, strategy, or product comparison inside a sharp 2x2 matrix grid.",
+        layersInfo: "Stage Card + 4 Color-Coded Quadrant Cards + Quadrant Headers & Summary Copy.",
+        howToUse: "Enter 4 bullets like 'Speed & UX|High Cost|Global Demand|New Rivals' and pick your Theme.",
+        proTip: "Switch to 'Swiss Red' or 'Warm Paper' for clean consulting-style slides!"
+      },
+      schema: makeInfoSchema("STRATEGIC SWOT", "4 Points (S|W|O|T)", "Speed & UX|High Cost|Global Reach|New Rivals", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Smooth Ease");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "STRATEGIC SWOT"), vStr("subtitle", "2x2 Quadrant Breakdown"), u, cx, cy);
+        var pts = parseInfoList(vStr("dataInput", ""), ["Speed & UX", "High Cost", "Global Reach", "New Rivals"]);
+        while (pts.length < 4) pts.push("Insight");
+        var titles = ["STRENGTHS", "WEAKNESSES", "OPPORTUNITIES", "THREATS"];
+        var qCols = [pal.series[2] || "#34D399", pal.series[3] || "#FB7185", pal.series[0] || "#38BDF8", pal.series[1] || "#FACC15"];
+        var qw = Math.round(st.cardW * 0.38); var qh = Math.round(st.cardH * 0.25);
+        var gx = Math.round(st.cardW * 0.025); var gy = Math.round(st.cardH * 0.03);
+        for (var i = 0; i < 4; i++) {
+          var col = i % 2; var row = Math.floor(i / 2);
+          var qx = cx + (col === 0 ? -(qw * 0.5 + gx * 0.5) : (qw * 0.5 + gx * 0.5));
+          var qy = cy + st.cardH * 0.06 + (row === 0 ? -(qh * 0.5 + gy * 0.5) : (qh * 0.5 + gy * 0.5));
+          var card = addShapeLayer(c, { kind: "rounded", name: "SWOT " + titles[i], size: [qw, qh], position: [qx, qy], fill: pal.bg, stroke: qCols[i], strokeWidth: 3});
+          var hd = addTextLayer(c, { name: "SWOT Head " + i, text: titles[i], size: Math.max(13, Math.round(u * 0.022)), font: pal.font, fill: qCols[i], justify: "left", position: [qx - qw * 0.42, qy - qh * 0.14] });
+          var tx = addTextLayer(c, { name: "SWOT Body " + i, text: pts[i], size: Math.max(16, Math.round(u * 0.029)), font: pal.font, fill: pal.text, justify: "left", position: [qx - qw * 0.42, qy + qh * 0.18] });
+          if (card) applyInfoAnim(card, t0, i * 0.10, anim, u, [qx, qy]);
+          if (hd) applyInfoAnim(hd, t0, 0.05 + i * 0.10, "Fade Float", u, [qx - qw * 0.42, qy - qh * 0.14]);
+          if (tx) applyInfoAnim(tx, t0, 0.08 + i * 0.10, "Fade Float", u, [qx - qw * 0.42, qy + qh * 0.18]);
+        }
+        return "Built SWOT 2x2 Strategic Matrix.";
+      }
+    },
+    {
+      id: "tpl_info_comparison_scale",
+      name: "A vs B Comparison Scale",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.22, 0.74, 0.97, 1], [0.98, 0.80, 0.08, 1]],
+      desc: "Mirrored butterfly A-vs-B comparison bar chart contrasting two brands, athletes, GPUs, or strategies row by row.",
+      guide: {
+        summary: "Head-to-head split bar chart comparing Option A vs Option B side by side.",
+        layersInfo: "Stage Card + Center Axis + Mirrored Left/Right Animated Bars + Row Labels.",
+        howToUse: "Enter pairs like 'Speed:85|Quality:72|Price:90' (or A vs B labels) and pick a Theme.",
+        proTip: "Flip to 'Neon Cyber' for tech versus comparisons and PC hardware benchmarks!"
+      },
+      schema: makeInfoSchema("HEAD-TO-HEAD", "Metrics (Label:LeftVal|...)", "Speed:86|Battery:74|Camera:92|Price:64", [
+        fText("sideALabel", "Left Side Name", "MODEL A"),
+        fText("sideBLabel", "Right Side Name", "MODEL B")
+      ]),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette();
+        var st = addInfoBackdrop(c, pal, vStr("headline", "HEAD-TO-HEAD"), vStr("sideALabel", "MODEL A") + "  vs  " + vStr("sideBLabel", "MODEL B"), u, cx, cy);
+        var rows = parseInfoPairs(vStr("dataInput", ""), [{ label: "Speed", value: 86 }, { label: "Battery", value: 74 }, { label: "Camera", value: 92 }, { label: "Price", value: 64 }]);
+        if (rows.length > 5) rows = rows.slice(0, 5);
+        var totalH = st.cardH * 0.48; var rowH = totalH / rows.length; var topY = cy - totalH * 0.25;
+        var maxHalf = st.cardW * 0.28; var dur = speedDur(0.65);
+        for (var i = 0; i < rows.length; i++) {
+          var ry = topY + (i + 0.5) * rowH;
+          var vA = Math.max(10, Math.min(100, rows[i].value));
+          var vB = Math.max(15, Math.min(98, 100 - vA * 0.35 + (i % 2 === 0 ? 12 : -8)));
+          var wA = maxHalf * (vA / 100); var wB = maxHalf * (vB / 100);
+          var barH = Math.max(18, Math.round(rowH * 0.48));
+          var bA = addShapeLayer(c, { kind: "rounded", name: "Left " + rows[i].label, size: [wA, barH], position: [cx - st.cardW * 0.08 - wA * 0.5, ry], fill: pal.primary});
+          var bB = addShapeLayer(c, { kind: "rounded", name: "Right " + rows[i].label, size: [wB, barH], position: [cx + st.cardW * 0.08 + wB * 0.5, ry], fill: pal.accent});
+          if (bA) { bA.transform.scale.setValueAtTime(t0 + i * 0.09, [0, 100]); bA.transform.scale.setValueAtTime(t0 + i * 0.09 + dur, [100, 100]); easeAll(bA.transform.scale, 86, 56); }
+          if (bB) { bB.transform.scale.setValueAtTime(t0 + i * 0.09, [0, 100]); bB.transform.scale.setValueAtTime(t0 + i * 0.09 + dur, [100, 100]); easeAll(bB.transform.scale, 86, 56); }
+          addTextLayer(c, { name: "Row " + rows[i].label, text: rows[i].label.toUpperCase(), size: Math.max(12, Math.round(u * 0.020)), font: pal.font, fill: pal.text, justify: "center", position: [cx, ry + 6] });
+        }
+        return "Built A vs B Comparison Scale (" + rows.length + " rows).";
+      }
+    },
+    {
+      id: "tpl_info_mega_counter_grid",
+      name: "Mega 4-KPI Counter Grid",
+      category: "Templates",
+      kind: "box",
+      role: "Infographic",
+      colors: [[0.16, 0.73, 0.51, 1], [0.22, 0.74, 0.97, 1]],
+      desc: "Four bold dashboard KPI tiles with animated rolling numeric counters, accent indicator strips, and clean sublabels.",
+      guide: {
+        summary: "Drops a sleek 2x2 executive dashboard of 4 big rolling numbers in one click!",
+        layersInfo: "Stage Card + 4 KPI Metric Tiles + Rolling Number Expressions + Sublabels.",
+        howToUse: "Enter 4 metrics like 'Users:12400|Revenue:84K|Growth:142|Rating:4.9' and pick a Theme.",
+        proTip: "Awesome for year-in-review wrapups, investor highlights, and SaaS landing intros!"
+      },
+      schema: makeInfoSchema("ANNUAL SNAPSHOT", "KPIs (Label:Value|...)", "Users:12400|MRR:84000|Growth:142|NPS:91", []),
+      apply: function () {
+        var c = activeComp(); var t0 = c.time; var u = unitSize(c); var cx = c.width * 0.5; var cy = c.height * 0.5;
+        var pal = getInfoPalette(); var anim = vStr("animStyle", "Pop Stagger");
+        var st = addInfoBackdrop(c, pal, vStr("headline", "ANNUAL SNAPSHOT"), vStr("subtitle", "Key Growth Metrics"), u, cx, cy);
+        var kpis = parseInfoPairs(vStr("dataInput", ""), [{ label: "Users", value: 12400 }, { label: "MRR", value: 84000 }, { label: "Growth", value: 142 }, { label: "NPS", value: 91 }]);
+        while (kpis.length < 4) kpis.push({ label: "KPI", value: 100 });
+        var qw = Math.round(st.cardW * 0.38); var qh = Math.round(st.cardH * 0.25);
+        var gx = Math.round(st.cardW * 0.028); var gy = Math.round(st.cardH * 0.032);
+        var dur = speedDur(1.0);
+        for (var i = 0; i < 4; i++) {
+          var col = i % 2; var row = Math.floor(i / 2);
+          var qx = cx + (col === 0 ? -(qw * 0.5 + gx * 0.5) : (qw * 0.5 + gx * 0.5));
+          var qy = cy + st.cardH * 0.06 + (row === 0 ? -(qh * 0.5 + gy * 0.5) : (qh * 0.5 + gy * 0.5));
+          var accent = pal.series[i % pal.series.length];
+          var tile = addShapeLayer(c, { kind: "rounded", name: "KPI Tile " + (i + 1), size: [qw, qh], position: [qx, qy], fill: pal.bg, stroke: accent, strokeWidth: 2});
+          var strip = addShapeLayer(c, { kind: "rounded", name: "KPI Accent " + (i + 1), size: [Math.round(qw * 0.24), 5], position: [qx, qy - qh * 0.32], fill: accent});
+          var valL = addTextLayer(c, { name: "KPI Val " + (i + 1), text: String(Math.round(kpis[i].value)), size: Math.max(26, Math.round(u * 0.056)), font: pal.font, fill: pal.text, justify: "center", position: [qx, qy + u * 0.008] });
+          var lblL = addTextLayer(c, { name: "KPI Label " + (i + 1), text: kpis[i].label.toUpperCase(), size: Math.max(12, Math.round(u * 0.021)), font: pal.font, fill: pal.muted, justify: "center", position: [qx, qy + qh * 0.31] });
+          if (tile) applyInfoAnim(tile, t0, i * 0.09, anim, u, [qx, qy]);
+          if (strip) applyInfoAnim(strip, t0, 0.06 + i * 0.09, "Snappy Whip", u, [qx, qy - qh * 0.32]);
+          if (lblL) applyInfoAnim(lblL, t0, 0.1 + i * 0.09, "Fade Float", u, [qx, qy + qh * 0.31]);
+          if (valL) {
+            try {
+              var stProp = valL.property("ADBE Text Properties").property("ADBE Text Document");
+              if (stProp && stProp.canSetExpression) {
+                stProp.expression = "var p = Math.min(1, Math.max(0, (time - " + (t0 + i * 0.08).toFixed(2) + ") / " + dur.toFixed(2) + ")); var e = 1 - Math.pow(1 - p, 3); Math.round(e * " + Math.round(kpis[i].value) + ").toLocaleString();";
+              }
+            } catch (ignore) {}
+          }
+        }
+        return "Built Mega 4-KPI Counter Grid.";
+      }
+    },
+
     // === CREATOR STYLES (1-Click Effects Applied to Selected Layer) ===
     {
       id: "sty_easy_roto",
@@ -19963,7 +20755,19 @@
     mot_shape_morph_vector: "sfx_ui_pop.wav",
     mot_shape_morph_logo_wipe: "sfx_chime_success.wav",
     mot_preset_glitch_flicker_in: "sfx_glitch_zap.wav",
-    mot_preset_blur_zoom_pop: "sfx_whoosh_fast.wav"
+    mot_preset_blur_zoom_pop: "sfx_whoosh_fast.wav",
+    tpl_info_pie_donut: "sfx_ui_pop.wav",
+    tpl_info_line_area_graph: "sfx_tech_money_counter.wav",
+    tpl_info_stacked_bars: "sfx_tech_money_counter.wav",
+    tpl_info_radial_gauge: "sfx_chime_success.wav",
+    tpl_info_world_map_pins: "sfx_vfx_map_flight.wav",
+    tpl_info_funnel_chart: "sfx_ui_click.wav",
+    tpl_info_pyramid_hierarchy: "sfx_ui_pop.wav",
+    tpl_info_pictogram_array: "sfx_ui_pop.wav",
+    tpl_info_process_flowchart: "sfx_tech_toggle_switch.wav",
+    tpl_info_swot_matrix: "sfx_ui_click.wav",
+    tpl_info_comparison_scale: "sfx_whoosh_fast.wav",
+    tpl_info_mega_counter_grid: "sfx_tech_money_counter.wav"
   };
 
   var SFX_CAT_MAP = {
@@ -20923,6 +21727,139 @@
         }
       }
       return { ok: true, fixed: fixed, message: "Fixed " + fixed + " composition health item(s)." };
+    },
+
+    listTextLayers: function () {
+      var c = activeComp();
+      var rows = [];
+      for (var i = 1; i <= c.numLayers; i++) {
+        var l = c.layer(i);
+        if (l instanceof TextLayer) {
+          var txt = "";
+          var font = "";
+          var fSize = 0;
+          try {
+            var doc = l.property("ADBE Text Properties").property("ADBE Text Document").value;
+            txt = (doc && doc.text !== undefined) ? String(doc.text) : String(doc || "");
+            if (doc && doc.font) font = String(doc.font);
+            if (doc && doc.fontSize) fSize = Math.round(Number(doc.fontSize));
+          } catch (ignore) {}
+          rows.push({
+            id: l.id,
+            index: i,
+            name: l.name,
+            text: txt,
+            font: font,
+            fontSize: fSize,
+            inPoint: Number(Number(l.inPoint || 0).toFixed(2)),
+            outPoint: Number(Number(l.outPoint || 0).toFixed(2))
+          });
+        }
+      }
+      return { ok: true, comp: { name: c.name, width: c.width, height: c.height }, layers: rows };
+    },
+
+    updateTextLayers: function (updates) {
+      var c = activeComp();
+      var list = (updates && updates.length) ? updates : [];
+      var updated = 0;
+      for (var i = 0; i < list.length; i++) {
+        var u = list[i];
+        if (!u) continue;
+        var l = findLayerByIdOrName(c, u.id, u.name);
+        if (!l || !(l instanceof TextLayer)) continue;
+        try {
+          var prop = l.property("ADBE Text Properties").property("ADBE Text Document");
+          var doc = prop.value;
+          if (doc && typeof doc === "object" && "text" in doc) {
+            doc.text = String(u.text !== undefined ? u.text : "");
+            prop.setValue(doc);
+          } else {
+            prop.setValue(String(u.text !== undefined ? u.text : ""));
+          }
+          if (u.rename && String(u.rename).length > 0) l.name = String(u.rename);
+          updated++;
+        } catch (ignore) {}
+      }
+      return { ok: true, updated: updated, message: "Updated " + updated + " text layer(s) in '" + c.name + "'." };
+    },
+
+    cleanupProject: function () {
+      var proj = app.project;
+      if (!proj) throw new Error("Open an EffectCraft project first.");
+      var usedIds = {};
+      for (var ci = 1; ci <= proj.numItems; ci++) {
+        var it = proj.item(ci);
+        if (it instanceof CompItem) {
+          for (var li = 1; li <= it.numLayers; li++) {
+            try {
+              var src = it.layer(li).source;
+              if (src && src.id !== undefined) usedIds[String(src.id)] = true;
+            } catch (ignore) {}
+          }
+        }
+      }
+      var removedItems = 0;
+      for (var ri = proj.numItems; ri >= 1; ri--) {
+        var cand = proj.item(ri);
+        if (cand instanceof FootageItem && !usedIds[String(cand.id)]) {
+          try { cand.remove(); removedItems++; } catch (ignore) {}
+        }
+      }
+      var removedFolders = 0;
+      for (var fi = proj.numItems; fi >= 1; fi--) {
+        var fld = proj.item(fi);
+        if (fld instanceof FolderItem && fld.numItems === 0) {
+          try { fld.remove(); removedFolders++; } catch (ignore) {}
+        }
+      }
+      return { ok: true, removedItems: removedItems, removedFolders: removedFolders, message: "Cleaned " + removedItems + " unused footage item(s) and " + removedFolders + " empty folder(s)." };
+    },
+
+    cutSilenceSegments: function (segments, ripple) {
+      var c = activeComp();
+      var base = selectedOrFirstLayer(c)[0];
+      if (!base) throw new Error("Select a video or audio clip layer first.");
+      var rawSegs = (segments && segments.length) ? segments : [];
+      var silences = [];
+      for (var s = 0; s < rawSegs.length; s++) {
+        var st = Math.max(Number(base.inPoint || 0), Number(rawSegs[s].start || 0));
+        var en = Math.min(Number(base.outPoint || c.duration), Number(rawSegs[s].end || 0));
+        if (en > st + 0.08) silences.push({ start: st, end: en });
+      }
+      silences.sort(function (a, b) { return a.start - b.start; });
+      if (silences.length === 0) return { ok: true, keptCount: 1, removedSec: 0, message: "No silent regions overlapped the active clip." };
+      var keeps = [];
+      var cursor = Number(base.inPoint || 0);
+      var clipEnd = Number(base.outPoint || c.duration);
+      var removedSec = 0;
+      for (var k = 0; k < silences.length; k++) {
+        if (silences[k].start > cursor + 0.06) keeps.push({ start: cursor, end: silences[k].start });
+        removedSec += Math.max(0, silences[k].end - Math.max(cursor, silences[k].start));
+        cursor = Math.max(cursor, silences[k].end);
+      }
+      if (clipEnd > cursor + 0.06) keeps.push({ start: cursor, end: clipEnd });
+      if (keeps.length === 0) return { ok: false, keptCount: 0, removedSec: 0, message: "Threshold would remove the entire clip — lower Threshold dB." };
+      var doRipple = ripple !== false;
+      var writeAt = Number(base.inPoint || 0);
+      var baseName = base.name;
+      var baseStartTime = Number(base.startTime || 0);
+      for (var j = keeps.length - 1; j >= 0; j--) {
+        var kp = keeps[j];
+        var segL = (j === 0) ? base : base.duplicate();
+        segL.name = baseName + " [Keep " + (j + 1) + "]";
+        var dur = kp.end - kp.start;
+        if (doRipple) {
+          var off = kp.start - baseStartTime;
+          var newStart = writeAt;
+          for (var p = 0; p < j; p++) newStart += (keeps[p].end - keeps[p].start);
+          try { segL.startTime = newStart - off; } catch (ignore) {}
+          try { segL.inPoint = newStart; segL.outPoint = newStart + dur; } catch (ignore) {}
+        } else {
+          try { segL.inPoint = kp.start; segL.outPoint = kp.end; } catch (ignore) {}
+        }
+      }
+      return { ok: true, keptCount: keeps.length, removedSec: Number(removedSec.toFixed(2)), message: "Cut " + silences.length + " pause(s) (-" + removedSec.toFixed(2) + "s) into " + keeps.length + " clean segment(s)." };
     },
 
     buildSandbox: function (key) {

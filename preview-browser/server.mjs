@@ -1274,6 +1274,52 @@ try {
         return sendJson(res, 200, { ok: true, message: r?.result || `Applied ${shaderId}.` });
       }
 
+      if (req.method === "GET" && urlPath === "/api/tools/list-text-layers") {
+        const jsx = `var __STUDIO_VARS = {}; ${loadStudioCore()} JSON.stringify(STUDIO_TOOLS.listTextLayers());`;
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "List Text Layers" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Could not list text layers." });
+        try {
+          return sendJson(res, 200, JSON.parse(r?.result || "{}"));
+        } catch {
+          return sendJson(res, 500, { ok: false, error: "Invalid text layers payload." });
+        }
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/update-text-layers") {
+        const body = await readJsonBody(req);
+        const updates = Array.isArray(body.updates) ? body.updates : [];
+        const jsx = buildToolJsx("Studio: Update Text Layers", `JSON.stringify(STUDIO_TOOLS.updateTextLayers(${JSON.stringify(updates)}));`);
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Update Text Layers" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Text layer update failed." });
+        invalidateStatusCache();
+        let parsed = {};
+        try { parsed = JSON.parse(r?.result || "{}"); } catch {}
+        return sendJson(res, 200, { ok: true, ...parsed });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/tools/cleanup-project") {
+        const jsx = buildToolJsx("Studio: Cleanup Unused Media", "JSON.stringify(STUDIO_TOOLS.cleanupProject());");
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Cleanup Project" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Cleanup failed." });
+        invalidateStatusCache();
+        let parsed = {};
+        try { parsed = JSON.parse(r?.result || "{}"); } catch {}
+        return sendJson(res, 200, { ok: true, ...parsed });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/rhythm/cut-silences") {
+        const body = await readJsonBody(req);
+        const segments = Array.isArray(body.segments) ? body.segments : [];
+        const ripple = body.ripple !== false;
+        const jsx = buildToolJsx("Studio: Cut Silence Segments", `JSON.stringify(STUDIO_TOOLS.cutSilenceSegments(${JSON.stringify(segments)}, ${ripple ? "true" : "false"}));`);
+        const r = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "Cut Silence Segments" } });
+        if (r && (r.error || r.ok === false)) return sendJson(res, 400, { ok: false, error: r.error?.message || r.error || "Silence cut failed." });
+        invalidateStatusCache();
+        let parsed = {};
+        try { parsed = JSON.parse(r?.result || "{}"); } catch {}
+        return sendJson(res, 200, { ok: parsed.ok !== false, ...parsed });
+      }
+
       // === Phase 4: Starter Sandboxes & Export Pipeline ===
       if (req.method === "POST" && urlPath === "/api/sandbox/launch") {
         const { id = "doc_opener" } = await readJsonBody(req);

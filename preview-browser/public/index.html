@@ -383,7 +383,11 @@
       <div id="capStep2" class="cap-step-pane hidden">
         <div class="cap-wiz-card cap-wiz-center">
           <div class="cap-stage-top">
-            <span id="capTapProgressLbl" class="pill">Line 1 of 1</span>
+            <div class="cap-unit-switch" role="group" aria-label="Tap mode unit">
+              <button id="capTapUnitWordBtn" class="cap-unit-btn active" type="button">Word by Word</button>
+              <button id="capTapUnitLineBtn" class="cap-unit-btn" type="button">Line by Line</button>
+            </div>
+            <span id="capTapProgressLbl" class="pill">Word 1 of 1</span>
             <span id="capClockLbl" class="cap-clock">00:00.00 / 00:00.00</span>
             <select id="capSpeedSel" class="cap-speed-sel" aria-label="Playback speed">
               <option value="0.5">Very Slow (0.5x)</option>
@@ -394,7 +398,7 @@
           </div>
 
           <div class="cap-karaoke-stage">
-            <span class="cap-karaoke-kicker">Listen for the singer — press SPACE when this line starts:</span>
+            <span id="capStageKicker" class="cap-karaoke-kicker">Listen for the singer — press SPACE on the glowing yellow word:</span>
             <div id="capStageCurrent" class="cap-karaoke-curr">—</div>
             <div id="capStageNext" class="cap-karaoke-next">Next: —</div>
           </div>
@@ -406,13 +410,13 @@
           <div class="cap-big-controls">
             <button id="capBackBtn" class="btn secondary" type="button">-2s</button>
             <button id="capPlayBtn" class="btn secondary cap-play-btn" type="button">Play Song</button>
-            <button id="capTapStartBtn" class="btn primary cap-tap-hero" type="button">TAP NEXT LINE (SPACE)</button>
+            <button id="capTapStartBtn" class="btn primary cap-tap-hero" type="button">TAP NEXT WORD (SPACE)</button>
             <button id="capTapUndoBtn" class="btn secondary" type="button">Undo</button>
             <button id="capFwdBtn" class="btn secondary" type="button">+2s</button>
           </div>
 
           <div class="cap-tap-hint">
-            <label class="s-toggle-row gap-6"><input id="capTapModeChk" type="checkbox" checked /><span>Keyboard SPACE = Tap Next Line</span></label>
+            <label class="s-toggle-row gap-6"><input id="capTapModeChk" type="checkbox" checked /><span>Keyboard SPACE = Tap Next Word</span></label>
             <span id="capLiveLyric" class="cap-live-mini">Playing now: —</span>
           </div>
 
@@ -461,6 +465,13 @@
             </div>
 
             <div class="caps-settings-grid cap-simple-grid">
+              <label>Output Mode
+                <select id="capOutModeSel">
+                  <option value="words" selected>Word by Word (Each Word Pops)</option>
+                  <option value="line">Full Line (From Word Timing)</option>
+                  <option value="pair">2 Words Per Card (From Word Timing)</option>
+                </select>
+              </label>
               <label>Font
                 <select id="capFontSel">
                   <option value="Nirmala UI" selected>Nirmala UI (Assamese / Hindi / All)</option>

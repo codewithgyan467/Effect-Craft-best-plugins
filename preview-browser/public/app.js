@@ -55,7 +55,7 @@ const state = {
   bezierTarget: "both",
   bezierClipboard: null,
   silenceState: { file: null, fileName: "", duration: 0, envelope: [], silences: [], trimmedSec: 0 },
-  lyricStudio: { cues: [], tapCursor: 0, tapHistory: [], audioUrl: "", songName: "", duration: 0, envelope: [], activeCueIdx: -1, manualEdited: false },
+  lyricStudio: { cues: [], words: [], tapUnit: "word", wordCursor: 0, tapCursor: 0, tapHistory: [], audioUrl: "", songName: "", duration: 0, envelope: [], activeCueIdx: -1, manualEdited: false },
   gsFilledMedia: [],
   guideGroup: "all",
   guideQuery: "",
@@ -1636,11 +1636,68 @@ function fmtSrtClock(sec) {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
 }
 
+function rebuildWordTokensFromCues() {
+  const words = [];
+  const cues = state.lyricStudio.cues || [];
+  cues.forEach((cue, lineIdx) => {
+    const tokens = String(cue.text || "").split(/\s+/).filter(Boolean);
+    const dur = Math.max(0.2, (cue.end || 2) - (cue.start || 0));
+    const step = tokens.length ? dur / tokens.length : dur;
+    tokens.forEach((wText, wIdx) => {
+      words.push({
+        lineIdx,
+        wIdx,
+        text: wText,
+        start: Number(((cue.start || 0) + wIdx * step).toFixed(2)),
+        end: Number(((cue.start || 0) + (wIdx + 1) * step).toFixed(2))
+      });
+    });
+  });
+  state.lyricStudio.words = words;
+  state.lyricStudio.wordCursor = 0;
+}
+
+function syncLineCuesFromWords() {
+  const words = state.lyricStudio.words || [];
+  const cues = state.lyricStudio.cues || [];
+  if (!words.length || !cues.length) return;
+  cues.forEach((cue, lineIdx) => {
+    const grp = words.filter((w) => w.lineIdx === lineIdx);
+    if (!grp.length) return;
+    cue.start = grp[0].start;
+    cue.end = Math.max(cue.start + 0.14, grp[grp.length - 1].end);
+  });
+}
+
+function getExportCuesForBuild() {
+  const mode = document.getElementById("capOutModeSel")?.value || "words";
+  const words = state.lyricStudio.words || [];
+  const cues = state.lyricStudio.cues || [];
+  if (state.lyricStudio.tapUnit === "word" && words.length > 0) {
+    if (mode === "words") return words.map((w) => ({ start: w.start, end: w.end, text: w.text }));
+    if (mode === "pair") {
+      const grouped = [];
+      for (let li = 0; li < cues.length; li++) {
+        const grp = words.filter((w) => w.lineIdx === li);
+        for (let i = 0; i < grp.length; i += 2) {
+          const slice = grp.slice(i, i + 2);
+          grouped.push({ start: slice[0].start, end: Math.max(slice[0].start + 0.14, slice[slice.length - 1].end), text: slice.map((x) => x.text).join(" ") });
+        }
+      }
+      return grouped;
+    }
+    syncLineCuesFromWords();
+  }
+  return cues;
+}
+
 function saveLyricsDraft() {
   try {
     localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify({
       text: el.capScriptInput?.value || "",
       cues: state.lyricStudio.cues,
+      words: state.lyricStudio.words,
+      tapUnit: state.lyricStudio.tapUnit,
       manualEdited: state.lyricStudio.manualEdited
     }));
   } catch {}
@@ -1853,7 +1910,10 @@ function renderCaptionCuePreview(forceResplit = false) {
     );
     state.lyricStudio.tapCursor = 0;
     state.lyricStudio.tapHistory = [];
+    rebuildWordTokensFromCues();
     if (forceResplit) state.lyricStudio.manualEdited = false;
+  } else if (!state.lyricStudio.words || state.lyricStudio.words.length === 0) {
+    rebuildWordTokensFromCues();
   }
   saveLyricsDraft();
   renderCaptionCueList();
@@ -1863,19 +1923,54 @@ function renderCaptionCuePreview(forceResplit = false) {
 
 function updateKaraokeStage() {
   const cues = state.lyricStudio.cues || [];
+  const words = state.lyricStudio.words || [];
+  const isWord = state.lyricStudio.tapUnit === "word";
   const step1Cnt = document.getElementById("capStep1LineCount");
-  if (step1Cnt) step1Cnt.textContent = String(cues.length);
-  const idx = Math.min(Math.max(0, cues.length - 1), Math.max(0, state.lyricStudio.tapCursor));
+  if (step1Cnt) step1Cnt.textContent = `${cues.length} lines · ${words.length} words`;
   const progLbl = document.getElementById("capTapProgressLbl");
   const currEl = document.getElementById("capStageCurrent");
   const nextEl = document.getElementById("capStageNext");
+  const kicker = document.getElementById("capStageKicker");
+  const heroBtn = document.getElementById("capTapStartBtn");
   const syncEl = document.getElementById("capSyncNoticeLbl");
-  if (cues.length === 0) {
-    if (progLbl) progLbl.textContent = "No lines yet";
+
+  if (heroBtn) heroBtn.textContent = isWord ? "TAP NEXT WORD (SPACE)" : "TAP NEXT LINE (SPACE)";
+  if (kicker) kicker.textContent = isWord
+    ? "Listen for the singer — press SPACE on the glowing yellow word:"
+    : "Listen for the singer — press SPACE when this line starts:";
+
+  if (cues.length === 0 || (isWord && words.length === 0)) {
+    if (progLbl) progLbl.textContent = "No lyrics yet";
     if (currEl) currEl.textContent = "Go back to Step 1 and paste your lyrics";
     if (nextEl) nextEl.textContent = "";
     return;
   }
+
+  if (isWord) {
+    const wIdx = Math.min(words.length - 1, Math.max(0, state.lyricStudio.wordCursor));
+    const curW = words[wIdx];
+    const lineIdx = curW.lineIdx;
+    const lineWords = words.filter((w) => w.lineIdx === lineIdx);
+    if (progLbl) progLbl.textContent = `Word ${wIdx + 1} of ${words.length} (Line ${lineIdx + 1}/${cues.length})`;
+    if (currEl) {
+      currEl.innerHTML = "";
+      lineWords.forEach((w) => {
+        const span = document.createElement("span");
+        const isDone = w.lineIdx < curW.lineIdx || (w.lineIdx === curW.lineIdx && w.wIdx < curW.wIdx);
+        const isCurr = w.lineIdx === curW.lineIdx && w.wIdx === curW.wIdx;
+        span.className = isCurr ? "kw kw-curr" : (isDone ? "kw kw-done" : "kw kw-todo");
+        span.textContent = w.text;
+        currEl.appendChild(span);
+      });
+    }
+    if (nextEl) nextEl.textContent = cues[lineIdx + 1] ? `Next line: ${cues[lineIdx + 1].text}` : "Last line — then click Next: Style & Add!";
+    if (syncEl && state.lyricStudio.manualEdited) {
+      syncEl.textContent = `Synced ${words.length} words (${fmtLyricClock(words[0].start)} to ${fmtLyricClock(words[words.length - 1].end)})`;
+    }
+    return;
+  }
+
+  const idx = Math.min(Math.max(0, cues.length - 1), Math.max(0, state.lyricStudio.tapCursor));
   if (progLbl) progLbl.textContent = `Next: Line ${idx + 1} of ${cues.length}`;
   if (currEl) currEl.textContent = cues[idx]?.text || "—";
   if (nextEl) nextEl.textContent = cues[idx + 1] ? `Next: ${cues[idx + 1].text}` : "Last line — then click Next: Style & Add!";
@@ -2455,6 +2550,8 @@ try {
     if (Array.isArray(savedLy.cues) && savedLy.cues.length > 0) {
       state.lyricStudio.cues = savedLy.cues;
       state.lyricStudio.manualEdited = Boolean(savedLy.manualEdited);
+      if (Array.isArray(savedLy.words) && savedLy.words.length > 0) state.lyricStudio.words = savedLy.words;
+      if (savedLy.tapUnit === "line" || savedLy.tapUnit === "word") state.lyricStudio.tapUnit = savedLy.tapUnit;
     }
   }
 } catch {}
@@ -2517,18 +2614,43 @@ function wireLyricsTimingStudio() {
 
   const doTapStart = () => {
     const cues = state.lyricStudio.cues;
-    if (!cues.length) return;
+    const words = state.lyricStudio.words;
+    const isWord = state.lyricStudio.tapUnit === "word";
+    if (!cues.length || (isWord && !words.length)) return;
     if (!state.lyricStudio.audioUrl) {
-      el.capsStatusLbl.textContent = "Load your song (Pick Song MP3/WAV) first so taps match the tune!";
+      el.capsStatusLbl.textContent = "Pick your song (MP3/WAV) in Step 1 first so taps match the tune!";
       return;
     }
     if (audio && audio.paused) {
       audio.play?.().catch(() => {});
       playBtn.textContent = "Pause";
     }
-    const idx = Math.min(cues.length - 1, Math.max(0, state.lyricStudio.tapCursor));
     const now = Number((audio?.currentTime || 0).toFixed(2));
-    state.lyricStudio.tapHistory.push(JSON.stringify({ cues, cursor: state.lyricStudio.tapCursor }));
+    state.lyricStudio.tapHistory.push(JSON.stringify({
+      cues,
+      words,
+      cursor: state.lyricStudio.tapCursor,
+      wordCursor: state.lyricStudio.wordCursor
+    }));
+
+    if (isWord) {
+      const idx = Math.min(words.length - 1, Math.max(0, state.lyricStudio.wordCursor));
+      words[idx].start = now;
+      if (words[idx].end < now + 0.18) words[idx].end = Number((now + 0.48).toFixed(2));
+      if (idx > 0 && words[idx - 1].start < now) {
+        words[idx - 1].end = Number(Math.max(words[idx - 1].start + 0.10, now - 0.01).toFixed(2));
+      }
+      syncLineCuesFromWords();
+      state.lyricStudio.manualEdited = true;
+      state.lyricStudio.wordCursor = Math.min(words.length - 1, idx + 1);
+      state.lyricStudio.tapCursor = words[state.lyricStudio.wordCursor].lineIdx;
+      el.capsStatusLbl.textContent = `Tapped "${words[idx].text}" at ${fmtLyricClock(now)}`;
+      saveLyricsDraft();
+      renderCaptionCueList();
+      return;
+    }
+
+    const idx = Math.min(cues.length - 1, Math.max(0, state.lyricStudio.tapCursor));
     cues[idx].start = now;
     if (cues[idx].end < now + 0.25) cues[idx].end = Number((now + 2.0).toFixed(2));
     if (idx > 0 && cues[idx - 1].start < now) {
@@ -2540,6 +2662,21 @@ function wireLyricsTimingStudio() {
     saveLyricsDraft();
     renderCaptionCueList();
   };
+
+  const unitWordBtn = document.getElementById("capTapUnitWordBtn");
+  const unitLineBtn = document.getElementById("capTapUnitLineBtn");
+  const setTapUnit = (u) => {
+    state.lyricStudio.tapUnit = u === "line" ? "line" : "word";
+    unitWordBtn?.classList.toggle("active", state.lyricStudio.tapUnit === "word");
+    unitLineBtn?.classList.toggle("active", state.lyricStudio.tapUnit === "line");
+    if (state.lyricStudio.tapUnit === "word" && state.lyricStudio.words.length === 0) rebuildWordTokensFromCues();
+    saveLyricsDraft();
+    updateKaraokeStage();
+  };
+  unitWordBtn?.addEventListener("click", () => setTapUnit("word"));
+  unitLineBtn?.addEventListener("click", () => setTapUnit("line"));
+  unitWordBtn?.classList.toggle("active", state.lyricStudio.tapUnit === "word");
+  unitLineBtn?.classList.toggle("active", state.lyricStudio.tapUnit === "line");
 
   const autoAlignBtn = document.getElementById("capAutoAlignBtn");
   const autoAlignLyricsToSong = async () => {
@@ -2719,7 +2856,9 @@ function wireLyricsTimingStudio() {
       if (!snap) return;
       const parsed = JSON.parse(snap);
       state.lyricStudio.cues = parsed.cues;
+      if (Array.isArray(parsed.words)) state.lyricStudio.words = parsed.words;
       state.lyricStudio.tapCursor = parsed.cursor;
+      if (typeof parsed.wordCursor === "number") state.lyricStudio.wordCursor = parsed.wordCursor;
       saveLyricsDraft();
       renderCaptionCueList();
     };
@@ -2727,6 +2866,7 @@ function wireLyricsTimingStudio() {
   if (tapResetBtn) {
     tapResetBtn.onclick = () => {
       state.lyricStudio.tapCursor = 0;
+      state.lyricStudio.wordCursor = 0;
       state.lyricStudio.tapHistory = [];
       renderCaptionCuePreview(true);
     };
@@ -2881,7 +3021,7 @@ el.buildCaptionsBtn.onclick = async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: el.capScriptInput.value,
-        cues: state.lyricStudio.cues,
+        cues: getExportCuesForBuild(),
         splitMode: document.getElementById("capSplitSel")?.value || "line",
         wordsPerCue: Number(el.capWordsNum.value) || 2,
         secPerCue: Number(el.capSecNum.value) || 2.2,

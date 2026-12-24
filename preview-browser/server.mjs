@@ -1048,7 +1048,7 @@ try {
       made++;
     }
   }
-  "Created " + made + " timed lyric/caption layers (" + styleName + ", " + animName + ").";
+  "Created " + made + " synced lyric layers (" + cues[0].start.toFixed(2) + "s to " + cues[cues.length - 1].end.toFixed(2) + "s · " + styleName + ", " + animName + ").";
 } finally {
   app.endUndoGroup();
 }
@@ -1057,7 +1057,14 @@ try {
         if (result && (result.error || result.ok === false)) {
           return sendJson(res, 400, { ok: false, error: result.error?.message || result.error || "Caption build failed." });
         }
-        return sendJson(res, 200, { ok: true, count: cues.length, message: result?.result || `Created ${cues.length} captions.` });
+        return sendJson(res, 200, {
+          ok: true,
+          lyricsStudio: true,
+          count: cues.length,
+          firstStart: cues[0].start,
+          lastEnd: cues[cues.length - 1].end,
+          message: result?.result || `Created ${cues.length} synced lyrics.`
+        });
       }
 
       if (req.method === "GET" && urlPath === "/api/mogrtkit/list") {

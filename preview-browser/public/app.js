@@ -2400,7 +2400,11 @@ el.capSrtFile.onchange = async (e) => {
   renderCaptionCuePreview(true);
 };
 [el.capScriptInput, el.capWordsNum, el.capSecNum, document.getElementById("capSplitSel")].filter(Boolean).forEach((x) => {
-  x.addEventListener("input", () => renderCaptionCuePreview(true));
+  x.addEventListener("input", () => {
+    const isTextOrSplit = x === el.capScriptInput || x.id === "capSplitSel";
+    if (isTextOrSplit) renderCaptionCuePreview(true);
+    else if (!state.lyricStudio.manualEdited) renderCaptionCuePreview(false);
+  });
 });
 el.capUpperChk.addEventListener("input", () => renderCaptionCueList());
 
@@ -2432,6 +2436,14 @@ function wireLyricsTimingStudio() {
   const doTapStart = () => {
     const cues = state.lyricStudio.cues;
     if (!cues.length) return;
+    if (!state.lyricStudio.audioUrl) {
+      el.capsStatusLbl.textContent = "Load your song (Pick Song MP3/WAV) first so taps match the tune!";
+      return;
+    }
+    if (audio && audio.paused) {
+      audio.play?.().catch(() => {});
+      playBtn.textContent = "Pause";
+    }
     const idx = Math.min(cues.length - 1, Math.max(0, state.lyricStudio.tapCursor));
     const now = Number((audio?.currentTime || 0).toFixed(2));
     state.lyricStudio.tapHistory.push(JSON.stringify({ cues, cursor: state.lyricStudio.tapCursor }));
@@ -2446,6 +2458,106 @@ function wireLyricsTimingStudio() {
     saveLyricsDraft();
     renderCaptionCueList();
   };
+
+  const autoAlignBtn = document.getElementById("capAutoAlignBtn");
+  const autoAlignLyricsToSong = async () => {
+    const cues = state.lyricStudio.cues;
+    if (!cues.length) { el.capsStatusLbl.textContent = "Paste your lyrics first (one line per row)."; return; }
+    if (!state.lyricStudio.audioUrl || !state.lyricStudio.songFile) {
+      el.capsStatusLbl.textContent = "Click 'Pick Song (MP3/WAV)' first so I can scan the vocals!";
+      return;
+    }
+    el.capsStatusLbl.textContent = "Scanning vocal energy in song (300Hz–3200Hz)...";
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await ctx.decodeAudioData(await state.lyricStudio.songFile.arrayBuffer());
+      const offCtx = new OfflineAudioContext(1, decoded.length, decoded.sampleRate);
+      const src = offCtx.createBufferSource();
+      src.buffer = decoded;
+      const bp = offCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1150;
+      bp.Q.value = 0.7;
+      src.connect(bp);
+      bp.connect(offCtx.destination);
+      src.start(0);
+      const vocalBuf = await offCtx.startRendering();
+      ctx.close?.().catch(() => {});
+
+      const pcm = vocalBuf.getChannelData(0);
+      const win = Math.max(256, Math.floor(vocalBuf.sampleRate * 0.04)); // 40ms frames
+      const nBins = Math.floor(pcm.length / win);
+      const rms = [];
+      let peak = 0.0001;
+      for (let b = 0; b < nBins; b++) {
+        let s = 0;
+        const off = b * win;
+        for (let i = 0; i < win; i++) { const v = pcm[off + i] || 0; s += v * v; }
+        const val = Math.sqrt(s / win);
+        rms.push(val);
+        if (val > peak) peak = val;
+      }
+      const thresh = peak * 0.22;
+      const activeMask = rms.map((v) => v >= thresh);
+      // Merge tiny gaps (< 0.28s) inside a sung phrase
+      const minGapBins = Math.round(0.28 / 0.04);
+      let gap = 0, inGap = false, gapStart = 0;
+      for (let i = 0; i < activeMask.length; i++) {
+        if (!activeMask[i]) {
+          if (!inGap) { inGap = true; gapStart = i; gap = 1; }
+          else gap++;
+        } else if (inGap) {
+          if (gap < minGapBins && gapStart > 0) {
+            for (let k = gapStart; k < i; k++) activeMask[k] = true;
+          }
+          inGap = false;
+        }
+      }
+      const phrases = [];
+      let pStart = -1;
+      for (let i = 0; i < activeMask.length; i++) {
+        if (activeMask[i] && pStart < 0) pStart = i;
+        else if (!activeMask[i] && pStart >= 0) {
+          if ((i - pStart) * 0.04 >= 0.45) phrases.push({ start: pStart * 0.04, end: i * 0.04 });
+          pStart = -1;
+        }
+      }
+      if (pStart >= 0 && (activeMask.length - pStart) * 0.04 >= 0.45) {
+        phrases.push({ start: pStart * 0.04, end: decoded.duration });
+      }
+
+      const vocalStart = phrases.length > 0 ? phrases[0].start : 0;
+      const vocalEnd = phrases.length > 0 ? phrases[phrases.length - 1].end : decoded.duration;
+      const totalSpan = Math.max(cues.length * 0.8, vocalEnd - vocalStart);
+
+      state.lyricStudio.tapHistory.push(JSON.stringify({ cues, cursor: state.lyricStudio.tapCursor }));
+      if (phrases.length === cues.length) {
+        cues.forEach((c, i) => {
+          c.start = Number(phrases[i].start.toFixed(2));
+          c.end = Number(Math.max(c.start + 0.35, phrases[i].end).toFixed(2));
+        });
+      } else {
+        // Weight line durations by syllable/character length across the detected vocal window
+        const weights = cues.map((c) => Math.max(4, c.text.replace(/\s+/g, "").length));
+        const wSum = weights.reduce((a, b) => a + b, 0);
+        let cur = vocalStart;
+        cues.forEach((c, i) => {
+          const d = (weights[i] / wSum) * totalSpan;
+          c.start = Number(cur.toFixed(2));
+          c.end = Number((cur + Math.max(0.45, d)).toFixed(2));
+          cur += d;
+        });
+      }
+      state.lyricStudio.manualEdited = true;
+      state.lyricStudio.tapCursor = 0;
+      saveLyricsDraft();
+      renderCaptionCueList();
+      el.capsStatusLbl.textContent = `Auto-aligned ${cues.length} line(s) across vocals (${fmtLyricClock(vocalStart)} -> ${fmtLyricClock(vocalEnd)}). Play to check & nudge with Tap/In/Out!`;
+    } catch (err) {
+      el.capsStatusLbl.textContent = `Auto-align error: ${err.message}. Use Tap Mode (SPACE) instead.`;
+    }
+  };
+  if (autoAlignBtn) autoAlignBtn.onclick = autoAlignLyricsToSong;
 
   const doTapEnd = () => {
     const cues = state.lyricStudio.cues;
@@ -2467,6 +2579,7 @@ function wireLyricsTimingStudio() {
       if (state.lyricStudio.audioUrl) try { URL.revokeObjectURL(state.lyricStudio.audioUrl); } catch {}
       const url = URL.createObjectURL(f);
       state.lyricStudio.audioUrl = url;
+      state.lyricStudio.songFile = f;
       state.lyricStudio.songName = f.name;
       audio.src = url;
       if (songLbl) songLbl.textContent = f.name;
@@ -2663,7 +2776,11 @@ el.buildCaptionsBtn.onclick = async () => {
       })
     });
     const d = await r.json();
-    el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} lyric layers!`) : (d.error || "Failed.");
+    if (d.ok && !d.lyricsStudio) {
+      el.capsStatusLbl.textContent = "Server is running an old version! Close & relaunch launch-visual-browser.bat so synced timestamps apply.";
+      return;
+    }
+    el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} synced lyric layers!`) : (d.error || "Failed.");
     if (d.ok) setStatus(d.message || `Created ${d.count} synced lyric layers.`);
   });
 };

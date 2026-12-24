@@ -4159,7 +4159,7 @@
 
           var gotAi = false;
           try {
-            var mr = app.run("objectMatte.apply", { layer: l.id, point: [lx, ly], track: true });
+            var mr = app.run("objectMatte.apply", { layer: l.id, point: [lx, ly], track: false });
             if (mr && mr.updated) {
               gotAi = true;
               aiHits++;
@@ -4188,7 +4188,7 @@
           maybeOuterGlow(l, false);
         }
         return aiHits > 0
-          ? "Isolated Subject with AI Object Matte + Edge Refine."
+          ? "Isolated Subject on current frame (use Track Across Frames when ready)."
           : "Isolated Subject Window (Enable MobileSAM in Visual Browser for full AI Roto).";
       }
     },
@@ -13893,7 +13893,7 @@
           g.name = "RGB Ghost " + (i + 1);
           fitBox(g, bw, bh);
           if (vBool("autoMatte", false)) {
-            try { app.run("objectMatte.apply", { layer: g.id, point: [cx, cy], track: true }); } catch (ignore) {}
+            try { app.run("objectMatte.apply", { layer: g.id, point: [cx, cy], track: false }); } catch (ignore) {}
           }
           try { app.run("layer.setBlendMode", { layers: [g.id], mode: "Screen" }); } catch (ignore) {}
           g.transform.opacity.setValue(78);
@@ -13915,7 +13915,7 @@
             hero.name = "RGB Center Hero";
             fitBox(hero, Math.round(bw * 0.94), Math.round(bh * 0.94));
             if (vBool("autoMatte", false)) {
-              try { app.run("objectMatte.apply", { layer: hero.id, point: [cx, cy], track: true }); } catch (ignore) {}
+              try { app.run("objectMatte.apply", { layer: hero.id, point: [cx, cy], track: false }); } catch (ignore) {}
             }
             hero.transform.position.setValue([cx, cy]);
             hero.transform.opacity.setValue(88);
@@ -15428,7 +15428,7 @@
 
         var gotAi = false;
         try {
-          var mr = app.run("objectMatte.apply", { layer: fg.id, point: [lx, ly], track: true });
+          var mr = app.run("objectMatte.apply", { layer: fg.id, point: [lx, ly], track: false });
           if (mr && mr.updated) gotAi = true;
           else {
             var nfx = fg.effect.numProperties;
@@ -19908,7 +19908,7 @@
               app.run("objectMatte.apply", {
                 layer: l.id,
                 point: [c.width * 0.5, c.height * 0.5],
-                track: true
+                track: false
               });
               usedObjectMatte++;
             } catch (fallbackToBrush) {
@@ -19924,7 +19924,7 @@
           maybeDropShadow(l, false);
         }
         return usedObjectMatte > 0
-          ? "Applied AI Object Matte + Edge Refine to " + ls.length + " layer(s)."
+          ? "Applied current-frame AI Object Matte + Edge Refine to " + ls.length + " layer(s)."
           : "Added Roto Brush + Simple Choker + Refine Soft Matte.";
       }
     },
@@ -20537,7 +20537,7 @@
 
           var gotAiMatte = false;
           try {
-            var mr = app.run("objectMatte.apply", { layer: fg.id, point: [layerPtX, layerPtY], track: true });
+            var mr = app.run("objectMatte.apply", { layer: fg.id, point: [layerPtX, layerPtY], track: false });
             if (mr && mr.updated) {
               gotAiMatte = true;
               aiCount++;

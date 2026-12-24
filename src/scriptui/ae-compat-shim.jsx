@@ -115,7 +115,9 @@ var _AE_ECFX_MAP = {
   "ecfx.sling-portal": "ADBE Glo2",
   "ecfx.energy-shield-hex": "ADBE Grid",
   "ecfx.muzzle-flash-pro": "ADBE Lens Flare",
-  "ecfx.studio-condensation": "ADBE Noise2"
+  "ecfx.studio-condensation": "ADBE Noise2",
+  "ecfx.negative-xray": "ADBE Invert",
+  "ecfx.oil-impasto": "ADBE Oil Paint"
 };
 
 function _aeToRgb01(val, fallback) {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { startServer } from "../preview-browser/server.mjs";
 import { invalidateHostCapabilities } from "../gateway/host-adapter.mjs";
@@ -586,12 +587,87 @@ async function testGatewayProfiles() {
   }
 }
 
+async function testVisualBrowserBoot() {
+  const html = fs.readFileSync(path.join(ROOT, "preview-browser", "public", "index.html"), "utf8");
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const elMap = new Map();
+  const makeEl = (id = "") => ({
+    id, dataset: {}, value: "", checked: false, innerHTML: "", textContent: "", title: "",
+    className: "", hidden: false, selectedIndex: 0, options: [{ value: "tpl_info_pie_donut" }],
+    style: { setProperty() {} }, children: [],
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return ""; },
+    appendChild(c) { this.children.push(c); return c; },
+    querySelector() { return makeEl(); },
+    querySelectorAll() { return []; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 230, height: 230 }; },
+    setPointerCapture() {}, scrollIntoView() {}, dispatchEvent() {},
+    getContext() {
+      return {
+        fillStyle: "", strokeStyle: "", lineWidth: 1, font: "",
+        fillRect() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+        bezierCurveTo() {}, arc() {}, stroke() {}, fill() {}, closePath() {},
+        setLineDash() {}, fillText() {}, drawImage() {},
+        getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, w * h * 4)) }),
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(Math.max(4, w * h * 4)) }),
+        putImageData() {}
+      };
+    }
+  });
+  for (const id of ids) elMap.set(id, makeEl(id));
+  const coreCat = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "catalog.json"), "utf8"));
+  const sfxMap = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "sfx-map.json"), "utf8"));
+  const recipes = JSON.parse(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "recipes.json"), "utf8"));
+  const mockJson = (obj) => Promise.resolve({ ok: true, status: 200, json: async () => obj });
+  const store = new Map();
+  const sandbox = {
+    console, Math, Date, JSON, Number, String, Boolean, Array, Object, Set, Map, RegExp, Error, Promise, URL, URLSearchParams,
+    performance: { now: () => 0 }, addEventListener() {}, removeEventListener() {},
+    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, requestAnimationFrame: () => 1,
+    Event: class Event { constructor(t) { this.type = t; } },
+    EventSource: class { addEventListener() {} close() {} },
+    Audio: class { play() { return Promise.resolve(); } pause() {} },
+    Image: class { constructor() {} },
+    localStorage: { getItem: (k) => store.get(k) || null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+    document: {
+      hidden: false, body: makeEl("body"), getElementById: (id) => elMap.get(id) || null,
+      createElement: (tag) => makeEl(tag), createTextNode: (t) => ({ textContent: t }), createDocumentFragment: () => makeEl("frag"),
+      querySelector: () => makeEl(), querySelectorAll: () => [], addEventListener() {}
+    },
+    navigator: { clipboard: { writeText: () => Promise.resolve() } },
+    fetch: (url) => {
+      if (url === "/api/catalog") return mockJson({ items: coreCat });
+      if (url === "/sfx-map.json") return mockJson(sfxMap);
+      if (url === "/recipes.json") return mockJson(recipes);
+      if (url === "/api/status") return mockJson({ connected: false, reason: "smoke" });
+      return mockJson({ ok: true, items: [], shaders: [], userFolders: [], modules: [] });
+    }
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "kids-guide.js"), "utf8"), sandbox, { filename: "kids-guide.js" });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "preview-browser", "public", "app.js"), "utf8"), sandbox, { filename: "app.js" });
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setTimeout(r, 10));
+  // Note: sandbox setTimeout is stubbed, so flush microtasks directly
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+  const loaded = vm.runInContext("state.items.length", sandbox);
+  if (loaded !== coreCat.length) throw new Error(`Expected ${coreCat.length} items loaded in Visual Browser init(), got ${loaded}`);
+  for (const v of ["guide", "presets", "infographics", "gridstudio", "recipes", "rhythm", "camroto", "sfx", "caps", "export", "mogrt", "media"]) {
+    vm.runInContext(`switchView(${JSON.stringify(v)})`, sandbox);
+  }
+  vm.runInContext("for (const it of state.items) selectItem(it);", sandbox);
+  return `init(), all 12 views, and selectItem() verified across ${loaded} presets (no TDZ/ReferenceError)`;
+}
+
 async function main() {
   const suite = [
     ["WASM ABI-1 & ABI-2 Integrity", testWasmModules],
     ["Strict ES3 ExtendScript Check", testEs3Files],
     ["Catalog, Recipes & Asset Integrity", testCatalogAndAssets],
     ["Single-Queue Socket Monopoly", testSingleQueueMonopoly],
+    ["Visual Browser Boot & Preset Regression", testVisualBrowserBoot],
     ["Dual-Profile Gateway & Modules E2E", testGatewayProfiles]
   ];
 

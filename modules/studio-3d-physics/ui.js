@@ -272,14 +272,13 @@ export async function mount(container, bridge) {
       const loop = () => {
         if (!document.body.contains(canvas)) return;
         requestAnimationFrame(loop);
-        if (activeSub === "stage") {
-          const spinRad = (Number(document.getElementById("s3dSpinNum")?.value || 0) * Math.PI) / 180;
-          animTime += 0.016;
-          if (activeGroup) activeGroup.rotation.y = animTime * spinRad;
-          shadowPlane.visible = Boolean(document.getElementById("s3dShadowChk")?.checked);
-          controls?.update();
-          renderer.render(scene, camera);
-        }
+        if (document.hidden || container.classList.contains("hidden") || activeSub !== "stage") return;
+        const spinRad = (Number(document.getElementById("s3dSpinNum")?.value || 0) * Math.PI) / 180;
+        animTime += 0.016;
+        if (activeGroup) activeGroup.rotation.y = animTime * spinRad;
+        shadowPlane.visible = Boolean(document.getElementById("s3dShadowChk")?.checked);
+        controls?.update();
+        renderer.render(scene, camera);
       };
       loop();
     } catch (err) {
@@ -453,7 +452,7 @@ export async function mount(container, bridge) {
       const drawLoop = () => {
         if (!document.body.contains(canvas)) return;
         requestAnimationFrame(drawLoop);
-        if (activeSub !== "physics" || !physEngine) return;
+        if (document.hidden || container.classList.contains("hidden") || activeSub !== "physics" || !physEngine) return;
         if (physPlaying) Matter.Engine.update(physEngine, 1000 / 60);
         g.fillStyle = "#080b12";
         g.fillRect(0, 0, canvas.width, canvas.height);

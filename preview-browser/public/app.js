@@ -869,6 +869,7 @@ function renderGrid() {
     wrap.className = "thumb-wrap";
     const img = document.createElement("img");
     img.loading = "lazy";
+    img.decoding = "async";
     img.src = it.frames[2] || it.frames[0];
     img.alt = it.name;
 
@@ -2420,6 +2421,7 @@ function renderMediaGrid() {
       const img = document.createElement("img");
       img.src = src;
       img.loading = "lazy";
+    img.decoding = "async";
       img.alt = item.title;
       box.appendChild(img);
     }
@@ -2941,7 +2943,8 @@ function wireLyricsTimingStudio() {
   });
 
   const tick = () => {
-    if (state.view === "caps" && audio) {
+    const isPlaying = audio && !audio.paused && !audio.ended;
+    if (!document.hidden && state.view === "caps" && audio && isPlaying) {
       const t = audio.currentTime || 0;
       const d = state.lyricStudio.duration || audio.duration || 0;
       if (clockLbl) clockLbl.textContent = `${fmtLyricClock(t)} / ${fmtLyricClock(d)}`;
@@ -2955,10 +2958,24 @@ function wireLyricsTimingStudio() {
       } else {
         drawLyricsWaveform();
       }
+      lyricRafId = requestAnimationFrame(tick);
+    } else {
+      lyricRafId = 0;
     }
-    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  let lyricRafId = 0;
+  const startLyricLoop = () => { if (!lyricRafId) lyricRafId = requestAnimationFrame(tick); };
+  if (audio) {
+    audio.addEventListener("play", startLyricLoop);
+    audio.addEventListener("pause", () => { if (lyricRafId) { cancelAnimationFrame(lyricRafId); lyricRafId = 0; } drawLyricsWaveform(); });
+    audio.addEventListener("ended", () => { if (lyricRafId) { cancelAnimationFrame(lyricRafId); lyricRafId = 0; } playBtn.textContent = "Play Song"; drawLyricsWaveform(); });
+    audio.addEventListener("seeked", () => {
+      const t = audio.currentTime || 0;
+      const d = state.lyricStudio.duration || audio.duration || 0;
+      if (clockLbl) clockLbl.textContent = `${fmtLyricClock(t)} / ${fmtLyricClock(d)}`;
+      drawLyricsWaveform();
+    });
+  }
 
   // 3-Step Karaoke Wizard Navigation
   const showCapStep = (n) => {
@@ -4231,18 +4248,28 @@ function wireBezierEditor() {
 
   if (dot) {
     const startTs = performance.now();
+    const rhythmEl = document.getElementById("rhythmView");
+    let bzRafId = 0;
     const tick = (now) => {
-      const rhythmEl = document.getElementById("rhythmView");
-      if (rhythmEl && !rhythmEl.classList.contains("hidden")) {
-        const cycle = ((now - startTs) % 1400) / 1400;
-        const t = cycle < 0.78 ? (cycle / 0.78) : 1;
-        const prog = solveBezierYForX(t, state.bezier.x1, state.bezier.y1, state.bezier.x2, state.bezier.y2);
-        const pct = Math.max(2, Math.min(92, 4 + prog * 88));
-        dot.style.left = `${pct}%`;
+      if (document.hidden || !rhythmEl || rhythmEl.classList.contains("hidden")) {
+        bzRafId = 0;
+        return;
       }
-      requestAnimationFrame(tick);
+      const cycle = ((now - startTs) % 1400) / 1400;
+      const t = cycle < 0.78 ? (cycle / 0.78) : 1;
+      const prog = solveBezierYForX(t, state.bezier.x1, state.bezier.y1, state.bezier.x2, state.bezier.y2);
+      const pct = Math.max(2, Math.min(92, 4 + prog * 88));
+      dot.style.left = `${pct}%`;
+      bzRafId = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    const ensureBzLoop = () => {
+      if (!bzRafId && !document.hidden && rhythmEl && !rhythmEl.classList.contains("hidden")) {
+        bzRafId = requestAnimationFrame(tick);
+      }
+    };
+    document.getElementById("viewRhythmBtn")?.addEventListener("click", () => setTimeout(ensureBzLoop, 40));
+    document.addEventListener("visibilitychange", ensureBzLoop);
+    ensureBzLoop();
   }
 
   renderSavedBeziers();

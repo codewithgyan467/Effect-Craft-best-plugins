@@ -1839,6 +1839,7 @@ function renderCaptionCueList() {
     el.capCueList.appendChild(card);
   });
   drawLyricsWaveform();
+  updateKaraokeStage();
 }
 
 function renderCaptionCuePreview(forceResplit = false) {
@@ -1856,6 +1857,87 @@ function renderCaptionCuePreview(forceResplit = false) {
   }
   saveLyricsDraft();
   renderCaptionCueList();
+  updateKaraokeStage();
+  drawLyricPhonePreview();
+}
+
+function updateKaraokeStage() {
+  const cues = state.lyricStudio.cues || [];
+  const step1Cnt = document.getElementById("capStep1LineCount");
+  if (step1Cnt) step1Cnt.textContent = String(cues.length);
+  const idx = Math.min(Math.max(0, cues.length - 1), Math.max(0, state.lyricStudio.tapCursor));
+  const progLbl = document.getElementById("capTapProgressLbl");
+  const currEl = document.getElementById("capStageCurrent");
+  const nextEl = document.getElementById("capStageNext");
+  const syncEl = document.getElementById("capSyncNoticeLbl");
+  if (cues.length === 0) {
+    if (progLbl) progLbl.textContent = "No lines yet";
+    if (currEl) currEl.textContent = "Go back to Step 1 and paste your lyrics";
+    if (nextEl) nextEl.textContent = "";
+    return;
+  }
+  if (progLbl) progLbl.textContent = `Next: Line ${idx + 1} of ${cues.length}`;
+  if (currEl) currEl.textContent = cues[idx]?.text || "—";
+  if (nextEl) nextEl.textContent = cues[idx + 1] ? `Next: ${cues[idx + 1].text}` : "Last line — then click Next: Style & Add!";
+  if (syncEl && state.lyricStudio.manualEdited) {
+    syncEl.textContent = `Synced range: ${fmtLyricClock(cues[0].start)} to ${fmtLyricClock(cues[cues.length - 1].end)}`;
+  }
+}
+
+function drawLyricPhonePreview() {
+  const cvs = document.getElementById("capPreviewCanvas");
+  if (!cvs) return;
+  const g = cvs.getContext("2d");
+  const w = cvs.width, h = cvs.height;
+  g.fillStyle = "#0b1220";
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#162033";
+  g.fillRect(0, Math.round(h * 0.56), w, h);
+
+  const cues = state.lyricStudio.cues || [];
+  const sampleTxt = cues[Math.max(0, state.lyricStudio.activeCueIdx)]?.text || cues[0]?.text || "Your Lyric Line Here";
+  const up = Boolean(el.capUpperChk?.checked);
+  const txt = up ? sampleTxt.toUpperCase() : sampleTxt;
+  const styleName = el.capStyleSel?.value || "Karaoke Lyrics";
+  const fontSel = document.getElementById("capFontSel")?.value || "Nirmala UI";
+  const fontCust = document.getElementById("capFontCustom")?.value?.trim() || "";
+  const fontFam = fontSel === "__custom__" ? (fontCust || "sans-serif") : (fontSel || "Inter");
+  const scalePct = Math.max(40, Math.min(220, Number(el.capScaleNum?.value) || 100));
+  const posX = (Math.max(10, Math.min(90, Number(document.getElementById("capPosXNum")?.value) || 50)) / 100) * w;
+  const posY = (Math.max(10, Math.min(92, Number(el.capPosYNum?.value) || 76)) / 100) * h;
+  const txtCol = el.capTextCol?.value || "#FFFFFF";
+  const accCol = el.capAccCol?.value || "#FACC15";
+  const strCol = document.getElementById("capStrokeCol")?.value || "#09090B";
+  const bgCol = document.getElementById("capBgCol")?.value || "#09090B";
+  const bgOp = Math.max(0, Math.min(100, Number(document.getElementById("capBgOpNum")?.value) || 0));
+  const strW = Math.max(0, Number(document.getElementById("capStrokeWNum")?.value ?? 4));
+  const pxSize = Math.max(12, Math.round(w * 0.072 * (scalePct / 100)));
+
+  g.font = `700 ${pxSize}px "${fontFam}", "Nirmala UI", sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const maxW = w * 0.84;
+  if (styleName === "Highlighter Pill" || bgOp > 0) {
+    const bw = Math.min(w * 0.92, Math.max(w * 0.36, Math.min(maxW, txt.length * pxSize * 0.56) + 28));
+    const bh = pxSize * 1.9;
+    g.globalAlpha = styleName === "Highlighter Pill" ? Math.max(0.75, bgOp / 100) : bgOp / 100;
+    g.fillStyle = bgCol;
+    g.fillRect(posX - bw * 0.5, posY - bh * 0.5, bw, bh);
+    g.globalAlpha = 1;
+    if (styleName === "Highlighter Pill") {
+      g.strokeStyle = accCol;
+      g.lineWidth = 2;
+      g.strokeRect(posX - bw * 0.5, posY - bh * 0.5, bw, bh);
+    }
+  }
+  const fillCol = (styleName === "Karaoke Lyrics" || styleName === "Hormozi Highlight" || styleName === "Highlighter Pill") ? accCol : txtCol;
+  if (strW > 0 && styleName !== "Minimal Clean") {
+    g.strokeStyle = styleName === "Neon Outline" ? accCol : strCol;
+    g.lineWidth = Math.max(1, strW * 0.7);
+    g.strokeText(txt, posX, posY, maxW);
+  }
+  g.fillStyle = fillCol;
+  g.fillText(txt, posX, posY, maxW);
 }
 
 // === MOGRTKit Personal Template Packs ===
@@ -2727,8 +2809,9 @@ function wireLyricsTimingStudio() {
       const activeIdx = cues.findIndex((c) => t >= c.start && t <= c.end);
       if (activeIdx !== state.lyricStudio.activeCueIdx) {
         state.lyricStudio.activeCueIdx = activeIdx;
-        if (liveLy) liveLy.textContent = activeIdx >= 0 ? cues[activeIdx].text : "—";
+        if (liveLy) liveLy.textContent = activeIdx >= 0 ? `Playing now: ${cues[activeIdx].text}` : "Playing now: —";
         renderCaptionCueList();
+        drawLyricPhonePreview();
       } else {
         drawLyricsWaveform();
       }
@@ -2736,7 +2819,53 @@ function wireLyricsTimingStudio() {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+
+  // 3-Step Karaoke Wizard Navigation
+  const showCapStep = (n) => {
+    const step = Math.max(1, Math.min(3, Number(n) || 1));
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`capStep${i}`)?.classList.toggle("hidden", i !== step);
+      document.getElementById(`capStepBtn${i}`)?.classList.toggle("active", i === step);
+    }
+    if (step === 2) {
+      updateKaraokeStage();
+      drawLyricsWaveform();
+    } else if (step === 3) {
+      drawLyricPhonePreview();
+    }
+  };
+  document.getElementById("capStepBtn1")?.addEventListener("click", () => showCapStep(1));
+  document.getElementById("capStepBtn2")?.addEventListener("click", () => { renderCaptionCuePreview(false); showCapStep(2); });
+  document.getElementById("capStepBtn3")?.addEventListener("click", () => { renderCaptionCuePreview(false); showCapStep(3); });
+  document.getElementById("capGoStep2Btn")?.addEventListener("click", () => { renderCaptionCuePreview(false); showCapStep(2); });
+  document.getElementById("capGoStep3Btn")?.addEventListener("click", () => { showCapStep(3); });
+  document.getElementById("capBackStep1Btn")?.addEventListener("click", () => showCapStep(1));
+  document.getElementById("capBackStep2Btn")?.addEventListener("click", () => showCapStep(2));
+
+  // Style card tiles synced with select
+  document.querySelectorAll(".cap-style-tile").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      document.querySelectorAll(".cap-style-tile").forEach((t) => t.classList.remove("active"));
+      tile.classList.add("active");
+      if (el.capStyleSel) el.capStyleSel.value = tile.dataset.style;
+      drawLyricPhonePreview();
+    });
+  });
+
+  // Live preview refresh on look controls
+  [
+    el.capStyleSel, el.capFontSel, el.capTextCol, el.capAccCol, el.capScaleNum, el.capPosYNum, el.capUpperChk,
+    document.getElementById("capFontSel"), document.getElementById("capFontCustom"),
+    document.getElementById("capPosXNum"), document.getElementById("capStrokeWNum"),
+    document.getElementById("capStrokeCol"), document.getElementById("capBgOpNum"), document.getElementById("capBgCol")
+  ].filter(Boolean).forEach((node) => {
+    node.addEventListener("input", () => drawLyricPhonePreview());
+    node.addEventListener("change", () => drawLyricPhonePreview());
+  });
+
+  updateKaraokeStage();
   drawLyricsWaveform();
+  drawLyricPhonePreview();
 }
 
 el.buildCaptionsBtn.onclick = async () => {

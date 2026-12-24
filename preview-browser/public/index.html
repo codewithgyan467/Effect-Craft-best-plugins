@@ -337,151 +337,223 @@
     </section>
   </section>
 
-  <!-- CAPTIONKIT LYRICS & TIMED SUBTITLE STUDIO VIEW -->
+  <!-- CAPTIONKIT 3-STEP KARAOKE LYRICS WIZARD -->
   <section id="capsView" class="view-pane hidden">
-    <div class="kid-room-banner"><strong>What this room does:</strong> Paste song lyrics (one line per row!) or load <code>.srt</code> / <code>.lrc</code> — load your song, press <strong>Play</strong>, and tap <strong>SPACE</strong> to lock every line to the tune! Fine-tune every timestamp right on the right panel.</div>
-    <main class="caps-workspace caps-lyrics-workspace">
-      <section class="caps-editor-pane">
-        <div class="caps-head">
-          <div>
-            <h2>CaptionKit Lyrics &amp; Timing Studio</h2>
-            <p class="insp-desc">Supports Unicode lyrics (Assamese, Bengali, Hindi, English), <code>.lrc</code> karaoke files, <code>.srt</code>, live song Tap-to-Sync &amp; per-line timing.</p>
+    <div class="caps-wiz-shell">
+      <audio id="capAudioEl" class="hidden" preload="auto"></audio>
+
+      <!-- CLEAN 3-STEP BAR -->
+      <div class="caps-wiz-steps" role="tablist" aria-label="Lyrics steps">
+        <button id="capStepBtn1" class="cap-step-pill active" data-step="1" type="button">1. Song &amp; Lyrics</button>
+        <span class="cap-step-arrow">&rarr;</span>
+        <button id="capStepBtn2" class="cap-step-pill" data-step="2" type="button">2. Tap Along</button>
+        <span class="cap-step-arrow">&rarr;</span>
+        <button id="capStepBtn3" class="cap-step-pill" data-step="3" type="button">3. Look &amp; Add</button>
+      </div>
+
+      <!-- STEP 1: SONG & LYRICS (CALM SINGLE CARD) -->
+      <div id="capStep1" class="cap-step-pane">
+        <div class="cap-wiz-card cap-wiz-center">
+          <h2>Add Your Song &amp; Lyrics</h2>
+          <p class="insp-desc">Just pick your song file and paste one sung line per row. Nothing else to worry about yet!</p>
+
+          <label class="cap-song-drop">
+            <span class="cap-drop-title">Click to Pick Your Song (MP3 / WAV / M4A)</span>
+            <span id="capSongNameLbl" class="cap-drop-sub">No song picked yet</span>
+            <input id="capSongFile" type="file" accept="audio/*" class="hidden" />
+          </label>
+
+          <textarea id="capScriptInput" class="caps-textarea cap-wiz-textarea" placeholder="Paste your lyrics here — one line per row!&#10;&#10;Example:&#10;Line 1&#10;Line 2&#10;Line 3" aria-label="Song lyrics or transcript text"></textarea>
+
+          <div class="cap-wiz-links">
+            <button id="capLoadLyricsBtn" class="mini-reset" type="button">Try Sample Lyrics</button>
+            <button id="capLoadSampleBtn" class="mini-reset" type="button">Voiceover Script</button>
+            <button id="capLoadSrtSampleBtn" class="mini-reset" type="button">Sample .SRT</button>
+            <label class="mini-reset cursor-pointer">Import .SRT / .LRC<input id="capSrtFile" type="file" accept=".srt,.lrc,.txt" class="hidden" /></label>
           </div>
-          <div class="caps-sample-btns">
-            <button id="capLoadLyricsBtn" class="btn secondary" type="button">Sample Lyrics</button>
-            <button id="capLoadSampleBtn" class="btn secondary" type="button">Sample Script</button>
-            <button id="capLoadSrtSampleBtn" class="btn secondary" type="button">Sample .SRT</button>
-            <label class="btn secondary cursor-pointer">Load .SRT / .LRC<input id="capSrtFile" type="file" accept=".srt,.lrc,.txt" class="hidden" /></label>
+
+          <div class="cap-wiz-footer">
+            <span class="insp-desc">Lines ready: <strong id="capStep1LineCount">0</strong></span>
+            <button id="capGoStep2Btn" class="btn primary cap-big-btn" type="button">Next: Tap Along &rarr;</button>
           </div>
         </div>
+      </div>
 
-        <!-- SONG AUDIO & TAP-TO-SYNC BAR -->
-        <div class="lyric-audio-card">
-          <div class="lyric-transport-row">
-            <label class="btn primary-outline cursor-pointer">Pick Song (MP3/WAV)<input id="capSongFile" type="file" accept="audio/*" class="hidden" /></label>
-            <button id="capPlayBtn" class="btn primary" type="button">Play</button>
-            <button id="capBackBtn" class="btn secondary" type="button">-2s</button>
-            <button id="capFwdBtn" class="btn secondary" type="button">+2s</button>
-            <select id="capSpeedSel" class="cap-speed-sel" aria-label="Playback speed">
-              <option value="0.5">0.5x Slow</option>
-              <option value="0.75">0.75x</option>
-              <option value="1" selected>1.0x Normal</option>
-              <option value="1.25">1.25x Fast</option>
-            </select>
+      <!-- STEP 2: TAP ALONG (GIANT KARAOKE STAGE) -->
+      <div id="capStep2" class="cap-step-pane hidden">
+        <div class="cap-wiz-card cap-wiz-center">
+          <div class="cap-stage-top">
+            <span id="capTapProgressLbl" class="pill">Line 1 of 1</span>
             <span id="capClockLbl" class="cap-clock">00:00.00 / 00:00.00</span>
-            <span id="capSongNameLbl" class="insp-desc cap-song-name">No song loaded</span>
+            <select id="capSpeedSel" class="cap-speed-sel" aria-label="Playback speed">
+              <option value="0.5">Very Slow (0.5x)</option>
+              <option value="0.75">Slow (0.75x)</option>
+              <option value="1" selected>Normal Speed</option>
+              <option value="1.25">Fast (1.25x)</option>
+            </select>
           </div>
-          <audio id="capAudioEl" class="hidden" preload="auto"></audio>
+
+          <div class="cap-karaoke-stage">
+            <span class="cap-karaoke-kicker">Listen for the singer — press SPACE when this line starts:</span>
+            <div id="capStageCurrent" class="cap-karaoke-curr">—</div>
+            <div id="capStageNext" class="cap-karaoke-next">Next: —</div>
+          </div>
+
           <div class="lyric-wave-wrap">
-            <canvas id="capWaveCanvas" width="760" height="78" title="Click anywhere to seek the song"></canvas>
+            <canvas id="capWaveCanvas" width="760" height="72" title="Click anywhere to jump inside the song"></canvas>
           </div>
-          <div class="lyric-live-bar">
-            <span class="role-pill">On Screen Now</span>
-            <strong id="capLiveLyric" class="cap-live-lyric">Load a song or tap SPACE to sync your lyrics...</strong>
+
+          <div class="cap-big-controls">
+            <button id="capBackBtn" class="btn secondary" type="button">-2s</button>
+            <button id="capPlayBtn" class="btn secondary cap-play-btn" type="button">Play Song</button>
+            <button id="capTapStartBtn" class="btn primary cap-tap-hero" type="button">TAP NEXT LINE (SPACE)</button>
+            <button id="capTapUndoBtn" class="btn secondary" type="button">Undo</button>
+            <button id="capFwdBtn" class="btn secondary" type="button">+2s</button>
           </div>
-          <div class="lyric-tap-row">
-            <label class="s-toggle-row gap-6"><input id="capTapModeChk" type="checkbox" /><span>Tap Mode (SPACE = Next Lyric, E = End Line)</span></label>
-            <button id="capAutoAlignBtn" class="btn primary-outline" type="button" title="Automatically detects where vocals start after intro/pauses in your loaded song and aligns every line">Auto-Align to Song Vocals</button>
-            <button id="capTapStartBtn" class="btn primary" type="button">Tap Next Lyric (SPACE)</button>
-            <button id="capTapEndBtn" class="btn secondary" type="button">Tap End (E)</button>
-            <button id="capTapUndoBtn" class="btn secondary" type="button">Undo Tap</button>
-            <button id="capTapResetBtn" class="btn secondary" type="button">Reset Taps</button>
+
+          <div class="cap-tap-hint">
+            <label class="s-toggle-row gap-6"><input id="capTapModeChk" type="checkbox" checked /><span>Keyboard SPACE = Tap Next Line</span></label>
+            <span id="capLiveLyric" class="cap-live-mini">Playing now: —</span>
           </div>
-        </div>
 
-        <textarea id="capScriptInput" class="caps-textarea cap-lyrics-textarea" placeholder="Paste song lyrics (one line per row), .lrc [00:12.40] lines, or .srt blocks here..." aria-label="Song lyrics or transcript text"></textarea>
+          <details class="guide-box cap-more-box">
+            <summary class="guide-summary">Fine-Tune Timestamps &amp; More Tools (<span id="capCueCount">0</span> lines)</summary>
+            <div class="cap-more-body">
+              <div class="caps-mini-tools">
+                <button id="capTapEndBtn" class="mini-reset" type="button">Mark Line End (E)</button>
+                <button id="capTapResetBtn" class="mini-reset" type="button">Restart All Taps</button>
+                <button id="capShiftBackBigBtn" class="mini-reset" type="button">-0.25s All</button>
+                <button id="capShiftBackBtn" class="mini-reset" type="button">-0.05s All</button>
+                <button id="capShiftFwdBtn" class="mini-reset" type="button">+0.05s All</button>
+                <button id="capShiftFwdBigBtn" class="mini-reset" type="button">+0.25s All</button>
+                <button id="capFitSongBtn" class="mini-reset" type="button">Spread Evenly</button>
+                <button id="capCloseGapsBtn" class="mini-reset" type="button">Close Gaps</button>
+                <button id="capSnapBeatsBtn" class="mini-reset" type="button">Snap Beats</button>
+                <button id="capResyncTextBtn" class="mini-reset" type="button">Re-Split Lines</button>
+                <button id="capAutoAlignBtn" class="mini-reset" type="button" title="Best only for songs with no instrumental intro">Guess Vocals (Beta)</button>
+              </div>
+              <div id="capCueList" class="caps-cue-list cap-more-list"></div>
+            </div>
+          </details>
 
-        <div class="caps-settings-grid">
-          <label>Split Mode
-            <select id="capSplitSel">
-              <option value="line" selected>By Line (Song Lyrics)</option>
-              <option value="auto">Auto (.SRT / .LRC / Line)</option>
-              <option value="words">By Words (Voiceover)</option>
-            </select>
-          </label>
-          <label>Caption Style
-            <select id="capStyleSel">
-              <option value="Karaoke Lyrics" selected>Karaoke Lyrics</option>
-              <option value="Hormozi Highlight">Hormozi Highlight</option>
-              <option value="Highlighter Pill">Highlighter Pill</option>
-              <option value="Cinema Subtitle">Cinema Subtitle</option>
-              <option value="Neon Outline">Neon Outline</option>
-              <option value="Minimal Clean">Minimal Clean</option>
-            </select>
-          </label>
-          <label>Animation
-            <select id="capAnimSel">
-              <option value="Smooth Fade" selected>Smooth Fade</option>
-              <option value="Slide Up">Slide Up</option>
-              <option value="Pop Bounce">Pop Bounce</option>
-              <option value="Soft Zoom">Soft Zoom</option>
-              <option value="Karaoke Pulse">Karaoke Pulse</option>
-              <option value="None">None (Hard Cut)</option>
-            </select>
-          </label>
-          <label>Font Family
-            <select id="capFontSel">
-              <option value="">Auto / Brand Kit</option>
-              <option value="Nirmala UI">Nirmala UI (Indic/Assamese/Hindi)</option>
-              <option value="Noto Sans Bengali">Noto Sans Bengali (Assamese/Bangla)</option>
-              <option value="Noto Sans Devanagari">Noto Sans Devanagari (Hindi)</option>
-              <option value="Inter">Inter</option>
-              <option value="Montserrat">Montserrat</option>
-              <option value="Poppins">Poppins</option>
-              <option value="Georgia">Georgia</option>
-              <option value="Impact">Impact</option>
-              <option value="__custom__">Custom Font...</option>
-            </select>
-          </label>
-          <label id="capFontCustomWrap" class="hidden">Custom Font <input id="capFontCustom" type="text" placeholder="Font name..." /></label>
-          <label>Words / Cue <input id="capWordsNum" type="number" min="1" max="12" value="2" /></label>
-          <label>Default Sec/Line <input id="capSecNum" type="number" min="0.2" max="12.0" step="0.1" value="2.2" /></label>
-          <label>Fade / Anim (ms) <input id="capFadeMsNum" type="number" min="0" max="700" step="20" value="180" /></label>
-          <label>Global Shift (s) <input id="capOffsetNum" type="number" min="-30" max="30" step="0.05" value="0" /></label>
-          <label>Size % <input id="capScaleNum" type="number" min="40" max="220" step="5" value="100" /></label>
-          <label>Pos X % <input id="capPosXNum" type="number" min="10" max="90" value="50" /></label>
-          <label>Pos Y % <input id="capPosYNum" type="number" min="10" max="92" value="76" /></label>
-          <label>Stroke px <input id="capStrokeWNum" type="number" min="0" max="24" step="1" value="4" /></label>
-          <label>Bg Pill % <input id="capBgOpNum" type="number" min="0" max="100" step="5" value="0" /></label>
-          <label>Insert At
-            <select id="capInsertAtSel">
-              <option value="start" selected>0:00 (Song Start)</option>
-              <option value="playhead">Playhead (CTI)</option>
-            </select>
-          </label>
-          <label>Text Color <input id="capTextCol" type="color" value="#FFFFFF" /></label>
-          <label>Accent Color <input id="capAccCol" type="color" value="#FACC15" /></label>
-          <label>Stroke Color <input id="capStrokeCol" type="color" value="#09090B" /></label>
-          <label>Bg Pill Color <input id="capBgCol" type="color" value="#09090B" /></label>
-          <label class="s-toggle-row pt-16"><span>Drop Shadow</span><input id="capShadowChk" type="checkbox" checked /></label>
-          <label class="s-toggle-row pt-16"><span>UPPERCASE</span><input id="capUpperChk" type="checkbox" /></label>
-        </div>
-
-        <div class="caps-actions">
-          <button id="buildCaptionsBtn" class="btn primary" type="button">Build Synced Lyrics in EffectCraft</button>
-          <button id="capExportLrcBtn" class="btn secondary" type="button">Export .LRC</button>
-          <button id="capExportSrtBtn" class="btn secondary" type="button">Export .SRT</button>
-          <span id="capsStatusLbl" class="insp-desc"></span>
-        </div>
-      </section>
-
-      <aside class="caps-preview-pane caps-timeline-pane">
-        <div class="caps-pane-head">
-          <h3>Editable Cue Timeline (<span id="capCueCount">0</span>)</h3>
-          <div class="caps-mini-tools">
-            <button id="capShiftBackBigBtn" class="mini-reset" type="button" title="Shift all cues -0.25s">-0.25s</button>
-            <button id="capShiftBackBtn" class="mini-reset" type="button" title="Shift all cues -0.05s">-0.05s</button>
-            <button id="capShiftFwdBtn" class="mini-reset" type="button" title="Shift all cues +0.05s">+0.05s</button>
-            <button id="capShiftFwdBigBtn" class="mini-reset" type="button" title="Shift all cues +0.25s">+0.25s</button>
-            <button id="capFitSongBtn" class="mini-reset" type="button" title="Spread cues evenly across loaded song">Fit Song</button>
-            <button id="capCloseGapsBtn" class="mini-reset" type="button" title="Extend each end to the next line's start">Close Gaps</button>
-            <button id="capSnapBeatsBtn" class="mini-reset" type="button" title="Snap cue starts to beats detected in Beats &amp; Speed">Snap Beats</button>
-            <button id="capResyncTextBtn" class="mini-reset" type="button" title="Rebuild cue rows from the text box">Re-Split</button>
+          <div class="cap-wiz-footer">
+            <button id="capBackStep1Btn" class="btn secondary" type="button">&larr; Back</button>
+            <span id="capSyncNoticeLbl" class="insp-desc">Ignore intro music — tap only when singing starts.</span>
+            <button id="capGoStep3Btn" class="btn primary cap-big-btn" type="button">Next: Style &amp; Add &rarr;</button>
           </div>
         </div>
-        <div id="capCueList" class="caps-cue-list"></div>
-      </aside>
-    </main>
+      </div>
+
+      <!-- STEP 3: LOOK & ADD TO EFFECTCRAFT -->
+      <div id="capStep3" class="cap-step-pane hidden">
+        <div class="cap-step3-grid">
+          <div class="cap-wiz-card">
+            <h2>Pick a Look &amp; Add to Video</h2>
+            <p class="insp-desc">Just pick a style, font, and 2 colors. Watch the live preview on the right!</p>
+
+            <div id="capStyleCards" class="cap-style-cards">
+              <button class="cap-style-tile active" data-style="Karaoke Lyrics" type="button">Karaoke Glow</button>
+              <button class="cap-style-tile" data-style="Cinema Subtitle" type="button">Cinema Clean</button>
+              <button class="cap-style-tile" data-style="Hormozi Highlight" type="button">Bold Pop</button>
+              <button class="cap-style-tile" data-style="Highlighter Pill" type="button">Dark Box Pill</button>
+              <button class="cap-style-tile" data-style="Neon Outline" type="button">Neon Outline</button>
+              <button class="cap-style-tile" data-style="Minimal Clean" type="button">Minimal Soft</button>
+            </div>
+
+            <div class="caps-settings-grid cap-simple-grid">
+              <label>Font
+                <select id="capFontSel">
+                  <option value="Nirmala UI" selected>Nirmala UI (Assamese / Hindi / All)</option>
+                  <option value="Noto Sans Bengali">Noto Sans Bengali (Assamese/Bangla)</option>
+                  <option value="Noto Sans Devanagari">Noto Sans Devanagari (Hindi)</option>
+                  <option value="Inter">Inter (Clean English)</option>
+                  <option value="Montserrat">Montserrat (Bold English)</option>
+                  <option value="Poppins">Poppins</option>
+                  <option value="Georgia">Georgia (Classic)</option>
+                  <option value="Impact">Impact (Big)</option>
+                  <option value="">Auto / Brand Kit</option>
+                  <option value="__custom__">Custom Font...</option>
+                </select>
+              </label>
+              <label id="capFontCustomWrap" class="hidden">Custom Font <input id="capFontCustom" type="text" placeholder="Font name..." /></label>
+              <label>Text Color <input id="capTextCol" type="color" value="#FFFFFF" /></label>
+              <label>Highlight Color <input id="capAccCol" type="color" value="#FACC15" /></label>
+              <label>Size % <input id="capScaleNum" type="number" min="40" max="220" step="5" value="100" /></label>
+              <label>Height (Y %) <input id="capPosYNum" type="number" min="10" max="92" value="76" /></label>
+              <label>Insert At
+                <select id="capInsertAtSel">
+                  <option value="start" selected>0:00 (Song Start)</option>
+                  <option value="playhead">Playhead (CTI)</option>
+                </select>
+              </label>
+            </div>
+
+            <details class="guide-box cap-more-box">
+              <summary class="guide-summary">More Options (Animation, Outline, Box, Export)</summary>
+              <div class="cap-more-body">
+                <div class="caps-settings-grid">
+                  <label>Split Mode
+                    <select id="capSplitSel">
+                      <option value="line" selected>By Line (Lyrics)</option>
+                      <option value="auto">Auto (.SRT/.LRC)</option>
+                      <option value="words">By Words</option>
+                    </select>
+                  </label>
+                  <label>Style List
+                    <select id="capStyleSel">
+                      <option value="Karaoke Lyrics" selected>Karaoke Lyrics</option>
+                      <option value="Cinema Subtitle">Cinema Subtitle</option>
+                      <option value="Hormozi Highlight">Hormozi Highlight</option>
+                      <option value="Highlighter Pill">Highlighter Pill</option>
+                      <option value="Neon Outline">Neon Outline</option>
+                      <option value="Minimal Clean">Minimal Clean</option>
+                    </select>
+                  </label>
+                  <label>Animation
+                    <select id="capAnimSel">
+                      <option value="Smooth Fade" selected>Smooth Fade</option>
+                      <option value="Slide Up">Slide Up</option>
+                      <option value="Pop Bounce">Pop Bounce</option>
+                      <option value="Soft Zoom">Soft Zoom</option>
+                      <option value="Karaoke Pulse">Karaoke Pulse</option>
+                      <option value="None">None</option>
+                    </select>
+                  </label>
+                  <label>Fade (ms) <input id="capFadeMsNum" type="number" min="0" max="700" step="20" value="180" /></label>
+                  <label>Words/Cue <input id="capWordsNum" type="number" min="1" max="12" value="2" /></label>
+                  <label>Sec/Line <input id="capSecNum" type="number" min="0.2" max="12.0" step="0.1" value="2.2" /></label>
+                  <label>Shift All (s) <input id="capOffsetNum" type="number" min="-30" max="30" step="0.05" value="0" /></label>
+                  <label>Pos X % <input id="capPosXNum" type="number" min="10" max="90" value="50" /></label>
+                  <label>Outline px <input id="capStrokeWNum" type="number" min="0" max="24" step="1" value="4" /></label>
+                  <label>Box Pill % <input id="capBgOpNum" type="number" min="0" max="100" step="5" value="0" /></label>
+                  <label>Outline Color <input id="capStrokeCol" type="color" value="#09090B" /></label>
+                  <label>Box Color <input id="capBgCol" type="color" value="#09090B" /></label>
+                  <label class="s-toggle-row pt-16"><span>Shadow</span><input id="capShadowChk" type="checkbox" checked /></label>
+                  <label class="s-toggle-row pt-16"><span>UPPERCASE</span><input id="capUpperChk" type="checkbox" /></label>
+                </div>
+                <div class="caps-mini-tools mt-8">
+                  <button id="capExportLrcBtn" class="btn secondary" type="button">Save .LRC File</button>
+                  <button id="capExportSrtBtn" class="btn secondary" type="button">Save .SRT File</button>
+                </div>
+              </div>
+            </details>
+
+            <div class="cap-wiz-footer">
+              <button id="capBackStep2Btn" class="btn secondary" type="button">&larr; Back to Taps</button>
+              <button id="buildCaptionsBtn" class="btn primary cap-big-btn" type="button">Add Lyrics to EffectCraft</button>
+            </div>
+            <div id="capsStatusLbl" class="status-bar">Ready.</div>
+          </div>
+
+          <!-- LIVE 9:16 PHONE PREVIEW -->
+          <div class="cap-wiz-card cap-phone-col">
+            <span class="role-pill">Live Look Preview</span>
+            <canvas id="capPreviewCanvas" class="cap-preview-canvas" width="270" height="480"></canvas>
+            <span class="insp-desc">Updates live as you change style, font, color, size, or height!</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- MOGRTKIT SAVED TEMPLATE PACKS VIEW -->

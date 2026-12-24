@@ -1056,12 +1056,15 @@ try {
 `;
         if (body.target === "ae") {
           try {
-            const aeOut = runRawJsxInAfterEffects(jsx, "CaptionKit Lyrics");
+            const aeOut = await runRawJsxInAfterEffects(jsx, "CaptionKit Lyrics");
             return sendJson(res, 200, {
               ok: true,
               lyricsStudio: true,
+              confirmed: Boolean(aeOut.confirmed),
               count: cues.length,
-              message: `Sent ${cues.length} synced lyric layers to Adobe After Effects ${aeOut.version}!`
+              message: aeOut.confirmed
+                ? `${aeOut.message} (After Effects ${aeOut.version})`
+                : aeOut.message
             });
           } catch (err) {
             return sendJson(res, 400, { ok: false, error: err?.message || "Failed to send lyrics to After Effects." });
@@ -1157,7 +1160,7 @@ try {
         const { id, vars } = await readJsonBody(req);
         if (!id) return sendJson(res, 400, { ok: false, error: "Missing preset id." });
         try {
-          const out = runPresetInAfterEffects(String(id), vars || {});
+          const out = await runPresetInAfterEffects(String(id), vars || {});
           return sendJson(res, 200, out);
         } catch (err) {
           return sendJson(res, 400, { ok: false, error: err?.message || "Failed to send preset to After Effects." });

@@ -55,6 +55,7 @@ const state = {
   bezierTarget: "both",
   bezierClipboard: null,
   silenceState: { file: null, fileName: "", duration: 0, envelope: [], silences: [], trimmedSec: 0 },
+  lyricStudio: { cues: [], tapCursor: 0, tapHistory: [], audioUrl: "", songName: "", duration: 0, envelope: [], activeCueIdx: -1, manualEdited: false },
   gsFilledMedia: [],
   guideGroup: "all",
   guideQuery: "",
@@ -1542,12 +1543,21 @@ function renderSfxGrid() {
   }
 }
 
-// === CaptionKit Client Preview Parser ===
-function previewParseCues(raw, wordsPerCue, secPerCue) {
+// === CaptionKit Lyrics & Subtitle Client Parser (.SRT / .LRC / Line / Words) ===
+const LYRICS_STORAGE_KEY = "ec_lyrics_studio_v1";
+
+function parseLrcTsClient(ts) {
+  const m = String(ts || "").trim().match(/^(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?$/);
+  if (!m) return null;
+  const frac = m[3] ? Number(m[3].padEnd(3, "0").slice(0, 3)) / 1000 : 0;
+  return Number(m[1]) * 60 + Number(m[2]) + frac;
+}
+
+function previewParseCues(raw, wordsPerCue, secPerCue, splitMode = "auto") {
   const clean = String(raw || "").replace(/\r\n/g, "\n").trim();
   if (!clean) return [];
   const blocks = clean.split(/\n{2,}/);
-  const cues = [];
+  const srtCues = [];
   const tsToSec = (ts) => {
     const m = String(ts || "").trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
     return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, "0").slice(0, 3)) / 1000 : null;
@@ -1559,37 +1569,293 @@ function previewParseCues(raw, wordsPerCue, secPerCue) {
       const [a, b] = lines[arrow].split("-->");
       const st = tsToSec(a), en = tsToSec(b);
       const txt = lines.slice(arrow + 1).join(" ").trim();
-      if (st !== null && en !== null && txt) cues.push({ start: st, end: en, text: txt });
+      if (st !== null && en !== null && txt) srtCues.push({ start: st, end: Math.max(st + 0.14, en), text: txt });
     }
   }
-  if (cues.length > 0) {
-    const t0 = cues[0].start;
-    return cues.map((c) => ({ start: Math.max(0, c.start - t0), end: Math.max(0.12, c.end - t0), text: c.text }));
+  if (srtCues.length > 0) {
+    return srtCues.map((c) => ({ start: Number(c.start.toFixed(2)), end: Number(c.end.toFixed(2)), text: c.text }));
+  }
+
+  const lrcRows = [];
+  for (const rawLine of clean.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const matches = [...line.matchAll(/\[(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)\]/g)];
+    if (matches.length === 0) continue;
+    const textPart = line.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim();
+    if (!textPart) continue;
+    for (const tm of matches) {
+      const sec = parseLrcTsClient(tm[1]);
+      if (sec !== null) lrcRows.push({ start: sec, text: textPart });
+    }
+  }
+  if (lrcRows.length > 0) {
+    lrcRows.sort((a, b) => a.start - b.start);
+    const defDur = Math.max(0.4, Number(secPerCue) || 2.2);
+    return lrcRows.map((row, idx) => {
+      const en = idx + 1 < lrcRows.length ? Math.max(row.start + 0.25, lrcRows[idx + 1].start) : row.start + defDur;
+      return { start: Number(row.start.toFixed(2)), end: Number(en.toFixed(2)), text: row.text };
+    });
+  }
+
+  const lines = clean.split(/[\n|]+/).map((s) => s.trim()).filter(Boolean);
+  const useLines = splitMode === "line" || (splitMode === "auto" && lines.length > 1);
+  const dur = Math.max(0.2, Number(secPerCue) || (useLines ? 2.2 : 0.45));
+  const cues = [];
+  if (useLines) {
+    let t = 0;
+    for (const ln of lines) {
+      cues.push({ start: Number(t.toFixed(2)), end: Number((t + dur).toFixed(2)), text: ln });
+      t += dur;
+    }
+    return cues;
   }
   const words = clean.split(/[\s|]+/).filter(Boolean);
   let t = 0;
-  for (let i = 0; i < words.length; i += wordsPerCue) {
-    cues.push({ start: t, end: t + secPerCue, text: words.slice(i, i + wordsPerCue).join(" ") });
-    t += secPerCue;
+  for (let i = 0; i < words.length; i += Math.max(1, wordsPerCue)) {
+    cues.push({ start: Number(t.toFixed(2)), end: Number((t + dur).toFixed(2)), text: words.slice(i, i + Math.max(1, wordsPerCue)).join(" ") });
+    t += dur;
   }
   return cues;
 }
 
-function renderCaptionCuePreview() {
-  const cues = previewParseCues(
-    el.capScriptInput.value,
-    Math.max(1, Number(el.capWordsNum.value) || 2),
-    Math.max(0.15, Number(el.capSecNum.value) || 0.42)
-  );
+function fmtLyricClock(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const mm = Math.floor(s / 60);
+  const ss = Math.floor(s % 60);
+  const cs = Math.floor((s - Math.floor(s)) * 100);
+  return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+}
+
+function fmtSrtClock(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = Math.floor(s % 60);
+  const ms = Math.floor((s - Math.floor(s)) * 1000);
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+}
+
+function saveLyricsDraft() {
+  try {
+    localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify({
+      text: el.capScriptInput?.value || "",
+      cues: state.lyricStudio.cues,
+      manualEdited: state.lyricStudio.manualEdited
+    }));
+  } catch {}
+}
+
+function downloadTextFile(filename, content) {
+  if (typeof Blob !== "function" || typeof URL?.createObjectURL !== "function") return;
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click?.();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function drawLyricsWaveform() {
+  const cvs = document.getElementById("capWaveCanvas");
+  if (!cvs) return;
+  const g = cvs.getContext("2d");
+  const w = cvs.width, h = cvs.height;
+  g.fillStyle = "#060911";
+  g.fillRect(0, 0, w, h);
+
+  const audio = document.getElementById("capAudioEl");
+  const cues = state.lyricStudio.cues || [];
+  const cueMax = cues.reduce((mx, c) => Math.max(mx, c.end || 0), 10);
+  const dur = Math.max(state.lyricStudio.duration || 0, audio?.duration || 0, cueMax, 1);
+
+  // Shaded lyric regions on timeline
+  cues.forEach((c, idx) => {
+    const x0 = Math.max(0, (c.start / dur) * w);
+    const x1 = Math.min(w, (c.end / dur) * w);
+    g.fillStyle = idx === state.lyricStudio.activeCueIdx
+      ? "rgba(250, 204, 21, 0.34)"
+      : (idx % 2 === 0 ? "rgba(56, 189, 248, 0.16)" : "rgba(52, 211, 153, 0.16)");
+    g.fillRect(x0, 0, Math.max(2, x1 - x0), h);
+    g.fillStyle = idx === state.lyricStudio.activeCueIdx ? "#facc15" : "#38bdf8";
+    g.fillRect(x0, 0, 1.5, h);
+  });
+
+  const env = state.lyricStudio.envelope || [];
+  if (env.length > 0) {
+    const mid = h / 2;
+    g.fillStyle = "rgba(226, 232, 240, 0.78)";
+    for (let i = 0; i < env.length; i++) {
+      const x = (i / env.length) * w;
+      const amp = Math.min(1, env[i] * 2.1) * (h * 0.42);
+      g.fillRect(x, mid - amp, Math.max(1, w / env.length), Math.max(1, amp * 2));
+    }
+  } else {
+    g.fillStyle = "#64748b";
+    g.font = "11px sans-serif";
+    g.fillText("Load your song (MP3/WAV) to see waveform & click anywhere to seek.", 14, h / 2 + 4);
+  }
+
+  const curT = audio?.currentTime || 0;
+  const px = Math.max(0, Math.min(w, (curT / dur) * w));
+  g.fillStyle = "#f43f5e";
+  g.fillRect(px - 1, 0, 2.5, h);
+}
+
+function renderCaptionCueList() {
+  const cues = state.lyricStudio.cues;
   el.capCueCount.textContent = String(cues.length);
   el.capCueList.innerHTML = "";
-  const up = el.capUpperChk.checked;
-  for (const cue of cues.slice(0, 80)) {
-    const row = document.createElement("div");
-    row.className = "cap-cue-row";
-    row.innerHTML = `<span class="cap-time">+${cue.start.toFixed(2)}s → +${cue.end.toFixed(2)}s</span><span class="cap-txt">${up ? cue.text.toUpperCase() : cue.text}</span>`;
-    el.capCueList.appendChild(row);
+  const up = Boolean(el.capUpperChk?.checked);
+  const audio = document.getElementById("capAudioEl");
+
+  cues.forEach((cue, idx) => {
+    const card = document.createElement("div");
+    card.className = "cap-cue-card";
+    if (idx === state.lyricStudio.activeCueIdx) card.classList.add("active-cue");
+    if (idx === state.lyricStudio.tapCursor && document.getElementById("capTapModeChk")?.checked) card.classList.add("next-tap");
+
+    const top = document.createElement("div");
+    top.className = "cap-cue-top";
+
+    const num = document.createElement("span");
+    num.className = "cap-cue-idx";
+    num.textContent = `#${idx + 1}`;
+    top.appendChild(num);
+
+    const playCueBtn = document.createElement("button");
+    playCueBtn.type = "button";
+    playCueBtn.className = "cap-mini-btn";
+    playCueBtn.textContent = "Play";
+    playCueBtn.title = "Jump song to this lyric's start";
+    playCueBtn.onclick = () => {
+      if (audio && state.lyricStudio.audioUrl) {
+        audio.currentTime = Math.max(0, cue.start);
+        audio.play?.().catch(() => {});
+        const pBtn = document.getElementById("capPlayBtn");
+        if (pBtn) pBtn.textContent = "Pause";
+      }
+      state.lyricStudio.tapCursor = idx;
+      renderCaptionCueList();
+    };
+    top.appendChild(playCueBtn);
+
+    const stInp = document.createElement("input");
+    stInp.type = "number"; stInp.step = "0.05"; stInp.min = "0"; stInp.className = "cap-t-inp";
+    stInp.value = cue.start.toFixed(2); stInp.title = "Start time (seconds)";
+    stInp.onchange = () => {
+      cue.start = Math.max(0, Number(stInp.value) || 0);
+      if (cue.end < cue.start + 0.14) cue.end = Number((cue.start + 0.14).toFixed(2));
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(stInp);
+
+    const setInBtn = document.createElement("button");
+    setInBtn.type = "button"; setInBtn.className = "cap-mini-btn"; setInBtn.textContent = "In";
+    setInBtn.title = "Set Start = current song time";
+    setInBtn.onclick = () => {
+      const now = Number((audio?.currentTime || 0).toFixed(2));
+      cue.start = now;
+      if (cue.end < cue.start + 0.14) cue.end = Number((cue.start + 1.5).toFixed(2));
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(setInBtn);
+
+    const enInp = document.createElement("input");
+    enInp.type = "number"; enInp.step = "0.05"; enInp.min = "0.14"; enInp.className = "cap-t-inp";
+    enInp.value = cue.end.toFixed(2); enInp.title = "End time (seconds)";
+    enInp.onchange = () => {
+      cue.end = Math.max(cue.start + 0.14, Number(enInp.value) || (cue.start + 0.5));
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(enInp);
+
+    const setOutBtn = document.createElement("button");
+    setOutBtn.type = "button"; setOutBtn.className = "cap-mini-btn"; setOutBtn.textContent = "Out";
+    setOutBtn.title = "Set End = current song time";
+    setOutBtn.onclick = () => {
+      const now = Number((audio?.currentTime || 0).toFixed(2));
+      cue.end = Math.max(cue.start + 0.14, now);
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(setOutBtn);
+
+    const nudBack = document.createElement("button");
+    nudBack.type = "button"; nudBack.className = "cap-mini-btn"; nudBack.textContent = "-.1";
+    nudBack.onclick = () => {
+      cue.start = Math.max(0, Number((cue.start - 0.1).toFixed(2)));
+      cue.end = Math.max(cue.start + 0.14, Number((cue.end - 0.1).toFixed(2)));
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(nudBack);
+
+    const nudFwd = document.createElement("button");
+    nudFwd.type = "button"; nudFwd.className = "cap-mini-btn"; nudFwd.textContent = "+.1";
+    nudFwd.onclick = () => {
+      cue.start = Number((cue.start + 0.1).toFixed(2));
+      cue.end = Number((cue.end + 0.1).toFixed(2));
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(nudFwd);
+
+    const addAfter = document.createElement("button");
+    addAfter.type = "button"; addAfter.className = "cap-mini-btn"; addAfter.textContent = "+";
+    addAfter.title = "Insert a new lyric line after this one";
+    addAfter.onclick = () => {
+      cues.splice(idx + 1, 0, { start: cue.end, end: Number((cue.end + 1.8).toFixed(2)), text: "New lyric line" });
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(addAfter);
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "cap-mini-btn danger"; delBtn.textContent = "x";
+    delBtn.title = "Delete this cue";
+    delBtn.onclick = () => {
+      cues.splice(idx, 1);
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft(); drawLyricsWaveform(); renderCaptionCueList();
+    };
+    top.appendChild(delBtn);
+
+    const txtInp = document.createElement("input");
+    txtInp.type = "text";
+    txtInp.className = "cap-txt-inp";
+    txtInp.value = up ? cue.text.toUpperCase() : cue.text;
+    txtInp.onchange = () => {
+      cue.text = txtInp.value;
+      state.lyricStudio.manualEdited = true;
+      saveLyricsDraft();
+    };
+
+    card.appendChild(top);
+    card.appendChild(txtInp);
+    el.capCueList.appendChild(card);
+  });
+  drawLyricsWaveform();
+}
+
+function renderCaptionCuePreview(forceResplit = false) {
+  if (forceResplit || !state.lyricStudio.manualEdited || state.lyricStudio.cues.length === 0) {
+    const splitMode = document.getElementById("capSplitSel")?.value || "line";
+    state.lyricStudio.cues = previewParseCues(
+      el.capScriptInput.value,
+      Math.max(1, Number(el.capWordsNum.value) || 2),
+      Math.max(0.18, Number(el.capSecNum.value) || 2.2),
+      splitMode
+    );
+    state.lyricStudio.tapCursor = 0;
+    state.lyricStudio.tapHistory = [];
+    if (forceResplit) state.lyricStudio.manualEdited = false;
   }
+  saveLyricsDraft();
+  renderCaptionCueList();
 }
 
 // === MOGRTKit Personal Template Packs ===
@@ -2099,51 +2365,306 @@ el.addSfxFolderBtn.onclick = async () => {
   renderSfxGrid();
 };
 
-el.capScriptInput.value = "Most editors waste hours keyframing captions.|With EffectCraft CaptionKit|every phrase pops right on beat.";
+el.capScriptInput.value = "Most editors waste hours keyframing captions.\nWith EffectCraft Lyrics Studio\nevery line lands right on the tune.";
+try {
+  const savedLy = JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY) || "null");
+  if (savedLy && savedLy.text) {
+    el.capScriptInput.value = savedLy.text;
+    if (Array.isArray(savedLy.cues) && savedLy.cues.length > 0) {
+      state.lyricStudio.cues = savedLy.cues;
+      state.lyricStudio.manualEdited = Boolean(savedLy.manualEdited);
+    }
+  }
+} catch {}
+const loadLyricsBtn = document.getElementById("capLoadLyricsBtn");
+if (loadLyricsBtn) {
+  loadLyricsBtn.onclick = () => {
+    el.capScriptInput.value = "Beneath the midnight neon glow\nWe chase the echo of the beat\nEvery frame falls right in time\nHold the rhythm till it fades";
+    const sp = document.getElementById("capSplitSel");
+    if (sp) sp.value = "line";
+    renderCaptionCuePreview(true);
+  };
+}
 el.capLoadSampleBtn.onclick = () => {
   el.capScriptInput.value = "Stop editing manually for hours.|Build pro motion graphics|in one single click today.";
-  renderCaptionCuePreview();
+  renderCaptionCuePreview(true);
 };
 el.capLoadSrtSampleBtn.onclick = () => {
-  el.capScriptInput.value = "1\n00:00:00,000 --> 00:00:00,650\nMOST EDITORS\n\n2\n00:00:00,650 --> 00:00:01,350\nDO THIS WRONG\n\n3\n00:00:01,350 --> 00:00:02,100\nHERE IS WHY";
-  renderCaptionCuePreview();
+  el.capScriptInput.value = "1\n00:00:00,000 --> 00:00:01,500\nFirst lyric line\n\n2\n00:00:01,500 --> 00:00:03,200\nSecond lyric line\n\n3\n00:00:03,200 --> 00:00:05,000\nThird lyric line";
+  renderCaptionCuePreview(true);
 };
 el.capSrtFile.onchange = async (e) => {
   const f = e.target.files?.[0];
   if (!f) return;
   el.capScriptInput.value = await f.text();
-  renderCaptionCuePreview();
+  renderCaptionCuePreview(true);
 };
-[el.capScriptInput, el.capWordsNum, el.capSecNum, el.capUpperChk].forEach((x) => {
-  x.addEventListener("input", renderCaptionCuePreview);
+[el.capScriptInput, el.capWordsNum, el.capSecNum, document.getElementById("capSplitSel")].filter(Boolean).forEach((x) => {
+  x.addEventListener("input", () => renderCaptionCuePreview(true));
 });
+el.capUpperChk.addEventListener("input", () => renderCaptionCueList());
+
+function wireLyricsTimingStudio() {
+  const audio = document.getElementById("capAudioEl");
+  const songInp = document.getElementById("capSongFile");
+  const songLbl = document.getElementById("capSongNameLbl");
+  const playBtn = document.getElementById("capPlayBtn");
+  const backBtn = document.getElementById("capBackBtn");
+  const fwdBtn = document.getElementById("capFwdBtn");
+  const spdSel = document.getElementById("capSpeedSel");
+  const clockLbl = document.getElementById("capClockLbl");
+  const waveCvs = document.getElementById("capWaveCanvas");
+  const liveLy = document.getElementById("capLiveLyric");
+  const tapChk = document.getElementById("capTapModeChk");
+  const tapStartBtn = document.getElementById("capTapStartBtn");
+  const tapEndBtn = document.getElementById("capTapEndBtn");
+  const tapUndoBtn = document.getElementById("capTapUndoBtn");
+  const tapResetBtn = document.getElementById("capTapResetBtn");
+  const fontSel = document.getElementById("capFontSel");
+  const fontCustWrap = document.getElementById("capFontCustomWrap");
+  if (!playBtn || playBtn.dataset.wired) return;
+  playBtn.dataset.wired = "1";
+
+  if (fontSel && fontCustWrap) {
+    fontSel.onchange = () => fontCustWrap.classList.toggle("hidden", fontSel.value !== "__custom__");
+  }
+
+  const doTapStart = () => {
+    const cues = state.lyricStudio.cues;
+    if (!cues.length) return;
+    const idx = Math.min(cues.length - 1, Math.max(0, state.lyricStudio.tapCursor));
+    const now = Number((audio?.currentTime || 0).toFixed(2));
+    state.lyricStudio.tapHistory.push(JSON.stringify({ cues, cursor: state.lyricStudio.tapCursor }));
+    cues[idx].start = now;
+    if (cues[idx].end < now + 0.25) cues[idx].end = Number((now + 2.0).toFixed(2));
+    if (idx > 0 && cues[idx - 1].start < now) {
+      cues[idx - 1].end = Number(Math.max(cues[idx - 1].start + 0.14, now - 0.02).toFixed(2));
+    }
+    state.lyricStudio.manualEdited = true;
+    state.lyricStudio.tapCursor = Math.min(cues.length - 1, idx + 1);
+    el.capsStatusLbl.textContent = `Synced #${idx + 1} at ${fmtLyricClock(now)} -> Next: #${state.lyricStudio.tapCursor + 1}`;
+    saveLyricsDraft();
+    renderCaptionCueList();
+  };
+
+  const doTapEnd = () => {
+    const cues = state.lyricStudio.cues;
+    if (!cues.length) return;
+    const idx = Math.max(0, Math.min(cues.length - 1, state.lyricStudio.tapCursor - 1));
+    const now = Number((audio?.currentTime || 0).toFixed(2));
+    state.lyricStudio.tapHistory.push(JSON.stringify({ cues, cursor: state.lyricStudio.tapCursor }));
+    cues[idx].end = Math.max(cues[idx].start + 0.14, now);
+    state.lyricStudio.manualEdited = true;
+    el.capsStatusLbl.textContent = `Set End of #${idx + 1} at ${fmtLyricClock(now)}`;
+    saveLyricsDraft();
+    renderCaptionCueList();
+  };
+
+  if (songInp && audio) {
+    songInp.onchange = async () => {
+      const f = songInp.files?.[0];
+      if (!f) return;
+      if (state.lyricStudio.audioUrl) try { URL.revokeObjectURL(state.lyricStudio.audioUrl); } catch {}
+      const url = URL.createObjectURL(f);
+      state.lyricStudio.audioUrl = url;
+      state.lyricStudio.songName = f.name;
+      audio.src = url;
+      if (songLbl) songLbl.textContent = f.name;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+        state.lyricStudio.duration = buf.duration;
+        const data = buf.getChannelData(0);
+        const bars = 260;
+        const step = Math.max(1, Math.floor(data.length / bars));
+        const env = [];
+        for (let b = 0; b < bars; b++) {
+          let sum = 0;
+          const off = b * step;
+          for (let i = 0; i < step; i += 4) { const v = data[off + i] || 0; sum += v * v; }
+          env.push(Math.sqrt(sum / Math.max(1, step / 4)));
+        }
+        state.lyricStudio.envelope = env;
+        ctx.close?.().catch(() => {});
+        drawLyricsWaveform();
+      } catch {
+        drawLyricsWaveform();
+      }
+    };
+  }
+
+  playBtn.onclick = () => {
+    if (!audio || !state.lyricStudio.audioUrl) { el.capsStatusLbl.textContent = "Pick a song (MP3/WAV) first."; return; }
+    if (audio.paused) {
+      audio.play?.().catch(() => {});
+      playBtn.textContent = "Pause";
+    } else {
+      audio.pause?.();
+      playBtn.textContent = "Play";
+    }
+  };
+  if (backBtn && audio) backBtn.onclick = () => { audio.currentTime = Math.max(0, (audio.currentTime || 0) - 2); drawLyricsWaveform(); };
+  if (fwdBtn && audio) fwdBtn.onclick = () => { audio.currentTime = Math.min(state.lyricStudio.duration || audio.duration || 999, (audio.currentTime || 0) + 2); drawLyricsWaveform(); };
+  if (spdSel && audio) spdSel.onchange = () => { audio.playbackRate = Number(spdSel.value) || 1; };
+  if (waveCvs && audio) {
+    waveCvs.addEventListener("click", (ev) => {
+      const rect = waveCvs.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      const dur = state.lyricStudio.duration || audio.duration || 10;
+      audio.currentTime = frac * dur;
+      drawLyricsWaveform();
+    });
+  }
+
+  if (tapStartBtn) tapStartBtn.onclick = doTapStart;
+  if (tapEndBtn) tapEndBtn.onclick = doTapEnd;
+  if (tapUndoBtn) {
+    tapUndoBtn.onclick = () => {
+      const snap = state.lyricStudio.tapHistory.pop();
+      if (!snap) return;
+      const parsed = JSON.parse(snap);
+      state.lyricStudio.cues = parsed.cues;
+      state.lyricStudio.tapCursor = parsed.cursor;
+      saveLyricsDraft();
+      renderCaptionCueList();
+    };
+  }
+  if (tapResetBtn) {
+    tapResetBtn.onclick = () => {
+      state.lyricStudio.tapCursor = 0;
+      state.lyricStudio.tapHistory = [];
+      renderCaptionCuePreview(true);
+    };
+  }
+  if (tapChk) tapChk.onchange = () => renderCaptionCueList();
+
+  window.addEventListener("keydown", (ev) => {
+    if (state.view !== "caps" || !tapChk?.checked) return;
+    const tag = (ev.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (ev.code === "Space" || ev.key === " ") { ev.preventDefault(); doTapStart(); }
+    else if (ev.key === "e" || ev.key === "E") { ev.preventDefault(); doTapEnd(); }
+    else if (ev.key === "ArrowLeft" && audio) { ev.preventDefault(); audio.currentTime = Math.max(0, (audio.currentTime || 0) - 2); }
+  });
+
+  const shiftAll = (delta) => {
+    for (const c of state.lyricStudio.cues) {
+      c.start = Math.max(0, Number((c.start + delta).toFixed(2)));
+      c.end = Math.max(c.start + 0.14, Number((c.end + delta).toFixed(2)));
+    }
+    state.lyricStudio.manualEdited = true;
+    saveLyricsDraft();
+    renderCaptionCueList();
+  };
+  document.getElementById("capShiftBackBigBtn")?.addEventListener("click", () => shiftAll(-0.25));
+  document.getElementById("capShiftBackBtn")?.addEventListener("click", () => shiftAll(-0.05));
+  document.getElementById("capShiftFwdBtn")?.addEventListener("click", () => shiftAll(0.05));
+  document.getElementById("capShiftFwdBigBtn")?.addEventListener("click", () => shiftAll(0.25));
+  document.getElementById("capFitSongBtn")?.addEventListener("click", () => {
+    const cues = state.lyricStudio.cues;
+    const dur = Math.max(2, state.lyricStudio.duration || audio?.duration || cues.length * 2.2);
+    if (!cues.length) return;
+    const step = dur / cues.length;
+    cues.forEach((c, i) => { c.start = Number((i * step).toFixed(2)); c.end = Number(((i + 1) * step).toFixed(2)); });
+    state.lyricStudio.manualEdited = true;
+    saveLyricsDraft(); renderCaptionCueList();
+  });
+  document.getElementById("capCloseGapsBtn")?.addEventListener("click", () => {
+    const cues = state.lyricStudio.cues;
+    for (let i = 0; i < cues.length - 1; i++) {
+      if (cues[i + 1].start > cues[i].start + 0.14) cues[i].end = cues[i + 1].start;
+    }
+    state.lyricStudio.manualEdited = true;
+    saveLyricsDraft(); renderCaptionCueList();
+  });
+  document.getElementById("capSnapBeatsBtn")?.addEventListener("click", () => {
+    const beats = state.beatState?.beats || [];
+    if (!beats.length) { el.capsStatusLbl.textContent = "Detect beats in 'Beats & Speed' first."; return; }
+    for (const c of state.lyricStudio.cues) {
+      let best = c.start, bestD = 999;
+      for (const bt of beats) { const d = Math.abs(bt - c.start); if (d < bestD) { bestD = d; best = bt; } }
+      const dur = Math.max(0.18, c.end - c.start);
+      c.start = Number(best.toFixed(2));
+      c.end = Number((best + dur).toFixed(2));
+    }
+    state.lyricStudio.manualEdited = true;
+    saveLyricsDraft(); renderCaptionCueList();
+    el.capsStatusLbl.textContent = "Snapped lyric starts to closest detected song beats!";
+  });
+  document.getElementById("capResyncTextBtn")?.addEventListener("click", () => renderCaptionCuePreview(true));
+  document.getElementById("capExportLrcBtn")?.addEventListener("click", () => {
+    const lrc = state.lyricStudio.cues.map((c) => {
+      const mm = String(Math.floor(c.start / 60)).padStart(2, "0");
+      const ss = (c.start % 60).toFixed(2).padStart(5, "0");
+      return `[${mm}:${ss}] ${c.text}`;
+    }).join("\n");
+    downloadTextFile("lyrics_synced.lrc", lrc);
+  });
+  document.getElementById("capExportSrtBtn")?.addEventListener("click", () => {
+    const srt = state.lyricStudio.cues.map((c, i) => `${i + 1}\n${fmtSrtClock(c.start)} --> ${fmtSrtClock(c.end)}\n${c.text}`).join("\n\n");
+    downloadTextFile("lyrics_synced.srt", srt);
+  });
+
+  const tick = () => {
+    if (state.view === "caps" && audio) {
+      const t = audio.currentTime || 0;
+      const d = state.lyricStudio.duration || audio.duration || 0;
+      if (clockLbl) clockLbl.textContent = `${fmtLyricClock(t)} / ${fmtLyricClock(d)}`;
+      const cues = state.lyricStudio.cues;
+      const activeIdx = cues.findIndex((c) => t >= c.start && t <= c.end);
+      if (activeIdx !== state.lyricStudio.activeCueIdx) {
+        state.lyricStudio.activeCueIdx = activeIdx;
+        if (liveLy) liveLy.textContent = activeIdx >= 0 ? cues[activeIdx].text : "—";
+        renderCaptionCueList();
+      } else {
+        drawLyricsWaveform();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  drawLyricsWaveform();
+}
+
 el.buildCaptionsBtn.onclick = async () => {
   if (!state.connected) return alert("Connect EffectCraft first via launch-visual-browser.bat.");
   await runWithActionLock("captions", async () => {
-    el.capsStatusLbl.textContent = "Spawning timed captions...";
+    el.capsStatusLbl.textContent = "Spawning synced lyrics...";
     const bk = state.brandKit;
-    const textColUse = bk.enabled ? bk.primaryColor : el.capTextCol.value;
-    const accColUse = bk.enabled ? bk.accentColor : el.capAccCol.value;
-    const fontFamily = bk.enabled && bk.font ? bk.font : "";
+    const fontSelVal = document.getElementById("capFontSel")?.value || "";
+    const fontCustomVal = document.getElementById("capFontCustom")?.value?.trim() || "";
+    const fontFamily = fontSelVal === "__custom__" ? fontCustomVal : (fontSelVal || (bk.enabled && bk.font ? bk.font : ""));
     const r = await fetch("/api/captions/build", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: el.capScriptInput.value,
+        cues: state.lyricStudio.cues,
+        splitMode: document.getElementById("capSplitSel")?.value || "line",
         wordsPerCue: Number(el.capWordsNum.value) || 2,
-        secPerCue: Number(el.capSecNum.value) || 0.42,
+        secPerCue: Number(el.capSecNum.value) || 2.2,
+        offsetSec: Number(document.getElementById("capOffsetNum")?.value) || 0,
         stylePreset: el.capStyleSel.value,
-        fontScale: Number(el.capScaleNum.value) || 105,
-        posY: Number(el.capPosYNum.value) || 56,
-        textColor: textColUse,
-        accentColor: accColUse,
+        animStyle: document.getElementById("capAnimSel")?.value || "Smooth Fade",
+        fadeMs: Number(document.getElementById("capFadeMsNum")?.value) || 180,
+        fontScale: Number(el.capScaleNum.value) || 100,
+        posX: Number(document.getElementById("capPosXNum")?.value) || 50,
+        posY: Number(el.capPosYNum.value) || 76,
+        strokeWidth: Number(document.getElementById("capStrokeWNum")?.value ?? 4),
+        strokeColor: document.getElementById("capStrokeCol")?.value || "#09090B",
+        bgOpacity: Number(document.getElementById("capBgOpNum")?.value) || 0,
+        bgColor: document.getElementById("capBgCol")?.value || "#09090B",
+        dropShadow: document.getElementById("capShadowChk")?.checked !== false,
+        insertAt: document.getElementById("capInsertAtSel")?.value || "start",
+        textColor: el.capTextCol.value,
+        accentColor: el.capAccCol.value,
         fontFamily,
         uppercase: el.capUpperChk.checked
       })
     });
     const d = await r.json();
-    el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} captions!`) : (d.error || "Failed.");
-    if (d.ok) setStatus(d.message || `Created ${d.count} CaptionKit layers.`);
+    el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} lyric layers!`) : (d.error || "Failed.");
+    if (d.ok) setStatus(d.message || `Created ${d.count} synced lyric layers.`);
   });
 };
 el.clearPinnedBtn.onclick = () => {
@@ -4070,6 +4591,7 @@ async function init() {
   wireGridStudio();
   wireSilenceRemover();
   wireQuickBgRemover();
+  wireLyricsTimingStudio();
   syncInspectorModeVisibility();
   renderTabs();
   const [catData, localData, sfxMapData, recipesData, sfxLib, modData, shadersData, lutsData] = await Promise.all([

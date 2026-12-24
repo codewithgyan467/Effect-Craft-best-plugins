@@ -354,11 +354,20 @@ function parseSrtTimestampSec(ts) {
   return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, "0").slice(0, 3)) / 1000;
 }
 
-function parseCaptionsInput(rawText, wordsPerCue = 2, secPerCue = 0.45) {
+function parseLrcTimestampSec(ts) {
+  const m = String(ts || "").trim().match(/^(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?$/);
+  if (!m) return null;
+  const frac = m[3] ? Number(m[3].padEnd(3, "0").slice(0, 3)) / 1000 : 0;
+  return Number(m[1]) * 60 + Number(m[2]) + frac;
+}
+
+function parseCaptionsInput(rawText, wordsPerCue = 2, secPerCue = 0.45, splitMode = "auto", preserveAbsolute = false) {
   const clean = String(rawText || "").replace(/\r\n/g, "\n").trim();
   if (!clean) return [];
+
+  // 1. SRT subtitles
   const srtBlocks = clean.split(/\n{2,}/);
-  const cues = [];
+  const srtCues = [];
   for (const blk of srtBlocks) {
     const lines = blk.split("\n").map((s) => s.trim()).filter(Boolean);
     const arrowIdx = lines.findIndex((l) => l.includes("-->"));
@@ -368,26 +377,64 @@ function parseCaptionsInput(rawText, wordsPerCue = 2, secPerCue = 0.45) {
       const en = parseSrtTimestampSec(parts[1]);
       const body = lines.slice(arrowIdx + 1).join(" ").trim();
       if (st !== null && en !== null && body) {
-        cues.push({ start: Math.max(0, st), end: Math.max(st + 0.12, en), text: body });
+        srtCues.push({ start: Math.max(0, st), end: Math.max(st + 0.12, en), text: body });
       }
     }
   }
-  if (cues.length > 0) {
-    const tBase = cues[0].start;
-    return cues.map((c) => ({
-      start: Math.max(0, c.start - tBase),
-      end: Math.max(0.15, c.end - tBase),
+  if (srtCues.length > 0) {
+    const tBase = preserveAbsolute ? 0 : srtCues[0].start;
+    return srtCues.map((c) => ({
+      start: Math.max(0, Number((c.start - tBase).toFixed(3))),
+      end: Math.max(0.15, Number((c.end - tBase).toFixed(3))),
       text: c.text
     }));
   }
 
-  const wpn = Math.max(1, Math.min(8, Number(wordsPerCue) || 2));
-  const dur = Math.max(0.18, Math.min(3.5, Number(secPerCue) || 0.45));
+  // 2. LRC synced song lyrics ([mm:ss.xx] line)
+  const lrcRows = [];
+  for (const rawLine of clean.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const tagMatches = [...line.matchAll(/\[(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)\]/g)];
+    if (tagMatches.length === 0) continue;
+    const textPart = line.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim();
+    if (!textPart) continue;
+    for (const tm of tagMatches) {
+      const sec = parseLrcTimestampSec(tm[1]);
+      if (sec !== null) lrcRows.push({ start: sec, text: textPart });
+    }
+  }
+  if (lrcRows.length > 0) {
+    lrcRows.sort((a, b) => a.start - b.start);
+    const tBase = preserveAbsolute ? 0 : lrcRows[0].start;
+    const defDur = Math.max(0.5, Math.min(8.0, Number(secPerCue) || 2.0));
+    return lrcRows.map((row, idx) => {
+      const start = Math.max(0, Number((row.start - tBase).toFixed(3)));
+      const nxt = idx + 1 < lrcRows.length ? Math.max(start + 0.25, Number((lrcRows[idx + 1].start - tBase).toFixed(3))) : start + defDur;
+      return { start, end: nxt, text: row.text };
+    });
+  }
+
+  // 3. Plain lyrics line-by-line vs flat word-chunking
+  const lines = clean.split(/[\n|]+/).map((s) => s.trim()).filter(Boolean);
+  const useLines = splitMode === "line" || (splitMode === "auto" && lines.length > 1);
+  const dur = Math.max(0.18, Math.min(12.0, Number(secPerCue) || (useLines ? 2.2 : 0.45)));
+  const cues = [];
+  if (useLines) {
+    let cursor = 0;
+    for (const ln of lines) {
+      cues.push({ start: Number(cursor.toFixed(3)), end: Number((cursor + dur).toFixed(3)), text: ln });
+      cursor += dur;
+    }
+    return cues;
+  }
+
+  const wpn = Math.max(1, Math.min(12, Number(wordsPerCue) || 2));
   const words = clean.split(/[\s|]+/).filter(Boolean);
   let cursor = 0;
   for (let i = 0; i < words.length; i += wpn) {
     const phrase = words.slice(i, i + wpn).join(" ");
-    cues.push({ start: cursor, end: cursor + dur, text: phrase });
+    cues.push({ start: Number(cursor.toFixed(3)), end: Number((cursor + dur).toFixed(3)), text: phrase });
     cursor += dur;
   }
   return cues;
@@ -862,78 +909,151 @@ try {
 
       if (req.method === "POST" && urlPath === "/api/captions/build") {
         const body = await readJsonBody(req);
-        const cues = parseCaptionsInput(body.text, body.wordsPerCue, body.secPerCue);
-        if (cues.length === 0) {
-          return sendJson(res, 400, { ok: false, error: "Enter transcript text or valid .srt cues first." });
+        const splitMode = ["auto", "line", "words"].includes(body.splitMode) ? body.splitMode : "auto";
+        const preserveAbsolute = Boolean(body.preserveAbsolute);
+        let cues = [];
+        if (Array.isArray(body.cues) && body.cues.length > 0) {
+          cues = body.cues
+            .map((c) => {
+              const txt = String(c?.text || "").trim();
+              const st = Math.max(0, Number(c?.start) || 0);
+              const en = Math.max(st + 0.12, Number(c?.end) || (st + 1.5));
+              return txt ? { start: Number(st.toFixed(3)), end: Number(en.toFixed(3)), text: txt } : null;
+            })
+            .filter(Boolean);
+        } else {
+          cues = parseCaptionsInput(body.text, body.wordsPerCue, body.secPerCue, splitMode, preserveAbsolute);
         }
-        const stylePreset = String(body.stylePreset || "Hormozi Highlight");
+        const offsetSec = Number.isFinite(Number(body.offsetSec)) ? Math.max(-30, Math.min(30, Number(body.offsetSec))) : 0;
+        if (offsetSec !== 0) {
+          cues = cues.map((c) => ({
+            start: Math.max(0, Number((c.start + offsetSec).toFixed(3))),
+            end: Math.max(0.15, Number((c.end + offsetSec).toFixed(3))),
+            text: c.text
+          }));
+        }
+        if (cues.length === 0) {
+          return sendJson(res, 400, { ok: false, error: "Enter lyrics/transcript text or valid .srt/.lrc cues first." });
+        }
+        const stylePreset = String(body.stylePreset || "Karaoke Lyrics");
+        const animStyle = String(body.animStyle || "Smooth Fade");
         const textColor = /^#[0-9a-fA-F]{6}$/.test(body.textColor || "") ? body.textColor : "#FFFFFF";
         const accentColor = /^#[0-9a-fA-F]{6}$/.test(body.accentColor || "") ? body.accentColor : "#FACC15";
         const strokeColor = /^#[0-9a-fA-F]{6}$/.test(body.strokeColor || "") ? body.strokeColor : "#09090B";
-        const fontScale = Math.max(40, Math.min(220, Number(body.fontScale) || 105)) / 100.0;
-        const posY = Math.max(12, Math.min(90, Number(body.posY) || 56)) / 100.0;
+        const bgColor = /^#[0-9a-fA-F]{6}$/.test(body.bgColor || "") ? body.bgColor : "#09090B";
+        const fontScale = Math.max(40, Math.min(220, Number(body.fontScale) || 100)) / 100.0;
+        const posX = Math.max(10, Math.min(90, Number(body.posX) || 50)) / 100.0;
+        const posY = Math.max(10, Math.min(92, Number(body.posY) || 74)) / 100.0;
+        const strokeWidthIn = Number.isFinite(Number(body.strokeWidth)) ? Math.max(0, Math.min(24, Number(body.strokeWidth))) : -1;
+        const bgOpacity = Math.max(0, Math.min(100, Number(body.bgOpacity) || 0));
+        const fadeMs = Math.max(0, Math.min(700, Number(body.fadeMs) || 180));
+        const dropShadow = body.dropShadow !== false;
+        const insertAtZero = body.insertAt === "start";
         const fontFamily = String(body.fontFamily || "").trim();
-        const uppercase = body.uppercase !== false;
+        const uppercase = Boolean(body.uppercase);
 
         const jsx = `
 ${loadStudioCore()}
 var c = activeComp();
-var t0 = c.time;
+var t0 = ${insertAtZero ? "0" : "c.time"};
 var u = unitSize(c);
-var fs = Math.max(12, Math.round(u * 0.088 * ${fontScale}));
+var fs = Math.max(14, Math.round(u * 0.072 * ${fontScale}));
+var px = Math.round(c.width * ${posX});
 var py = Math.round(c.height * ${posY});
 var cues = ${JSON.stringify(cues)};
 var styleName = ${JSON.stringify(stylePreset)};
-app.beginUndoGroup("CaptionKit Timed Captions");
+var animName = ${JSON.stringify(animStyle)};
+var fadeSec = ${(fadeMs / 1000).toFixed(3)};
+var bgOp = ${bgOpacity};
+var swOverride = ${strokeWidthIn};
+app.beginUndoGroup("CaptionKit Lyrics Build");
 try {
   var made = 0;
   for (var i = 0; i < cues.length; i++) {
     var cue = cues[i];
     var txt = ${uppercase ? "String(cue.text).toUpperCase()" : "String(cue.text)"};
     var sT = t0 + cue.start;
-    var eT = Math.min(c.duration, Math.max(sT + 0.12, t0 + cue.end));
+    var eT = Math.min(c.duration, Math.max(sT + 0.14, t0 + cue.end));
     if (sT >= c.duration) break;
-    if (styleName === "Highlighter Pill") {
-      var pw = Math.round(Math.max(u * 0.30, txt.length * fs * 0.62 + fs * 0.6));
-      var pl = addShapeLayer(c, { kind: "rounded", name: "Cap Pill " + (i + 1), size: [pw, Math.round(fs * 1.25)], fill: "#0F172A", stroke: ${JSON.stringify(accentColor)}, strokeWidth: 3, position: [c.width * 0.5, py - Math.round(fs * 0.3)] });
+    var dur = Math.max(0.14, eT - sT);
+    var fIn = Math.min(fadeSec, dur * 0.42);
+    var fOut = Math.min(fadeSec * 0.85, dur * 0.35);
+
+    if (styleName === "Highlighter Pill" || bgOp > 0) {
+      var pillW = Math.round(Math.min(c.width * 0.92, Math.max(u * 0.28, txt.length * fs * 0.56 + fs * 0.85)));
+      var pillH = Math.round(fs * 1.42);
+      var pillStroke = styleName === "Highlighter Pill" ? ${JSON.stringify(accentColor)} : ${JSON.stringify(strokeColor)};
+      var pl = addShapeLayer(c, { kind: "rounded", name: "Lyric Pill " + (i + 1), size: [pillW, pillH], fill: ${JSON.stringify(bgColor)}, stroke: pillStroke, strokeWidth: styleName === "Highlighter Pill" ? 3 : 0, position: [px, py - Math.round(fs * 0.22)] });
       if (pl) {
         pl.inPoint = sT; pl.outPoint = eT;
-        pl.transform.scale.setValueAtTime(sT, [72, 72]);
-        pl.transform.scale.setValueAtTime(sT + Math.min(0.11, (eT - sT) * 0.35), [104, 104]);
-        pl.transform.scale.setValueAtTime(sT + Math.min(0.18, (eT - sT) * 0.55), [100, 100]);
+        var baseOp = styleName === "Highlighter Pill" ? Math.max(72, bgOp || 82) : bgOp;
+        try {
+          if (fIn > 0.02) {
+            pl.transform.opacity.setValueAtTime(sT, 0);
+            pl.transform.opacity.setValueAtTime(sT + fIn, baseOp);
+            pl.transform.opacity.setValueAtTime(Math.max(sT + fIn, eT - fOut), baseOp);
+            pl.transform.opacity.setValueAtTime(eT, 0);
+          } else {
+            pl.transform.opacity.setValue(baseOp);
+          }
+        } catch (ignore) {}
       }
     }
-    var colUse = ((styleName === "Hormozi Highlight" && i % 2 === 1) || styleName === "Highlighter Pill") ? ${JSON.stringify(accentColor)} : ${JSON.stringify(textColor)};
+
+    var colUse = ((styleName === "Hormozi Highlight" && i % 2 === 1) || styleName === "Karaoke Lyrics" || styleName === "Highlighter Pill") ? ${JSON.stringify(accentColor)} : ${JSON.stringify(textColor)};
+    if (styleName === "Karaoke Lyrics" && i % 2 === 0) colUse = ${JSON.stringify(textColor)};
+    var autoSw = styleName === "Minimal Clean" ? 0 : (styleName === "Cinema Subtitle" ? 2 : Math.max(3, Math.round(fs * 0.075)));
+    var useSw = swOverride >= 0 ? swOverride : autoSw;
     var tl = addTextLayer(c, {
       text: txt,
-      name: "CC " + (i + 1) + ": " + txt.slice(0, 18),
-      position: [c.width * 0.5, py],
+      name: "Lyric " + (i + 1) + ": " + txt.slice(0, 18),
+      position: [px, py],
       font: ${fontFamily ? JSON.stringify(fontFamily) : "undefined"},
       size: fs,
       fill: colUse,
       stroke: styleName === "Neon Outline" ? ${JSON.stringify(accentColor)} : ${JSON.stringify(strokeColor)},
-      applyStroke: styleName !== "Minimal Clean",
-      strokeWidth: styleName === "Minimal Clean" ? 0 : Math.max(4, Math.round(fs * 0.08)),
+      applyStroke: useSw > 0,
+      strokeWidth: useSw,
       strokeOverFill: false,
       justify: "center"
     });
     if (tl) {
       tl.inPoint = sT;
       tl.outPoint = eT;
-      tl.transform.scale.setValueAtTime(sT, [76, 76]);
-      tl.transform.scale.setValueAtTime(sT + Math.min(0.10, (eT - sT) * 0.3), [110, 110]);
-      tl.transform.scale.setValueAtTime(sT + Math.min(0.18, (eT - sT) * 0.55), [100, 100]);
-      easeAll(tl.transform.scale, 86, 76);
-      try { app.run("layer.style.add", { style: "dropShadow", layers: [tl.id] }); } catch (ignore) {}
+      try {
+        if (animName === "Pop Bounce" || animName === "Karaoke Pulse") {
+          tl.transform.scale.setValueAtTime(sT, [80, 80]);
+          tl.transform.scale.setValueAtTime(sT + Math.min(0.12, dur * 0.30), [108, 108]);
+          tl.transform.scale.setValueAtTime(sT + Math.min(0.22, dur * 0.50), [100, 100]);
+          easeAll(tl.transform.scale, 86, 72);
+        } else if (animName === "Soft Zoom") {
+          tl.transform.scale.setValueAtTime(sT, [94, 94]);
+          tl.transform.scale.setValueAtTime(eT, [104, 104]);
+          easeAll(tl.transform.scale, 75, 75);
+        } else if (animName === "Slide Up") {
+          tl.transform.position.setValueAtTime(sT, [px, py + Math.round(u * 0.045)]);
+          tl.transform.position.setValueAtTime(sT + Math.max(0.14, fIn), [px, py]);
+          easeAll(tl.transform.position, 88, 56);
+        }
+        if (animName !== "None" && fIn > 0.02) {
+          tl.transform.opacity.setValueAtTime(sT, 0);
+          tl.transform.opacity.setValueAtTime(sT + fIn, 100);
+          tl.transform.opacity.setValueAtTime(Math.max(sT + fIn, eT - fOut), 100);
+          tl.transform.opacity.setValueAtTime(eT, 0);
+        }
+      } catch (ignore) {}
+      if (${dropShadow ? "true" : "false"}) {
+        try { app.run("layer.style.add", { style: "dropShadow", layers: [tl.id] }); } catch (ignore) {}
+      }
       made++;
     }
   }
-  "Created " + made + " timed CaptionKit layers.";
+  "Created " + made + " timed lyric/caption layers (" + styleName + ", " + animName + ").";
 } finally {
   app.endUndoGroup();
 }
 `;
-        const result = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "CaptionKit Build" } });
+        const result = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "CaptionKit Lyrics Build" } });
         if (result && (result.error || result.ok === false)) {
           return sendJson(res, 400, { ok: false, error: result.error?.message || result.error || "Caption build failed." });
         }

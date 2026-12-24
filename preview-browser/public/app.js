@@ -500,7 +500,7 @@ function renderCustomForm(item) {
     el.customDynamicFields.appendChild(moreBtn);
   }
 
-  const hasMediaSlots = fieldsToRender.some((f) => f.type === "media");
+  const hasMediaSlots = fields.some((f) => f.type === "media");
   if (hasMediaSlots) {
     const fillMbBtn = document.createElement("button");
     fillMbBtn.type = "button";
@@ -4110,8 +4110,6 @@ async function init() {
   schedulePoll();
 }
 
-init();
-
 // === Phase 3: Comp Text Inspector, Cleanup, Infographics Studio (768 combos), Grid Studio, Silence & BG Remover ===
 const INFO_THEMES_UI = {
   "Editorial Dark": { bg: "#0B0F1A", card: "#111827", text: "#F8FAFC", muted: "#94A3B8", primary: "#38BDF8", accent: "#FACC15", series: ["#38BDF8", "#FACC15", "#34D399", "#F472B6", "#A78BFA", "#FB923C"] },
@@ -4568,3 +4566,5 @@ function wireQuickBgRemover() {
     document.getElementById("silenceCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 }
+
+init();

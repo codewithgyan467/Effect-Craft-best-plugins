@@ -67,8 +67,10 @@ async function testWasmModules() {
 function testEs3Files() {
   const jsxFiles = [
     path.join(ROOT, "src", "scriptui", "EffectCraft Studio Hub.jsx"),
+    path.join(ROOT, "src", "scriptui", "ae-compat-shim.jsx"),
     path.join(ROOT, "src", "scriptui", "EffectCraft_Studio_AutoLoad.jsx"),
     path.join(ROOT, "dist", "Scripts", "ScriptUI Panels", "EffectCraft Studio Hub.jsx"),
+    path.join(ROOT, "dist", "Scripts", "ScriptUI Panels", "EffectCraft Studio Hub (After Effects).jsx"),
     path.join(ROOT, "dist", "Scripts", "Startup", "EffectCraft_Studio_AutoLoad.jsx")
   ];
 

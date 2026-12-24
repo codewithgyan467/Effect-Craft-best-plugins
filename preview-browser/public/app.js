@@ -1031,6 +1031,29 @@ async function previewLiveSelected() {
   });
 }
 
+async function applySelectedToAfterEffects() {
+  if (!state.selected) return;
+  await runWithActionLock("apply-ae", async () => {
+    setStatus(`Sending "${state.selected.name}" to Adobe After Effects...`);
+    try {
+      const r = await fetch("/api/ae/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: state.selected.id,
+          vars: customVarsPayload()
+        })
+      });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "After Effects send failed");
+      recordRecentPreset(state.selected.id);
+      setStatus(d.message || `Sent "${state.selected.name}" to After Effects.`);
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  });
+}
+
 async function applySelected() {
   if (!state.selected) return;
   if (!state.connected) {
@@ -3157,6 +3180,8 @@ el.resetCustomBtn.onclick = () => {
 
 el.livePreviewBtn.onclick = previewLiveSelected;
 el.applyBtn.onclick = applySelected;
+const applyAeBtnEl = document.getElementById("applyAeBtn");
+if (applyAeBtnEl) applyAeBtnEl.onclick = applySelectedToAfterEffects;
 
 el.undoBtn.onclick = async () => {
   try {
@@ -5007,7 +5032,7 @@ async function init() {
   wireLyricsTimingStudio();
   syncInspectorModeVisibility();
   renderTabs();
-  const [catData, localData, sfxMapData, recipesData, sfxLib, modData, shadersData, lutsData] = await Promise.all([
+  const [catData, localData, sfxMapData, recipesData, sfxLib, modData, shadersData, lutsData, aeStatusData] = await Promise.all([
     fetch("/api/catalog").then((r) => r.json()),
     fetch("/api/media/local").then((r) => r.json()),
     fetch("/sfx-map.json").then((r) => r.json()).catch(() => ({})),
@@ -5015,8 +5040,14 @@ async function init() {
     fetch("/api/sfx/list").then((r) => r.json()).catch(() => ({ items: [] })),
     fetch("/api/modules").then((r) => r.json()).catch(() => null),
     fetch("/api/shaders/list").then((r) => r.json()).catch(() => ({ shaders: [] })),
-    fetch("/api/luts/list").then((r) => r.json()).catch(() => ({ items: [] }))
+    fetch("/api/luts/list").then((r) => r.json()).catch(() => ({ items: [] })),
+    fetch("/api/ae/status").then((r) => r.json()).catch(() => ({ installed: false }))
   ]);
+  const aeBtn = document.getElementById("applyAeBtn");
+  if (aeBtn && aeStatusData && aeStatusData.installed) {
+    aeBtn.classList.remove("hidden");
+    aeBtn.textContent = `Send to AE ${aeStatusData.version || ""}`.trim();
+  }
   state.items = catData.items || [];
   state.shadersList = shadersData.shaders || [];
   state.lutsList = lutsData.items || [];

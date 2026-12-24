@@ -31,6 +31,7 @@ import {
   getCachedCapabilities,
   invalidateHostCapabilities
 } from "../gateway/host-adapter.mjs";
+import { findAfterEffectsExe, runPresetInAfterEffects } from "../gateway/ae-bridge.mjs";
 import {
   getMergedCatalog,
   getModulePresetApplyCode,
@@ -1127,6 +1128,27 @@ try {
           return sendJson(res, 400, { ok: false, error: result.error?.message || result.error || "Script error." });
         }
         return sendJson(res, 200, { ok: true, message: result?.result || "Applied.", sfxDropped: matchedFile || "" });
+      }
+
+      if (req.method === "GET" && urlPath === "/api/ae/status") {
+        const found = findAfterEffectsExe();
+        return sendJson(res, 200, {
+          ok: true,
+          installed: Boolean(found),
+          version: found ? found.version : "",
+          exePath: found ? found.exePath : ""
+        });
+      }
+
+      if (req.method === "POST" && urlPath === "/api/ae/apply") {
+        const { id, vars } = await readJsonBody(req);
+        if (!id) return sendJson(res, 400, { ok: false, error: "Missing preset id." });
+        try {
+          const out = runPresetInAfterEffects(String(id), vars || {});
+          return sendJson(res, 200, out);
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err?.message || "Failed to send preset to After Effects." });
+        }
       }
 
       // === Phase 2: Timing, Beat Sync, Motion Feel & Retime ===

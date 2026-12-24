@@ -68,6 +68,30 @@ export function buildAeItemJsx(itemId, vars = {}) {
   return `(function () {\nvar __STUDIO_VARS = ${JSON.stringify(cleanVars)};\n${core}\nvar targetItem = ITEM_BY_ID[${safeId}] || null;\nif (!targetItem) { alert("Unknown preset id: " + ${safeId}); return; }\napp.beginUndoGroup("Studio Hub · " + ${safeId});\ntry {\n  targetItem.apply();\n} catch (eApply) {\n  alert("Studio Hub (After Effects): " + (eApply && eApply.message ? eApply.message : String(eApply)));\n} finally {\n  app.endUndoGroup();\n}\n})();\n`;
 }
 
+export function runRawJsxInAfterEffects(jsxCode, label = "Studio Hub") {
+  const found = findAfterEffectsExe();
+  if (!found) {
+    throw new Error("Adobe After Effects was not found in C:\\Program Files\\Adobe.");
+  }
+  const wrapped = `(function () {\ntry {\n${transformCoreForAfterEffects(jsxCode)}\n} catch (eRun) {\n  alert(${JSON.stringify(label + " (After Effects): ")} + (eRun && eRun.message ? eRun.message : String(eRun)));\n}\n})();\n`;
+  fs.mkdirSync(TEMP_DIR, { recursive: true });
+  const safeSlug = String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "apply";
+  const scriptPath = path.join(TEMP_DIR, `ae-${safeSlug}.jsx`);
+  fs.writeFileSync(scriptPath, wrapped, "utf8");
+  const child = spawn(found.exePath, ["-r", scriptPath], {
+    shell: false,
+    detached: true,
+    stdio: "ignore"
+  });
+  child.unref();
+  return {
+    ok: true,
+    version: found.version,
+    scriptPath,
+    message: `Sent ${label} to Adobe After Effects ${found.version}.`
+  };
+}
+
 export function runPresetInAfterEffects(itemId, vars = {}) {
   const found = findAfterEffectsExe();
   if (!found) {

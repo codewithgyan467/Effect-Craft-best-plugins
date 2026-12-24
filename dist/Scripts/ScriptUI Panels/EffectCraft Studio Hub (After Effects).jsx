@@ -265,7 +265,11 @@ function _aeNewText(comp, opts) {
     var td = tdProp.value;
     if (opts.size !== undefined) td.fontSize = Math.max(4, Number(opts.size) || 48);
     if (opts.font) {
-      try { td.font = String(opts.font); } catch (eFont) {}
+      try {
+        td.font = String(opts.font);
+      } catch (eFont) {
+        try { td.font = String(opts.font).replace(/\s+/g, ""); } catch (eFont2) {}
+      }
     }
     if (opts.fill !== undefined && opts.fill !== false) {
       td.applyFill = true;

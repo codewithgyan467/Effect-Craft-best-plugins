@@ -3048,10 +3048,12 @@ function wireLyricsTimingStudio() {
   drawLyricPhonePreview();
 }
 
-el.buildCaptionsBtn.onclick = async () => {
-  if (!state.connected) return alert("Connect EffectCraft first via launch-visual-browser.bat.");
-  await runWithActionLock("captions", async () => {
-    el.capsStatusLbl.textContent = "Spawning synced lyrics...";
+async function sendCaptionsToTarget(target) {
+  if (target !== "ae" && !state.connected) {
+    return alert("Connect EffectCraft first via launch-visual-browser.bat.");
+  }
+  await runWithActionLock(target === "ae" ? "captions-ae" : "captions", async () => {
+    el.capsStatusLbl.textContent = target === "ae" ? "Sending synced lyrics to Adobe After Effects..." : "Spawning synced lyrics...";
     const bk = state.brandKit;
     const fontSelVal = document.getElementById("capFontSel")?.value || "";
     const fontCustomVal = document.getElementById("capFontCustom")?.value?.trim() || "";
@@ -3060,6 +3062,7 @@ el.buildCaptionsBtn.onclick = async () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        target,
         text: el.capScriptInput.value,
         cues: getExportCuesForBuild(),
         splitMode: document.getElementById("capSplitSel")?.value || "line",
@@ -3092,7 +3095,11 @@ el.buildCaptionsBtn.onclick = async () => {
     el.capsStatusLbl.textContent = d.ok ? (d.message || `Created ${d.count} synced lyric layers!`) : (d.error || "Failed.");
     if (d.ok) setStatus(d.message || `Created ${d.count} synced lyric layers.`);
   });
-};
+}
+
+el.buildCaptionsBtn.onclick = () => sendCaptionsToTarget("effectcraft");
+const buildCaptionsAeBtnEl = document.getElementById("buildCaptionsAeBtn");
+if (buildCaptionsAeBtnEl) buildCaptionsAeBtnEl.onclick = () => sendCaptionsToTarget("ae");
 el.clearPinnedBtn.onclick = () => {
   state.pinnedMedia = null;
   updatePinnedUi();
@@ -5044,9 +5051,16 @@ async function init() {
     fetch("/api/ae/status").then((r) => r.json()).catch(() => ({ installed: false }))
   ]);
   const aeBtn = document.getElementById("applyAeBtn");
-  if (aeBtn && aeStatusData && aeStatusData.installed) {
-    aeBtn.classList.remove("hidden");
-    aeBtn.textContent = `Send to AE ${aeStatusData.version || ""}`.trim();
+  const aeCapBtn = document.getElementById("buildCaptionsAeBtn");
+  if (aeStatusData && aeStatusData.installed) {
+    if (aeBtn) {
+      aeBtn.classList.remove("hidden");
+      aeBtn.textContent = `Send to AE ${aeStatusData.version || ""}`.trim();
+    }
+    if (aeCapBtn) {
+      aeCapBtn.classList.remove("hidden");
+      aeCapBtn.textContent = `Add Lyrics to AE ${aeStatusData.version || ""}`.trim();
+    }
   }
   state.items = catData.items || [];
   state.shadersList = shadersData.shaders || [];

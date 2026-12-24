@@ -31,7 +31,7 @@ import {
   getCachedCapabilities,
   invalidateHostCapabilities
 } from "../gateway/host-adapter.mjs";
-import { findAfterEffectsExe, runPresetInAfterEffects } from "../gateway/ae-bridge.mjs";
+import { findAfterEffectsExe, runPresetInAfterEffects, runRawJsxInAfterEffects } from "../gateway/ae-bridge.mjs";
 import {
   getMergedCatalog,
   getModulePresetApplyCode,
@@ -1054,6 +1054,19 @@ try {
   app.endUndoGroup();
 }
 `;
+        if (body.target === "ae") {
+          try {
+            const aeOut = runRawJsxInAfterEffects(jsx, "CaptionKit Lyrics");
+            return sendJson(res, 200, {
+              ok: true,
+              lyricsStudio: true,
+              count: cues.length,
+              message: `Sent ${cues.length} synced lyric layers to Adobe After Effects ${aeOut.version}!`
+            });
+          } catch (err) {
+            return sendJson(res, 400, { ok: false, error: err?.message || "Failed to send lyrics to After Effects." });
+          }
+        }
         const result = await execControl("engine.execute", { command: "script.run", params: { code: jsx, name: "CaptionKit Lyrics Build" } });
         if (result && (result.error || result.ok === false)) {
           return sendJson(res, 400, { ok: false, error: result.error?.message || result.error || "Caption build failed." });

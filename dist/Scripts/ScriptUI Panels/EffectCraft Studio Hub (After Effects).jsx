@@ -22696,6 +22696,7 @@ function studioRun(cmd, params) {
   }
 
   function srgb(c) {
+    if (IS_AFTER_EFFECTS) return [c[0], c[1], c[2], c.length > 3 ? c[3] : 1];
     var out = [];
     for (var i = 0; i < 3; i++) {
       out.push(c[i] <= 0.04045 ? c[i] / 12.92 : Math.pow((c[i] + 0.055) / 1.055, 2.4));
@@ -22867,10 +22868,12 @@ function studioRun(cmd, params) {
     }
   }
 
-  ui.onDraw = function () {
-    var s = sz(ui);
-    drawRoundBox(this.graphics, 0, 0, s[0], s[1], C.bg, null, 0);
-  };
+  if (!IS_AFTER_EFFECTS) {
+    ui.onDraw = function () {
+      var s = sz(ui);
+      drawRoundBox(this.graphics, 0, 0, s[0], s[1], C.bg, null, 0);
+    };
+  }
 
   state.customOverrides = {};
 
@@ -22921,7 +22924,7 @@ function studioRun(cmd, params) {
   searchBox.helpTip = "Type any word like camera, shake, text, glow, vox...";
 
   // Visual card gallery
-  var gallery = ui.add("group", undefined, undefined, { name: "gallery" });
+  var gallery = ui.add("listbox", undefined, [], { name: "gallery", multiselect: false });
   gallery.preferredSize = [340, 320];
   gallery.alignment = ["fill", "fill"];
   gallery.helpTip = "Step 1: Click any card. Step 2: Customize (optional). Step 3: Click Apply!";
@@ -23072,7 +23075,30 @@ function studioRun(cmd, params) {
     revertBtn.enabled = state.previewActive;
   }
 
-  gallery.onDraw = function () {
+  function _syncAeListbox() {
+    var list = filteredItems();
+    var keepIdx = -1;
+    gallery.removeAll();
+    for (var ai = 0; ai < list.length; ai++) {
+      var itA = list[ai];
+      var star = (state.favorites && state.favorites[itA.id]) ? "* " : "";
+      var row = gallery.add("item", star + "[" + itA.category + "] " + itA.name);
+      if (itA.id === state.selectedId) keepIdx = ai;
+    }
+    if (keepIdx >= 0) { try { gallery.selection = keepIdx; } catch (eSel) {} }
+    else if (list.length > 0) { try { gallery.selection = 0; } catch (eSel0) {} }
+  }
+  gallery.onChange = function () {
+    var list = filteredItems();
+    if (!gallery.selection) return;
+    var idx = gallery.selection.index;
+    if (idx >= 0 && idx < list.length) {
+      state.selectedId = list[idx].id;
+      updateLabels();
+    }
+  };
+  gallery.onDoubleClick = function () { runAction(false); };
+  if (!IS_AFTER_EFFECTS) gallery.onDraw = function () {
     var g = this.graphics;
     var list = filteredItems();
     var m = metrics(list.length);
@@ -23151,6 +23177,7 @@ function studioRun(cmd, params) {
   }
 
   function redrawGallery() {
+    if (IS_AFTER_EFFECTS) { _syncAeListbox(); return; }
     if (gallery && typeof gallery.notify === "function") {
       try { gallery.notify("onDraw"); } catch (ignore) {}
     }
@@ -23173,11 +23200,21 @@ function studioRun(cmd, params) {
   };
 
   upBtn.onClick = function () {
+    if (IS_AFTER_EFFECTS && gallery.items.length > 0) {
+      var pi = gallery.selection ? Math.max(0, gallery.selection.index - 1) : 0;
+      gallery.selection = pi;
+      return;
+    }
     state.scrollRow = Math.max(0, state.scrollRow - 1);
     redrawGallery();
   };
 
   downBtn.onClick = function () {
+    if (IS_AFTER_EFFECTS && gallery.items.length > 0) {
+      var ni = gallery.selection ? Math.min(gallery.items.length - 1, gallery.selection.index + 1) : 0;
+      gallery.selection = ni;
+      return;
+    }
     var list = filteredItems();
     var m = metrics(list.length);
     state.scrollRow = Math.min(Math.max(0, m.rows - m.visible), state.scrollRow + 1);
@@ -23209,7 +23246,7 @@ function studioRun(cmd, params) {
     redrawGallery();
   }
 
-  gallery.addEventListener("mousedown", function (e) {
+  if (!IS_AFTER_EFFECTS) gallery.addEventListener("mousedown", function (e) {
     var list = filteredItems();
     var m = metrics(list.length);
     if (e.clientX >= m.usableW) {
@@ -23219,7 +23256,7 @@ function studioRun(cmd, params) {
   });
   ui.addEventListener("mouseup", function () { scrollDrag = false; });
 
-  gallery.addEventListener("mousemove", function (e) {
+  if (!IS_AFTER_EFFECTS) gallery.addEventListener("mousemove", function (e) {
     if (scrollDrag) {
       scrollToClientY(e.clientY);
       return;
@@ -23234,7 +23271,7 @@ function studioRun(cmd, params) {
     }
   });
 
-  gallery.addEventListener("mouseout", function () {
+  if (!IS_AFTER_EFFECTS) gallery.addEventListener("mouseout", function () {
     if (state.hoverId !== null) {
       state.hoverId = null;
       updateLabels();
@@ -23242,7 +23279,7 @@ function studioRun(cmd, params) {
     }
   });
 
-  gallery.addEventListener("click", function (e) {
+  if (!IS_AFTER_EFFECTS) gallery.addEventListener("click", function (e) {
     var list = filteredItems();
     var idx = itemAt(e.clientX, e.clientY, list);
     if (idx < 0) return;
@@ -23641,6 +23678,11 @@ function studioRun(cmd, params) {
 
   tryAutoLoadPlugins();
   updateLabels();
+  if (IS_AFTER_EFFECTS) {
+    loadWasmBtn.text = "AE Mode";
+    loadWasmBtn.helpTip = "After Effects uses built-in native effects for WASM shaders automatically.";
+    _syncAeListbox();
+  }
   if (ui instanceof Window) ui.show();
   else ui.layout.layout(true);
 })(this);
